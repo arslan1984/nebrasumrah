@@ -20,6 +20,11 @@ class ReleaseHolds
 
             foreach ($this->em->getRDBRepository($scope)->where(['status' => 'On Hold', 'holdExpiry<' => $now])->find() as $b) {
                 $b->set('status', 'Expired');
+
+                if ($scope === 'CPackageBooking') {
+                    $b->set('flowStatus', 'Expired');
+                }
+
                 $this->em->saveEntity($b, ['skipHooks' => true, 'silent' => true]);
                 $touch[(string) $b->get($key)] = true;
                 $n++;

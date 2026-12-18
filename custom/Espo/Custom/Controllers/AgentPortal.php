@@ -114,6 +114,11 @@ class AgentPortal
         }
 
         $b->set('status', 'Cancelled');
+
+        if ($scope === 'CPackageBooking') {
+            $b->set('flowStatus', 'Cancelled');
+        }
+
         $this->em->saveEntity($b, ['hkSystem' => true]);
 
         return ['ok' => true, 'status' => 'Cancelled'];

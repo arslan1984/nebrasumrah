@@ -48,6 +48,25 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return $out;
     }
 
+    /**
+     * GET CPackageBooking/action/flightBooked?id=<package id>&except=<booking id>
+     * Seats held or sold on the whole flight (every hotel option of it) by all agents, for the Book Seats and Confirm Reservation screens.
+     * The answer comes in the same shape as a list of bookings so the screens add it up as before.
+     */
+    public function getActionFlightBooked(Request $request, Response $response): array
+    {
+        $id = (string) $request->getQueryParam('id');
+        $pkg = $id !== '' ? $this->entityManager->getEntityById('CPackage', $id) : null;
+
+        if (!$pkg) {
+            throw new BadRequest('Package not found.');
+        }
+
+        $n = (new \Espo\Custom\Classes\HotelKurki\SeatSync($this->entityManager))->flightBooked($pkg, (string) $request->getQueryParam('except'));
+
+        return ['booked' => $n, 'list' => [['seats' => $n, 'status' => 'Confirmed', 'holdExpiry' => null]]];
+    }
+
     /** the login that made the reservation, anyone of the same agent company, or an admin may confirm it */
     private function mine(string $id): Entity
     {

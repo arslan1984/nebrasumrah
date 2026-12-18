@@ -203,7 +203,7 @@ class Prepare implements BeforeSave
         $now = time();
         $booked = 0;
 
-        foreach ($this->em->getRDBRepository('CPackageBooking')->where(['packageId' => $pkg->getId(), 'status' => ['On Hold', 'Confirmed']])->find() as $b) {
+        foreach ($this->em->getRDBRepository('CPackageBooking')->where(['packageId' => array_map(fn ($s) => $s->getId(), (new \Espo\Custom\Classes\HotelKurki\SeatSync($this->em))->siblings($pkg)), 'status' => ['On Hold', 'Confirmed']])->find() as $b) {
             if ($exceptId !== '' && $b->getId() === $exceptId) {
                 continue;
             }

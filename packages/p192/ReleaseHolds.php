@@ -1,0 +1,42 @@
+<?php
+
+namespace Espo\Custom\Classes\Jobs;
+
+use Espo\Custom\Classes\HotelKurki\SeatSync;
+use Espo\ORM\EntityManager;
+
+/** Releases every booking whose payment hold has run out: status Expired, seats back on sale. */
+class ReleaseHolds
+{
+    public function __construct(private EntityManager $em, private SeatSync $seats) {}
+
+    public function run(): int
+    {
+        $n = 0;
+        $now = gmdate('Y-m-d H:i:s');
+
+        foreach ([['CPackageBooking', 'packageId', 'package'], ['CGroupBooking', 'groupId', 'group']] as [$scope, $key, $fn]) {
+            $touch = [];
+
+            foreach ($this->em->getRDBRepository($scope)->where(['status' => 'On Hold', 'holdExpiry<' => $now])->find() as $b) {
+                $b->set('status', 'Expired');
+
+                if ($scope === 'CPackageBooking') {
+                    $b->set('flowStatus', 'Expired');
+                }
+
+                $this->em->saveEntity($b, ['skipHooks' => true, 'silent' => true]);
+                $touch[(string) $b->get($key)] = true;
+                $n++;
+            }
+
+            foreach (array_keys($touch) as $id) {
+                if ($id !== '') {
+                    $this->seats->$fn($id);
+                }
+            }
+        }
+
+        return $n;
+    }
+}

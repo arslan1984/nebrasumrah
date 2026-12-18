@@ -536,14 +536,14 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             })();
             self.hmCss();
             $m.on('click', '.th', function () { self.gallery($(this).data('gal')); });
-            var prevOv = document.body.style.overflow, closeM = function () { $(document).off('keydown.hkpd'); $(window).off('resize.hkpd'); document.body.style.overflow = prevOv; $m.remove(); };
+            var prevOv = document.body.style.overflow, closeM = function () { $(window).off('hashchange.hkpd'); $(document).off('keydown.hkpd'); $(window).off('resize.hkpd'); document.body.style.overflow = prevOv; $m.remove(); };
             $(document).off('keydown.hkpd').on('keydown.hkpd', function (ev) {
                 if (ev.key !== 'Escape' && ev.keyCode !== 27) { return; }
                 if (!$.contains(document.body, $m[0])) { $(document).off('keydown.hkpd'); return; }
                 if ($('.hm-ov').length) { return; }
                 closeM();
             });
-            $m.on('click', '.cl', closeM);
+            $m.on('click', '.cl', closeM); $(window).off('hashchange.hkpd').one('hashchange.hkpd', function () { try { closeM(); } catch (x) { $('#hk-pd').remove(); } });
             $m.on('click', function (ev) { if (ev.target === $m[0]) { closeM(); } });
             $m.on('click', '.bk', function () { var rm = $(this).attr('data-room'), id = $(this).data('b'); window.HKROOM = rm ? {id: String(id), room: rm, t: Date.now()} : null; window.location.hash = '#CPackageBooking/book/id=' + id; closeM(); });
             $m.on('click', '.pp', function () { window.print(); });

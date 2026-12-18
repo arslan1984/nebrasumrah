@@ -177,7 +177,8 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 
             var confirmed = b.status === 'Confirmed';
             var usr = this.getUser && this.getUser(), canConf = isUR && !expired && usr && (usr.isPortal() || usr.isAdmin());
-            var tabs = '<div class="tb" id="hk-rc-hide"><span class="sp"></span>' + (canConf ? '<button class="pb" data-act="confirm" style="margin-right:8px;background:#0b2a5b;color:#f3d98b"><i class="fas fa-check-circle"></i> Confirm Reservation</button>' : '') + '<button class="pb" data-act="print"><i class="fas fa-print"></i> Print / Save PDF</button></div>';
+            var canCancel = isUR && !expired && b.status === 'On Hold' && usr && usr.isPortal();
+            var tabs = '<div class="tb" id="hk-rc-hide"><span class="sp"></span>' + (canCancel ? '<button class="pb" data-act="cancel" style="margin-right:8px;background:#fff;color:#8a1c1c;border:1px solid #8a1c1c"><i class="fas fa-times-circle"></i> Cancel Reservation</button>' : '') + (canConf ? '<button class="pb" data-act="confirm" style="margin-right:8px;background:#0b2a5b;color:#f3d98b"><i class="fas fa-check-circle"></i> Confirm Reservation</button>' : '') + '<button class="pb" data-act="print"><i class="fas fa-print"></i> Print / Save PDF</button></div>';
             var $r = this.$el.find('.hk-rcw').html(tabs + card);
             $r.find('.nope').on('click', function () { if ($(this).hasClass('off')) { Espo.Ui.warning('The final ticket is available after the booking is confirmed.'); return; } self.stage = $(this).data('s'); self.draw(); });
             /* HKRC150: browser print (Ctrl+P / menu) prints a clean copy of the receipt, not the whole portal page */
@@ -193,6 +194,14 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     var w = document.getElementById('hk-pc'); if (w) { w.parentNode.removeChild(w); } document.documentElement.classList.remove('hk-pr');
                 });
             }
+            $r.find('[data-act="cancel"]').on('click', function () {
+                self.confirm('Cancel this reservation and give its seats back?', function () {
+                    Espo.Ui.notify('Cancelling...');
+                    Espo.Ajax.postRequest('AgentPortal/CancelBooking', {scope: 'CPackageBooking', id: b.id}).then(function () {
+                        window.HKPK = null; Espo.Ui.notify(false); Espo.Ui.success('Reservation cancelled. The seats are back on sale.'); window.location.hash = '#CPackageBooking';
+                    }, function () { Espo.Ui.notify(false); });
+                });
+            });
             $r.find('[data-act="confirm"]').on('click', function () { window.location.hash = '#CPackageBooking/confirm/id=' + b.id; });
             $r.find('[data-act="print"]').on('click', function () { if (expired) { Espo.Ui.warning('THIS BOOKING IS ' + String(b.status).toUpperCase() + ', SO IT CANNOT BE PRINTED AS AN INVOICE.'); return; } if (window.hkPrintCard) { window.hkPrintCard($r.find('.hk-rc')[0]); } else { window.print(); } });
             if (window.hkHoldBox) { window.hkHoldBox($r, 'CPackageBooking', b, function () { self.stage = null; self.afterRender(); }); }

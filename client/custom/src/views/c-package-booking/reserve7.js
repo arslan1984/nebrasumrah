@@ -106,7 +106,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
             Promise.all([
                 Espo.Ajax.getRequest('CPackage/' + this.gid),
                 Espo.Ajax.getRequest('CPackageLot', {maxSize: 200, where: [{type: 'equals', attribute: 'packageId', value: this.gid}]}),
-                Espo.Ajax.getRequest('CPackageBooking', {maxSize: 200, select: 'seats,status,holdExpiry', where: [{type: 'equals', attribute: 'packageId', value: this.gid}, {type: 'in', attribute: 'status', value: ['On Hold', 'Confirmed']}]}),
+                Espo.Ajax.getRequest('CPackageBooking/action/flightBooked', {id: this.gid}),
                 Espo.Ajax.getRequest('CTravelAgent', {maxSize: 200, orderBy: 'name', order: 'asc', select: 'name,accountId'}),
                 Espo.Ajax.getRequest('App/user').catch(function () { return {}; }),
                 Espo.Ajax.getRequest('CPackageBooking/action/ownQuote', {id: this.gid}).catch(function () { return {}; }),
@@ -281,7 +281,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex}; })), seats: this.pax.length,
             }).then(function (b) {
                 Espo.Ui.notify(false);
-                Espo.Ui.success('On hold. UR# ' + b.name);
+                window.HKPK = null; Espo.Ui.success('On hold. UR# ' + b.name);
                 window.location.hash = '#CPackageBooking/receipt/id=' + b.id;
             }, function (xhr) {
                 Espo.Ui.notify(false);

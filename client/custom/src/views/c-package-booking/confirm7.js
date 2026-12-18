@@ -95,7 +95,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
             Promise.all([
                 Espo.Ajax.getRequest('CPackage/' + this.gid),
                 Espo.Ajax.getRequest('CPackageLot', {maxSize: 200, where: [{type: 'equals', attribute: 'packageId', value: this.gid}]}),
-                Espo.Ajax.getRequest('CPackageBooking', {maxSize: 200, select: 'seats,status,holdExpiry', where: [{type: 'equals', attribute: 'packageId', value: this.gid}, {type: 'in', attribute: 'status', value: ['On Hold', 'Confirmed']}, {type: 'notEquals', attribute: 'id', value: this.bid}]}),
+                Espo.Ajax.getRequest('CPackageBooking/action/flightBooked', {id: this.gid, except: this.bid}),
                 Espo.Ajax.getRequest('CTravelAgent', {maxSize: 200, orderBy: 'name', order: 'asc', select: 'name,accountId'}),
                 Espo.Ajax.getRequest('App/user').catch(function () { return {}; }),
                 Espo.Ajax.getRequest('CPackageBooking/action/ownQuote', {id: this.gid}).catch(function () { return {}; }),
