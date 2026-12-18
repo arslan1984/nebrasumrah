@@ -11,6 +11,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 
         afterRender: function () {
             this.css();
+            if (window.__hkLive) { var me0 = this; window.__hkLive.watch(this, ['CPackageBooking'], function () { me0.afterRender(); }); }
             Espo.Ajax.getRequest('CPackageBooking/' + this.bid).then(function (b) {
                 this.b = b;
                 return Promise.all([

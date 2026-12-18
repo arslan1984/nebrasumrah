@@ -22,6 +22,7 @@
   "client/custom/src/hk-staffhome.js",
   "client/custom/src/hk-agentfix.js",
   "client/custom/src/hk-agenthome.js",
-  "client/custom/src/hk-alert.js"
+  "client/custom/src/hk-alert.js",
+  "client/custom/src/hk-live.js"
  ]
 }

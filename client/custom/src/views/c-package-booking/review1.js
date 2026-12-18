@@ -53,6 +53,7 @@ define('custom:views/c-package-booking/review1', ['view'], function (Dep) {
         afterRender: function () {
             this.css();
             var me = this;
+            if (window.__hkLive) { window.__hkLive.watch(this, ['CPackageBooking'], function () { if (me.mode || me.busy) { return; } me.afterRender(); }); }
             Espo.Ajax.getRequest('CPackageBooking/' + this.bid).then(function (b) {
                 me.b = b;
                 return Promise.all([
