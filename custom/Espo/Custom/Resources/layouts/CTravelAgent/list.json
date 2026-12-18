@@ -1,0 +1,39 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 20
+    },
+    {
+        "name": "agentCode",
+        "width": 9
+    },
+    {
+        "name": "iata",
+        "width": 20
+    },
+    {
+        "name": "companyName",
+        "width": 17
+    },
+    {
+        "name": "phone",
+        "width": 10
+    },
+    {
+        "name": "commission",
+        "width": 6
+    },
+    {
+        "name": "agentStatus",
+        "width": 7
+    },
+    {
+        "name": "balancePkr",
+        "width": 10
+    },
+    {
+        "name": "balanceSar",
+        "width": 9
+    }
+]

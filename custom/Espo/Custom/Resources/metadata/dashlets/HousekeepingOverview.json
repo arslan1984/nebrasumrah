@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/housekeeping-overview",
+    "name": "Housekeeping Overview",
+    "description": "Shows the current housekeeping room status.",
+    "iconClass": "fas fa-broom"
+}

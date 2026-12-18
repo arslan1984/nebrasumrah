@@ -1,0 +1,46 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "roomNumber"
+                },
+                {
+                    "name": "roomType"
+                }
+            ],
+            [
+                {
+                    "name": "roomStatus"
+                },
+                {
+                    "name": "roomRate"
+                }
+            ],
+            [
+                {
+                    "name": "bedCapacity"
+                },
+                {
+                    "name": "sharingType"
+                }
+            ],
+            [
+                {
+                    "name": "hotel"
+                },
+                {
+                    "name": "floor"
+                }
+            ],
+            [
+                {
+                    "name": "description"
+                },
+                false
+            ]
+        ],
+        "style": "default",
+        "label": "Overview"
+    }
+]

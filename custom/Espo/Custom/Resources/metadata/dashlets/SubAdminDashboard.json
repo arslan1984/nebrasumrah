@@ -1,0 +1,25 @@
+{
+    "view": "custom:views/dashlets/sub-admin-dashboard",
+    "options": {
+        "fields": {
+            "title": {
+                "type": "varchar",
+                "required": true
+            }
+        },
+        "defaults": {
+            "title": "Sub Admin Dashboard"
+        },
+        "layout": [
+            {
+                "rows": [
+                    [
+                        {
+                            "name": "title"
+                        }
+                    ]
+                ]
+            }
+        ]
+    }
+}

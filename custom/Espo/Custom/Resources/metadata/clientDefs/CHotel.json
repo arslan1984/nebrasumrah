@@ -1,0 +1,1 @@
+{"controller":"controllers/record","iconClass":"fas fa-hotel","views":{"list":"custom:views/c-hotel/list2"}}

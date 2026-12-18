@@ -1,0 +1,12 @@
+{
+  "fields": {
+    "name": "Summary",
+    "actor": "Changed By",
+    "level": "Level",
+    "action": "Action",
+    "targetType": "Section",
+    "targetName": "Record",
+    "details": "What Changed",
+    "createdAt": "Date & Time"
+  }
+}

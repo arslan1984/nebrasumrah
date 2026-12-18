@@ -1,0 +1,1 @@
+{"fields":{"seats":{"type":"int","min":1,"max":99}}}

@@ -1,0 +1,5 @@
+{
+  "controller": "custom:controllers/c-group-package",
+  "iconClass": "fas fa-users",
+  "color": "#d9b25f"
+}

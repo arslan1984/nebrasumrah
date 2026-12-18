@@ -1,0 +1,38 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "paymentType"
+                },
+                {
+                    "name": "paymentDate"
+                }
+            ],
+            [
+                {
+                    "name": "voucher"
+                },
+                {
+                    "name": "agent"
+                }
+            ],
+            [
+                {
+                    "name": "amount"
+                },
+                {
+                    "name": "currency"
+                }
+            ],
+            [
+                {
+                    "name": "method"
+                },
+                {
+                    "name": "reference"
+                }
+            ]
+        ]
+    }
+]

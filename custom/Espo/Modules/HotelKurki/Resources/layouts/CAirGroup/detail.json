@@ -1,0 +1,58 @@
+[
+    {
+        "customLabel": "General Entry",
+        "style": "default",
+        "rows": [
+            [
+                {
+                    "name": "airline"
+                },
+                {
+                    "name": "pnr"
+                },
+                {
+                    "name": "totalSeats"
+                },
+                {
+                    "name": "maxChildSeat"
+                }
+            ],
+            [
+                {
+                    "name": "purchasePrice"
+                },
+                {
+                    "name": "groupType"
+                },
+                {
+                    "name": "meal"
+                },
+                {
+                    "name": "onHoldRules"
+                }
+            ],
+            [
+                {
+                    "name": "remarks"
+                },
+                {
+                    "name": "status"
+                },
+                false,
+                false
+            ]
+        ]
+    },
+    {
+        "customLabel": "Out-Bound",
+        "style": "default",
+        "rows": [
+            [
+                {
+                    "name": "outbound",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

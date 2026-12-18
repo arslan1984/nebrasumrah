@@ -1,0 +1,47 @@
+{
+    "links": {
+        "bookingsAll": {
+            "type": "hasMany",
+            "relationName": "cBookingGuestMulti",
+            "foreign": "guests",
+            "entity": "CBooking",
+            "audited": false
+        },
+        "hotelVoucher": {
+            "type": "belongsTo",
+            "entity": "CHotelVoucher",
+            "foreign": "guestRecords",
+            "audited": false
+        }
+    },
+    "fields": {
+        "hotelVoucher": {
+            "type": "link",
+            "audited": false
+        },
+        "voucherNo": {
+            "type": "varchar",
+            "maxLength": 60,
+            "readOnly": true
+        },
+        "bookingNo": {
+            "type": "varchar",
+            "maxLength": 200,
+            "readOnly": true
+        },
+        "familyHead": {
+            "type": "varchar",
+            "maxLength": 200,
+            "readOnly": true
+        },
+        "agentName": {
+            "type": "varchar",
+            "maxLength": 200,
+            "readOnly": true
+        },
+        "isHead": {
+            "type": "bool",
+            "default": false
+        }
+    }
+}

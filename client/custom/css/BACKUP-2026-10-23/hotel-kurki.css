@@ -1,0 +1,2348 @@
+/* HOTEL KURKI - PREMIUM DASHBOARD */
+
+body {
+    background: linear-gradient(135deg, #eaf4ff 0%, #f7fbff 50%, #eef5ff 100%) !important;
+}
+
+/* Dashboard area */
+.dashboard {
+    background: transparent !important;
+    padding: 18px !important;
+}
+
+/* Premium dashlet */
+.dashlet {
+    background: #ffffff !important;
+    border: 1px solid #dce9f7 !important;
+    border-radius: 22px !important;
+    box-shadow: 0 12px 35px rgba(22, 71, 120, 0.12) !important;
+    overflow: hidden !important;
+}
+
+/* Dashlet header */
+.dashlet-header {
+    background: linear-gradient(135deg, #0757a6, #1689e8) !important;
+    color: #ffffff !important;
+    padding: 18px 22px !important;
+    border: none !important;
+}
+
+/* Header title */
+.dashlet-title {
+    color: #ffffff !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+}
+
+/* Three-dot menu */
+.dashlet-header .dropdown-toggle,
+.dashlet-header button {
+    color: #ffffff !important;
+}
+
+/* Content */
+.dashlet-body {
+    background: #ffffff !important;
+    padding: 24px !important;
+}
+
+/* Welcome text */
+.dashlet-body {
+    color: #24415f !important;
+}
+
+/* Links */
+.dashlet a {
+    color: #0879d1 !important;
+}
+
+/* Rounded buttons */
+.dashlet .btn {
+    border-radius: 10px !important;
+}
+
+/* Hover */
+.dashlet {
+    transition: all 0.25s ease !important;
+}
+
+.dashlet:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 18px 45px rgba(22, 71, 120, 0.18) !important;
+}/* ==========================================
+   HOTEL KURKI - WELCOME BANNER
+   ========================================== */
+
+.dashlet-body {
+    min-height: 230px !important;
+    padding: 35px 32px !important;
+    background:
+        radial-gradient(circle at 90% 20%, rgba(30,144,255,0.16), transparent 32%),
+        linear-gradient(135deg, #ffffff 0%, #eef7ff 55%, #dceeff 100%) !important;
+    position: relative !important;
+}
+
+/* Decorative blue glow */
+.dashlet-body::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: -50px;
+    bottom: -70px;
+    background: rgba(20, 120, 220, 0.12);
+    border-radius: 50%;
+}
+
+/* Welcome text */
+.dashlet-body {
+    font-size: 16px !important;
+    line-height: 1.8 !important;
+    color: #36516d !important;
+}
+
+/* Strong text */
+.dashlet-body strong {
+    color: #0757a6 !important;
+    font-size: 30px !important;
+}
+
+/* Links */
+.dashlet-body a {
+    color: #0879d1 !important;
+    font-weight: 600 !important;
+}
+/* ==========================================
+   COMPACT HOTEL KURKI DASHLETS
+   ========================================== */
+
+.dashlet {
+    min-height: 0 !important;
+}
+
+/* Remove excessive Memo height */
+.dashlet-body {
+    min-height: 0 !important;
+}
+
+/* TOTAL ROOMS compact card */
+.dashlet[data-name="TOTAL ROOMS"] {
+    min-height: 210px !important;
+}
+
+.dashlet[data-name="TOTAL ROOMS"] .dashlet-body {
+    min-height: 150px !important;
+    padding: 25px !important;
+}
+
+/* Make the number stand out */
+.dashlet[data-name="TOTAL ROOMS"] .dashlet-body {
+    font-size: 18px !important;
+    font-weight: 500 !important;
+}
+
+/* First large welcome dashlet */
+.dashlet[data-name="HOTEL KURKI"] {
+    min-height: 280px !important;
+}
+
+.dashlet[data-name="HOTEL KURKI"] .dashlet-body {
+    min-height: 220px !important;
+}
+
+/* (old Housekeeping / Recent Bookings drag-lock rules removed: layout lock is now handled by hotel-kurki-theme.css) */
+
+/* =========================================================
+   HOTEL KURKI - PREMIUM SIDEBAR NAVIGATION
+   ========================================================= */
+
+/* Sidebar background */
+body[data-navbar="side"] #navbar .navbar {
+    background: linear-gradient(
+        180deg,
+        #082b52 0%,
+        #0a3d73 48%,
+        #0757a6 100%
+    ) !important;
+
+    border: none !important;
+    box-shadow: 6px 0 24px rgba(0, 45, 90, 0.16) !important;
+}
+
+/* Logo area */
+body[data-navbar="side"] #navbar .navbar-brand {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-radius: 14px !important;
+    margin: 10px 12px 16px !important;
+    padding: 8px !important;
+    transition: all 0.25s ease !important;
+}
+
+body[data-navbar="side"] #navbar .navbar-brand:hover {
+    background: rgba(255, 255, 255, 0.16) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Navigation links */
+body[data-navbar="side"] #navbar ul.tabs > li > a {
+    color: #eaf4ff !important;
+    border-radius: 12px !important;
+    margin: 4px 10px !important;
+    padding: 11px 14px !important;
+    font-weight: 600 !important;
+    transition: all 0.22s ease !important;
+}
+
+/* Icons */
+body[data-navbar="side"] #navbar ul.tabs > li > a .short-label {
+    color: #cfe5fa !important;
+}
+
+body[data-navbar="side"] #navbar ul.tabs > li > a .short-label > span {
+    transition: all 0.22s ease !important;
+}
+
+/* Hover */
+body[data-navbar="side"] #navbar ul.tabs > li > a:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    transform: translateX(3px) !important;
+}
+
+body[data-navbar="side"] #navbar ul.tabs > li > a:hover .short-label {
+    color: #ffffff !important;
+}
+
+/* Active item */
+body[data-navbar="side"] #navbar ul.tabs > li.active > a,
+body[data-navbar="side"] #navbar ul.tabs > li.active > a:hover {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.10)
+    ) !important;
+
+    color: #ffffff !important;
+    font-weight: 700 !important;
+
+    box-shadow:
+        inset 4px 0 0 #ffffff,
+        0 5px 15px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Active icon */
+body[data-navbar="side"] #navbar ul.tabs > li.active > a .short-label {
+    color: #ffffff !important;
+}
+
+/* Section/divider labels */
+body[data-navbar="side"] #navbar ul.tabs > li.tab-divider > div {
+    color: rgba(255, 255, 255, 0.55) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.2px !important;
+    text-transform: uppercase !important;
+    padding: 18px 18px 7px !important;
+}
+
+/* More / dropdown area */
+body[data-navbar="side"] #navbar .dropdown-menu {
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.20) !important;
+}
+
+/* Smooth sidebar */
+body[data-navbar="side"] #navbar .navbar {
+    transition: all 0.25s ease !important;
+}
+
+/* =========================================================
+   HOTEL KURKI — FANCY SIDEBAR
+   ========================================================= */
+
+/* Main sidebar */
+body[data-navbar="side"] #navbar > .navbar {
+    background: linear-gradient(
+        180deg,
+        #061f3d 0%,
+        #082b52 45%,
+        #0b3765 100%
+    ) !important;
+
+    border-right: 1px solid rgba(255,255,255,0.08) !important;
+    box-shadow: 5px 0 25px rgba(0,0,0,0.18) !important;
+}
+
+/* Sidebar inner area */
+body[data-navbar="side"] #navbar {
+    background: transparent !important;
+}
+
+/* Menu list */
+body[data-navbar="side"] #navbar ul.tabs {
+    padding: 12px 10px !important;
+}
+
+/* Every menu item */
+body[data-navbar="side"] #navbar ul.tabs > li.tab {
+    margin: 5px 0 !important;
+}
+
+/* Menu links */
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a {
+    color: rgba(255,255,255,0.88) !important;
+
+    background: transparent !important;
+
+    border-radius: 10px !important;
+
+    padding: 11px 14px !important;
+
+    margin: 0 4px !important;
+
+    font-weight: 500 !important;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease !important;
+}
+
+/* Menu icons */
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a .fas,
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a .far,
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a .fa,
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a .icon {
+    color: rgba(255,255,255,0.82) !important;
+    margin-right: 10px !important;
+    transition: color 0.2s ease !important;
+}
+
+/* Hover */
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a:hover {
+    background: rgba(255,255,255,0.11) !important;
+
+    color: #ffffff !important;
+
+    transform: translateX(3px) !important;
+
+    box-shadow:
+        0 4px 12px rgba(0,0,0,0.12) !important;
+}
+
+/* Hover icon */
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a:hover .fas,
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a:hover .far,
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a:hover .fa,
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a:hover .icon {
+    color: #ffffff !important;
+}
+
+/* Active menu */
+body[data-navbar="side"] #navbar ul.tabs > li.tab.active > a,
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a.active {
+    background: linear-gradient(
+        135deg,
+        #1f73c9,
+        #15579b
+    ) !important;
+
+    color: #ffffff !important;
+
+    font-weight: 600 !important;
+
+    box-shadow:
+        0 5px 15px rgba(0,0,0,0.22) !important;
+}
+
+/* Active icon */
+body[data-navbar="side"] #navbar ul.tabs > li.tab.active > a .fas,
+body[data-navbar="side"] #navbar ul.tabs > li.tab.active > a .far,
+body[data-navbar="side"] #navbar ul.tabs > li.tab.active > a .fa,
+body[data-navbar="side"] #navbar ul.tabs > li.tab.active > a .icon {
+    color: #ffffff !important;
+}
+
+/* Active left highlight */
+body[data-navbar="side"] #navbar ul.tabs > li.tab.active > a::before {
+    content: "" !important;
+
+    position: absolute !important;
+
+    left: 0 !important;
+
+    top: 8px !important;
+
+    bottom: 8px !important;
+
+    width: 3px !important;
+
+    background: #ffffff !important;
+
+    border-radius: 0 4px 4px 0 !important;
+}
+
+/* Section / group headings */
+body[data-navbar="side"] #navbar .nav-header,
+body[data-navbar="side"] #navbar .section-header {
+    color: rgba(255,255,255,0.45) !important;
+
+    font-size: 10px !important;
+
+    font-weight: 700 !important;
+
+    text-transform: uppercase !important;
+
+    letter-spacing: 1.2px !important;
+
+    padding: 15px 15px 6px !important;
+}
+
+/* Dropdown arrows */
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a .fa-angle-down,
+body[data-navbar="side"] #navbar ul.tabs > li.tab > a .fa-chevron-down {
+    color: rgba(255,255,255,0.55) !important;
+}
+
+/* Submenus */
+body[data-navbar="side"] #navbar ul.tabs ul {
+    background: rgba(0,0,0,0.12) !important;
+
+    border-radius: 9px !important;
+
+    margin: 4px 8px !important;
+
+    padding: 4px !important;
+}
+
+body[data-navbar="side"] #navbar ul.tabs ul li a {
+    color: rgba(255,255,255,0.75) !important;
+
+    border-radius: 8px !important;
+
+    padding: 8px 12px !important;
+
+    transition: all 0.2s ease !important;
+}
+
+body[data-navbar="side"] #navbar ul.tabs ul li a:hover {
+    background: rgba(255,255,255,0.10) !important;
+
+    color: #ffffff !important;
+}
+
+/* Navbar text */
+body[data-navbar="side"] #navbar,
+body[data-navbar="side"] #navbar * {
+    scrollbar-color: rgba(255,255,255,0.25) transparent;
+}
+
+/* Scrollbar */
+body[data-navbar="side"] #navbar ::-webkit-scrollbar {
+    width: 5px !important;
+}
+
+body[data-navbar="side"] #navbar ::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+body[data-navbar="side"] #navbar ::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.22) !important;
+
+    border-radius: 10px !important;
+}
+
+body[data-navbar="side"] #navbar ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.38) !important;
+}
+
+/* =========================================================
+   HOTEL KURKI — SIDEBAR NAVIGATION
+   CLEAN INLINE COLORED ICONS
+   ========================================================= */
+
+
+/* =========================================================
+   COMMON NAVIGATION LAYOUT
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    height: 40px !important;
+    min-height: 40px !important;
+
+    padding: 6px 12px !important;
+}
+
+
+/* =========================================================
+   COMMON ICON POSITION
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link .short-label {
+    position: static !important;
+    float: none !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 22px !important;
+
+    margin: 0 7px 0 0 !important;
+    padding: 0 !important;
+
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+
+    flex: 0 0 22px !important;
+}
+
+
+/* =========================================================
+   COMMON ICON SIZE
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link .short-label .fas,
+body[data-navbar="side"] #navbar a.nav-link .short-label .far,
+body[data-navbar="side"] #navbar a.nav-link .short-label .fab {
+    position: static !important;
+
+    display: block !important;
+
+    font-size: 15px !important;
+    line-height: 1 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+
+/* =========================================================
+   COMMON TEXT
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link .full-label {
+    position: static !important;
+    float: none !important;
+
+    display: inline-block !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    font-size: 13px !important;
+    font-weight: 600 !important;
+
+    line-height: 22px !important;
+
+    color: #ffffff !important;
+
+    white-space: nowrap !important;
+}
+
+
+/* =========================================================
+   ROOMS — BLUE
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link[href="#CRoom"] .short-label .fas {
+    color: #4da3ff !important;
+}
+
+
+/* =========================================================
+   BOOKINGS — PURPLE
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link[href="#CBooking"] .short-label .fas {
+    color: #b47cff !important;
+}
+
+
+/* =========================================================
+   GUESTS — GREEN
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link[href="#CGuest"] .short-label .fas {
+    color: #35d07f !important;
+}
+
+
+/* =========================================================
+   HOUSEKEEPING — ORANGE
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link[href="#CHousekeeping"] .short-label .fas {
+    color: #ffad4d !important;
+}
+
+
+/* =========================================================
+   HOTELS — TEAL
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.nav-link[href="#CHotel"] .short-label .fas {
+    color: #35d5d5 !important;
+}/* =========================================================
+   HOTEL KURKI — REMAINING SIDEBAR ICON COLORS
+   ========================================================= */
+
+
+/* FINANCES — EMERALD */
+body[data-navbar="side"] #navbar a.nav-link .fa-money-bill,
+body[data-navbar="side"] #navbar a.nav-link .fa-money-bill-wave,
+body[data-navbar="side"] #navbar a.nav-link .fa-dollar-sign {
+    color: #34d399 !important;
+}
+
+
+/* STAFFS — PINK */
+body[data-navbar="side"] #navbar a.nav-link .fa-user-tie,
+body[data-navbar="side"] #navbar a.nav-link .fa-users {
+    color: #f472b6 !important;
+}
+
+
+/* TRAVEL AGENTS — CYAN */
+body[data-navbar="side"] #navbar a.nav-link .fa-plane,
+body[data-navbar="side"] #navbar a.nav-link .fa-globe,
+body[data-navbar="side"] #navbar a.nav-link .fa-suitcase {
+    color: #38bdf8 !important;
+}
+
+
+/* ACCOUNTS — GOLD */
+body[data-navbar="side"] #navbar a.nav-link .fa-building,
+body[data-navbar="side"] #navbar a.nav-link .fa-building-o {
+    color: #fbbf24 !important;
+}
+
+
+/* CONTACTS — GREEN */
+body[data-navbar="side"] #navbar a.nav-link .fa-address-book,
+body[data-navbar="side"] #navbar a.nav-link .fa-address-card {
+    color: #4ade80 !important;
+}
+
+
+/* CALENDARS — BLUE */
+body[data-navbar="side"] #navbar a.nav-link .fa-calendar,
+body[data-navbar="side"] #navbar a.nav-link .fa-calendar-alt {
+    color: #60a5fa !important;
+}
+
+
+/* EMAILS — RED / PINK */
+body[data-navbar="side"] #navbar a.nav-link .fa-envelope,
+body[data-navbar="side"] #navbar a.nav-link .fa-envelope-o {
+    color: #fb7185 !important;
+}
+
+
+/* TASKS — YELLOW */
+body[data-navbar="side"] #navbar a.nav-link .fa-tasks,
+body[data-navbar="side"] #navbar a.nav-link .fa-check-square {
+    color: #facc15 !important;
+}
+
+
+/* CASES — ORANGE */
+body[data-navbar="side"] #navbar a.nav-link .fa-briefcase,
+body[data-navbar="side"] #navbar a.nav-link .fa-life-ring {
+    color: #fb923c !important;
+}
+
+
+/* KNOWLEDGE BASE — PURPLE */
+body[data-navbar="side"] #navbar a.nav-link .fa-book,
+body[data-navbar="side"] #navbar a.nav-link .fa-book-open,
+body[data-navbar="side"] #navbar a.nav-link .fa-graduation-cap {
+    color: #c084fc !important;
+}
+
+/* =========================================================
+   HOTEL KURKI — REMAINING SIDEBAR ICONS
+   SMALL • INLINE • COLORFUL • NO BOXES
+   ========================================================= */
+
+
+/* =========================================================
+   FINANCES — EMERALD
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="CFinance"]
+a.nav-link
+span.short-label
+span.fas.fa-money-bill {
+    color: #34d399 !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   STAFFS — PINK
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="CStaff"]
+a.nav-link
+span.short-label
+span.fas.fa-people-group {
+    color: #f472b6 !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   TRAVEL AGENTS — CYAN
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="CTravelAgent"]
+a.nav-link
+span.short-label
+span.fas.fa-handshake {
+    color: #38bdf8 !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   ACCOUNTS — GOLD
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="Account"]
+a.nav-link
+span.short-label
+span.fas.fa-building {
+    color: #fbbf24 !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   CONTACTS — GREEN
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="Contact"]
+a.nav-link
+span.short-label
+span.fas.fa-id-badge {
+    color: #4ade80 !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   CALENDAR — BLUE
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="Calendar"]
+a.nav-link
+span.short-label
+span.far.fa-calendar-alt {
+    color: #60a5fa !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   EMAILS — ROSE
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="Email"]
+a.nav-link
+span.short-label
+span.fas.fa-envelope {
+    color: #fb7185 !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   TASKS — YELLOW
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="Task"]
+a.nav-link
+span.short-label
+span.fas.fa-tasks {
+    color: #facc15 !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   CASES — ORANGE
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="Case"]
+a.nav-link
+span.short-label
+span.fas.fa-briefcase {
+    color: #fb923c !important;
+    font-size: 15px !important;
+}
+
+
+/* =========================================================
+   KNOWLEDGE BASE — PURPLE
+   ========================================================= */
+
+body[data-navbar="side"] #navbar
+li[data-name="KnowledgeBaseArticle"]
+a.nav-link
+span.short-label
+span.fas.fa-book {
+    color: #c084fc !important;
+    font-size: 15px !important;
+}
+/* =========================================================
+   HOTEL KURKI — SIDEBAR "MORE" MENU
+   CLEAR DROPDOWN
+   ========================================================= */
+
+/* More menu container */
+body[data-navbar="side"] #navbar .more-container,
+body[data-navbar="side"] #navbar .dropdown-menu {
+    background: #082b52 !important;
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    border-radius: 10px !important;
+
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35) !important;
+
+    padding: 6px !important;
+}
+
+
+/* Items inside More menu */
+body[data-navbar="side"] #navbar .dropdown-menu li,
+body[data-navbar="side"] #navbar .dropdown-menu li a {
+    background: transparent !important;
+}
+
+
+/* Text inside More menu */
+body[data-navbar="side"] #navbar .dropdown-menu li a {
+    color: #ffffff !important;
+
+    padding: 8px 12px !important;
+
+    font-size: 13px !important;
+
+    border-radius: 7px !important;
+}
+
+
+/* Hover */
+body[data-navbar="side"] #navbar .dropdown-menu li a:hover {
+    background: rgba(255,255,255,0.10) !important;
+    color: #ffffff !important;
+}
+
+
+/* Make More button itself visible */
+body[data-navbar="side"] #navbar .more-container > a,
+body[data-navbar="side"] #navbar .more-container > button {
+    color: #ffffff !important;
+}/* =========================================================
+   HOTEL KURKI — 3 DOTS / MORE MENU
+   SOLID DARK BACKGROUND
+   ========================================================= */
+
+/* Main More dropdown */
+body[data-navbar="side"] #navbar .dropdown-menu,
+body[data-navbar="side"] #navbar .dropdown-menu.show,
+body[data-navbar="side"] #navbar .dropdown-menu.open {
+    background-color: #082b52 !important;
+    background-image: none !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    border: 1px solid #315b85 !important;
+    border-radius: 10px !important;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55) !important;
+
+    padding: 6px !important;
+}
+
+
+/* More menu items */
+body[data-navbar="side"] #navbar .dropdown-menu li {
+    background-color: #082b52 !important;
+    opacity: 1 !important;
+}
+
+
+/* More menu links */
+body[data-navbar="side"] #navbar .dropdown-menu li a {
+    background-color: #082b52 !important;
+    color: #ffffff !important;
+
+    opacity: 1 !important;
+
+    border-radius: 7px !important;
+
+    padding: 9px 12px !important;
+
+    font-size: 13px !important;
+}
+
+
+/* Hover */
+body[data-navbar="side"] #navbar .dropdown-menu li a:hover {
+    background-color: #174b78 !important;
+    color: #ffffff !important;
+}
+
+
+/* Icons inside More menu */
+body[data-navbar="side"] #navbar .dropdown-menu li a .short-label {
+    background: transparent !important;
+    color: #ffffff !important;
+}
+
+
+/* Text inside More menu */
+body[data-navbar="side"] #navbar .dropdown-menu li a .full-label {
+    color: #ffffff !important;
+}
+/* =========================================================
+   HOTEL KURKI — NAVBAR SECTION HEADINGS
+   ========================================================= */
+
+/* ---------- HOTEL KURKI ---------- */
+body[data-navbar="side"] #navbar li[data-name="divider-1"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    margin: 8px 8px 6px 8px !important;
+    padding: 8px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Hotel Kurki icon */
+body[data-navbar="side"] #navbar li[data-name="divider-1"] .nav-divider-text::before {
+    content: "🏨" !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    margin-right: 8px !important;
+}
+
+/* Hotel Kurki text */
+body[data-navbar="side"] #navbar li[data-name="divider-1"] .label-text {
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+}
+
+/* Hotel Kurki blue accent line */
+body[data-navbar="side"] #navbar li[data-name="divider-1"] .nav-divider-text::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: -3px !important;
+    left: 25% !important;
+    width: 50% !important;
+    height: 2px !important;
+    background: #4da6ff !important;
+    border-radius: 2px !important;
+}
+
+
+/* =========================================================
+   ACTIVITIES
+   ========================================================= */
+
+body[data-navbar="side"] #navbar li[data-name="divider-10"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    margin: 8px 8px 6px 8px !important;
+    padding: 8px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Activities icon */
+body[data-navbar="side"] #navbar li[data-name="divider-10"] .nav-divider-text::before {
+    content: "📋" !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    margin-right: 8px !important;
+}
+
+/* Activities text */
+body[data-navbar="side"] #navbar li[data-name="divider-10"] .label-text {
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+}
+
+/* Activities blue accent line */
+body[data-navbar="side"] #navbar li[data-name="divider-10"] .nav-divider-text::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: -3px !important;
+    left: 25% !important;
+    width: 50% !important;
+    height: 2px !important;
+    background: #4da6ff !important;
+    border-radius: 2px !important;
+}
+
+
+/* =========================================================
+   SUPPORT
+   ========================================================= */
+
+body[data-navbar="side"] #navbar li[data-name="divider-16"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    margin: 8px 8px 6px 8px !important;
+    padding: 8px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Support icon */
+body[data-navbar="side"] #navbar li[data-name="divider-16"] .nav-divider-text::before {
+    content: "🛟" !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    margin-right: 8px !important;
+}
+
+/* Support text */
+body[data-navbar="side"] #navbar li[data-name="divider-16"] .label-text {
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+}
+
+/* Support blue accent line */
+body[data-navbar="side"] #navbar li[data-name="divider-16"] .nav-divider-text::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: -3px !important;
+    left: 25% !important;
+    width: 50% !important;
+    height: 2px !important;
+    background: #4da6ff !important;
+    border-radius: 2px !important;
+}/* =========================================================
+   MORE DROPDOWN — SECTION HEADINGS
+   Marketing / Business / Organization
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   MARKETING
+   --------------------------------------------------------- */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-21"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    position: relative !important;
+    margin: 6px 8px 4px 8px !important;
+    padding: 7px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 7px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Marketing icon */
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-21"] .nav-divider-text::before {
+    content: "📣" !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    margin-right: 7px !important;
+}
+
+/* Marketing text */
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-21"] .label-text {
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    text-transform: uppercase !important;
+}
+
+
+/* ---------------------------------------------------------
+   BUSINESS
+   --------------------------------------------------------- */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-28"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    position: relative !important;
+    margin: 6px 8px 4px 8px !important;
+    padding: 7px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 7px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Business icon */
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-28"] .nav-divider-text::before {
+    content: "💼" !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    margin-right: 7px !important;
+}
+
+/* Business text */
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-28"] .label-text {
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    text-transform: uppercase !important;
+}
+
+
+/* ---------------------------------------------------------
+   ORGANIZATION
+   --------------------------------------------------------- */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-30"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    position: relative !important;
+    margin: 6px 8px 4px 8px !important;
+    padding: 7px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 7px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Organization icon */
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-30"] .nav-divider-text::before {
+    content: "🏢" !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    margin-right: 7px !important;
+}
+
+/* Organization text */
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-30"] .label-text {
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    text-transform: uppercase !important;
+}
+
+
+/* =========================================================
+   HOTEL KURKI
+   MORE MENU — COMPLETE DESIGN
+   ========================================================= */
+
+
+/* =========================================================
+   MARKETING HEADING
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-21"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    margin: 8px 8px 6px 8px !important;
+    padding: 8px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-21"] .nav-divider-text::before {
+    content: "📣" !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    margin-right: 8px !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-21"] .label-text {
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-21"] .nav-divider-text::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: -3px !important;
+    left: 25% !important;
+    width: 50% !important;
+    height: 2px !important;
+    background: #4da6ff !important;
+    border-radius: 2px !important;
+}
+
+
+/* =========================================================
+   BUSINESS HEADING
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-28"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    margin: 8px 8px 6px 8px !important;
+    padding: 8px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-28"] .nav-divider-text::before {
+    content: "💼" !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    margin-right: 8px !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-28"] .label-text {
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-28"] .nav-divider-text::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: -3px !important;
+    left: 25% !important;
+    width: 50% !important;
+    height: 2px !important;
+    background: #4da6ff !important;
+    border-radius: 2px !important;
+}
+
+
+/* =========================================================
+   ORGANIZATION HEADING
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-30"] .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    margin: 8px 8px 6px 8px !important;
+    padding: 8px 10px !important;
+    background: linear-gradient(135deg, #0b1f3a, #123d6b) !important;
+    border: 1px solid #2d6fa3 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-30"] .nav-divider-text::before {
+    content: "🏢" !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    margin-right: 8px !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-30"] .label-text {
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-30"] .nav-divider-text::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: -3px !important;
+    left: 25% !important;
+    width: 50% !important;
+    height: 2px !important;
+    background: #4da6ff !important;
+    border-radius: 2px !important;
+}
+
+
+/* =========================================================
+   ALL MORE-MENU ITEMS
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li.in-more.tab:not(.tab-divider) .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    border: none !important;
+    border-left: 3px solid transparent !important;
+    border-radius: 6px !important;
+    margin: 2px 8px !important;
+    padding: 7px 9px !important;
+    background: transparent !important;
+    transform: none !important;
+    transition: all 0.2s ease !important;
+}
+
+
+/* Icon area */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li.in-more.tab:not(.tab-divider) .short-label {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 25px !important;
+    min-width: 25px !important;
+    margin-right: 8px !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+
+/* Text */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li.in-more.tab:not(.tab-divider) .full-label {
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+
+/* Hover */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li.in-more.tab:not(.tab-divider) .nav-link:hover {
+    background: rgba(77, 166, 255, 0.12) !important;
+    border-left-color: #4da6ff !important;
+    transform: translateX(3px) !important;
+}
+
+
+/* =========================================================
+   MARKETING ICON COLORS
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Call"] .short-label .fas {
+    color: #4da6ff !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Lead"] .short-label .fas {
+    color: #d6a2c9 !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Opportunity"] .short-label .fas {
+    color: #9fc77e !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Meeting"] .short-label .fas {
+    color: #f0b45b !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Campaign"] .short-label .fas {
+    color: #64c7b8 !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="TargetList"] .short-label .fas {
+    color: #b59cff !important;
+}
+
+
+/* =========================================================
+   BUSINESS ICON COLORS
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Document"] .short-label .far {
+    color: #5eb6ff !important;
+}
+
+
+/* =========================================================
+   ORGANIZATION ICON COLORS
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="User"] .short-label .fas {
+    color: #64c7b8 !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Team"] .short-label .fas {
+    color: #f0b45b !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="WorkingTimeCalendar"] .short-label .fas {
+    color: #b59cff !important;
+}
+
+
+/* =========================================================
+   EMAIL TEMPLATES
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="EmailTemplate"] .short-label .fas {
+    color: #ff7eb3 !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="EmailTemplate"] .full-label {
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   TEMPLATES
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Template"] .short-label .fas {
+    color: #ffb347 !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Template"] .full-label {
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   IMPORT
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Import"] .short-label .fas {
+    color: #4dd0e1 !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Import"] .full-label {
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   REMOVE EMPTY DIVIDER
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="divider-34"] {
+    display: none !important;
+}
+
+
+/* =========================================================
+   SMALL SPACING BETWEEN SECTIONS
+   ========================================================= */
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="TargetList"] {
+    margin-bottom: 5px !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Document"] {
+    margin-bottom: 5px !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="WorkingTimeCalendar"] {
+    margin-bottom: 5px !important;
+}
+
+body[data-navbar="side"] #navbar .more-dropdown-menu li[data-name="Import"] {
+    margin-bottom: 5px !important;
+}
+/* =========================================================
+   NEBRAS CRM LOGO — SMALL / CENTERED
+   DO NOT MOVE HOME
+   ========================================================= */
+
+body[data-navbar="side"] #navbar a.navbar-brand.nav-link {
+    display: block !important;
+
+    width: 100% !important;
+
+    padding: 3px 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+    background-color: transparent !important;
+
+    border: none !important;
+    box-shadow: none !important;
+
+    text-align: center !important;
+}
+
+
+/* LOGO SIZE */
+body[data-navbar="side"] #navbar a.navbar-brand.nav-link img.logo {
+    display: inline-block !important;
+
+    width: 175px !important;
+    height: 55px !important;
+
+    max-width: 175px !important;
+    max-height: 55px !important;
+
+    object-fit: contain !important;
+
+    margin: 0 auto !important;
+    padding: 0 !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    transform: none !important;
+
+    filter: drop-shadow(
+        0 1px 3px rgba(0,0,0,.20)
+    ) !important;
+}
+
+
+/* TRANSPARENT BACKGROUND */
+body[data-navbar="side"] #navbar,
+body[data-navbar="side"] #navbar .navbar-header,
+body[data-navbar="side"] #navbar .navbar-brand {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+
+/* REMOVE EXTRA DECORATION */
+body[data-navbar="side"] #navbar a.navbar-brand.nav-link::before,
+body[data-navbar="side"] #navbar a.navbar-brand.nav-link::after {
+    display: none !important;
+}
+
+
+/* DO NOT ADD SPACE ABOVE HOME */
+body[data-navbar="side"] #navbar .navbar-header + * {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+/* =========================================================
+   HOTEL KURKI - CBOOKING FORM
+   Professional Booking Form Styling
+   ========================================================= */
+
+/* Main CBooking record area */
+.detail[data-scope="CBooking"] {
+    --hk-blue: #0b5cab;
+    --hk-dark-blue: #073b70;
+    --hk-light-blue: #eef6ff;
+    --hk-border: #d7e4f2;
+    --hk-text: #26364a;
+    --hk-muted: #718096;
+}
+
+/* Give the booking form a cleaner maximum width */
+.detail[data-scope="CBooking"] .record-grid {
+    max-width: 1500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Main panels */
+.detail[data-scope="CBooking"] .middle > .panel {
+    border: 1px solid var(--hk-border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(20, 60, 100, 0.07);
+    background: #ffffff;
+}
+
+/* Panel headers */
+.detail[data-scope="CBooking"] .middle > .panel > .panel-heading {
+    background: linear-gradient(135deg, var(--hk-dark-blue), var(--hk-blue));
+    color: #ffffff;
+    border: none;
+    padding: 13px 18px;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+/* Panel heading text */
+.detail[data-scope="CBooking"] .middle > .panel > .panel-heading .panel-title {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Panel body */
+.detail[data-scope="CBooking"] .middle > .panel > .panel-body {
+    background: #ffffff;
+    padding: 18px;
+}
+
+/* Field labels */
+.detail[data-scope="CBooking"] .field-label {
+    color: var(--hk-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+}
+
+/* Field values */
+.detail[data-scope="CBooking"] .field-value {
+    color: var(--hk-text);
+    font-size: 14px;
+}
+
+/* Links */
+.detail[data-scope="CBooking"] a {
+    color: var(--hk-blue);
+    font-weight: 500;
+}
+
+/* Highlight important money fields */
+.detail[data-scope="CBooking"] .field[data-name="totalAmount"] .field-value,
+.detail[data-scope="CBooking"] .field[data-name="balance"] .field-value,
+.detail[data-scope="CBooking"] .field[data-name="rateSelling"] .field-value {
+    font-weight: 700;
+}
+
+/* Inputs when creating/editing */
+.detail[data-scope="CBooking"] input,
+.detail[data-scope="CBooking"] select,
+.detail[data-scope="CBooking"] textarea {
+    border: 1px solid var(--hk-border);
+    border-radius: 7px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Input focus */
+.detail[data-scope="CBooking"] input:focus,
+.detail[data-scope="CBooking"] select:focus,
+.detail[data-scope="CBooking"] textarea:focus {
+    border-color: var(--hk-blue);
+    box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.10);
+}
+
+/* Booking status */
+.detail[data-scope="CBooking"] .field[data-name="bookingStatus"] {
+    font-weight: 600;
+}
+
+/* Payment status */
+.detail[data-scope="CBooking"] .field[data-name="paymentStatus"] {
+    font-weight: 600;
+}
+
+/* Reduce unnecessary empty space */
+.detail[data-scope="CBooking"] .cell {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* Cleaner rows */
+.detail[data-scope="CBooking"] .cell {
+    border-bottom: 1px solid #f0f4f8;
+}
+
+/* Remove border from final row where possible */
+.detail[data-scope="CBooking"] .row:last-child .cell {
+    border-bottom: none;
+}
+
+/* Mobile/tablet */
+@media (max-width: 768px) {
+
+    .detail[data-scope="CBooking"] .middle > .panel {
+        border-radius: 9px;
+        margin-bottom: 12px;
+    }
+
+    .detail[data-scope="CBooking"] .middle > .panel > .panel-body {
+        padding: 12px;
+    }
+
+    .detail[data-scope="CBooking"] .middle > .panel > .panel-heading {
+        padding: 11px 14px;
+    }
+}
+/* =========================================================
+   HOTEL KURKI - CBOOKING HIGHLIGHTS
+   ========================================================= */
+
+/* Booking Number */
+.detail[data-scope="CBooking"] .field[data-name="bookingNumber"] .field-value {
+    color: #073b70;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* Confirmation Number */
+.detail[data-scope="CBooking"] .field[data-name="confirmationNumber"] .field-value {
+    font-weight: 600;
+}
+
+/* Total Amount */
+.detail[data-scope="CBooking"] .field[data-name="totalAmount"] {
+    background: #f2f8ff;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+/* Balance */
+.detail[data-scope="CBooking"] .field[data-name="balance"] {
+    background: #fff8ed;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+/* Rate Selling */
+.detail[data-scope="CBooking"] .field[data-name="rateSelling"] {
+    background: #f4fbf7;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+/* Booking status */
+.detail[data-scope="CBooking"] .field[data-name="bookingStatus"] {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f5f8fc;
+}
+
+/* Payment status */
+.detail[data-scope="CBooking"] .field[data-name="paymentStatus"] {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f5f8fc;
+}
+/* Hotel Kurki - Booking Number */
+[data-scope="CBooking"] .field[data-name="bookingNumber"] .numeric-text {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: #073b70 !important;
+    letter-spacing: 0.5px;
+}/* Hotel Kurki - Booking Number Premium Badge */
+[data-scope="CBooking"] .field[data-name="bookingNumber"] {
+    background: linear-gradient(135deg, #eef6ff, #f7fbff);
+    border: 1px solid #cfe0f2;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: inline-block;
+    min-width: 150px;
+}
+
+[data-scope="CBooking"] .field[data-name="bookingNumber"] .numeric-text {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: #073b70 !important;
+}
+/* =========================================================
+   HOTEL KURKI - CBOOKING PANEL HEADERS
+   ========================================================= */
+
+[data-scope="CBooking"] .panel > .panel-heading {
+    background: linear-gradient(135deg, #073b70, #0b5cab) !important;
+    color: #ffffff !important;
+    border: none !important;
+    min-height: 48px;
+    padding: 13px 18px !important;
+    border-radius: 11px 11px 0 0;
+}
+
+[data-scope="CBooking"] .panel > .panel-heading .panel-title,
+[data-scope="CBooking"] .panel > .panel-heading a {
+    color: #ffffff !important;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+/* Panel body */
+[data-scope="CBooking"] .panel > .panel-body {
+    background: #ffffff !important;
+}
+
+/* Space between booking panels */
+[data-scope="CBooking"] .panel {
+    margin-bottom: 18px;
+}/* =========================================================
+   HOTEL KURKI - CBOOKING FIELD POLISH
+   ========================================================= */
+
+/* Field containers */
+[data-scope="CBooking"] .field {
+    padding: 8px 10px;
+    border-radius: 8px;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Subtle hover effect */
+[data-scope="CBooking"] .field:hover {
+    background: #f7fbff;
+}
+
+/* Labels */
+[data-scope="CBooking"] .field-label {
+    color: #6b7c8f !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+}
+
+/* Values */
+[data-scope="CBooking"] .field-value {
+    color: #26364a;
+    font-size: 14px;
+}
+
+/* Links */
+[data-scope="CBooking"] .field-value a {
+    color: #0b5cab !important;
+}
+
+/* Give rows a little breathing room */
+[data-scope="CBooking"] .row {
+    margin-bottom: 3px;
+}/* =========================================================
+   HOTEL KURKI - CBOOKING FINANCIAL SUMMARY
+   ========================================================= */
+
+/* Rate Buying */
+[data-scope="CBooking"] [data-name="rateBuying"] {
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+/* Rate Selling */
+[data-scope="CBooking"] [data-name="rateSelling"] {
+    background: #eef8f2 !important;
+    border-radius: 8px;
+}
+
+/* Total Amount */
+[data-scope="CBooking"] [data-name="totalAmount"] {
+    background: #eef6ff !important;
+    border-radius: 8px;
+    border-left: 4px solid #0b5cab;
+}
+
+/* Amount Paid */
+[data-scope="CBooking"] [data-name="amountPaid"] {
+    background: #f4faf6;
+    border-radius: 8px;
+}
+
+/* Balance */
+[data-scope="CBooking"] [data-name="balance"] {
+    background: #fff8ed !important;
+    border-radius: 8px;
+    border-left: 4px solid #d99a21;
+}
+
+/* Financial values */
+[data-scope="CBooking"] [data-name="rateBuying"] .field-value,
+[data-scope="CBooking"] [data-name="rateSelling"] .field-value,
+[data-scope="CBooking"] [data-name="totalAmount"] .field-value,
+[data-scope="CBooking"] [data-name="amountPaid"] .field-value,
+[data-scope="CBooking"] [data-name="balance"] .field-value {
+    font-weight: 700;
+}
+
+/* Make Total Amount and Balance slightly larger */
+[data-scope="CBooking"] [data-name="totalAmount"] .field-value,
+[data-scope="CBooking"] [data-name="balance"] .field-value {
+    font-size: 16px;
+}/* =========================================================
+   HOTEL KURKI - CBOOKING STATUS BADGES
+   ========================================================= */
+
+/* Booking Status */
+[data-scope="CBooking"] [data-name="bookingStatus"] {
+    background: #f3f7fb;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+/* Payment Status */
+[data-scope="CBooking"] [data-name="paymentStatus"] {
+    background: #f3f7fb;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+/* Status values */
+[data-scope="CBooking"] [data-name="bookingStatus"] .field-value,
+[data-scope="CBooking"] [data-name="paymentStatus"] .field-value {
+    font-weight: 700;
+}/* =========================================================
+   HOTEL KURKI - CBOOKING STATUS BADGES
+   ========================================================= */
+
+/* Booking Status */
+[data-scope="CBooking"] [data-name="bookingStatus"] {
+    background: #f3f7fb;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+/* Payment Status */
+[data-scope="CBooking"] [data-name="paymentStatus"] {
+    background: #f3f7fb;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+/* Status values */
+[data-scope="CBooking"] [data-name="bookingStatus"] .field-value,
+[data-scope="CBooking"] [data-name="paymentStatus"] .field-value {
+    font-weight: 700;
+}/* =========================================================
+   HOTEL KURKI - CBOOKING STAY INFORMATION
+   ========================================================= */
+
+/* Check In */
+[data-scope="CBooking"] [data-name="checkIn"] {
+    background: #f4f9ff;
+    border-radius: 8px;
+}
+
+/* Check Out */
+[data-scope="CBooking"] [data-name="checkOut"] {
+    background: #f4f9ff;
+    border-radius: 8px;
+}
+
+/* Room */
+[data-scope="CBooking"] [data-name="room"] {
+    background: #f8fbff;
+    border-radius: 8px;
+}
+
+/* Nights */
+[data-scope="CBooking"] [data-name="nights"] {
+    background: #fff8ed;
+    border-radius: 8px;
+}
+
+/* Stay values */
+[data-scope="CBooking"] [data-name="checkIn"] .field-value,
+[data-scope="CBooking"] [data-name="checkOut"] .field-value,
+[data-scope="CBooking"] [data-name="room"] .field-value,
+[data-scope="CBooking"] [data-name="nights"] .field-value {
+    font-weight: 700;
+}
+
+/* Nights value slightly larger */
+[data-scope="CBooking"] [data-name="nights"] .field-value {
+    font-size: 16px;
+}/* =========================================================
+   HOTEL KURKI - CBOOKING GUEST INFORMATION
+   ========================================================= */
+
+/* Guest */
+[data-scope="CBooking"] [data-name="guest"] {
+    background: #eef6ff !important;
+    border-radius: 8px;
+    border-left: 4px solid #0b5cab;
+}
+
+/* Contact Number */
+[data-scope="CBooking"] [data-name="contactNumber"] {
+    background: #f7fbff;
+    border-radius: 8px;
+}
+
+/* Passport / Reference */
+[data-scope="CBooking"] [data-name="passportRef"] {
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+/* PAX */
+[data-scope="CBooking"] [data-name="pax"] {
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+/* Sharing Type */
+[data-scope="CBooking"] [data-name="sharingType"] {
+    background: #f8fbff;
+    border-radius: 8px;
+}
+
+/* Guest value */
+[data-scope="CBooking"] [data-name="guest"] .field-value {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* Contact and passport values */
+[data-scope="CBooking"] [data-name="contactNumber"] .field-value,
+[data-scope="CBooking"] [data-name="passportRef"] .field-value {
+    font-weight: 600;
+}
+
+/* PAX value */
+[data-scope="CBooking"] [data-name="pax"] .field-value {
+    font-weight: 700;
+    font-size: 15px;
+}/* =========================================================
+   HOTEL KURKI - CBOOKING INFORMATION HIERARCHY
+   ========================================================= */
+
+/* Hotel */
+[data-scope="CBooking"] [data-name="hotel"] {
+    background: #f4f9ff !important;
+    border-radius: 8px;
+    border-left: 4px solid #0b5cab;
+}
+
+/* Voucher Number */
+[data-scope="CBooking"] [data-name="voucherNo"] {
+    background: #f8fbff;
+    border-radius: 8px;
+}
+
+/* Confirmation Number */
+[data-scope="CBooking"] [data-name="confirmationNumber"] {
+    background: #f8fbff;
+    border-radius: 8px;
+}
+
+/* Package */
+[data-scope="CBooking"] [data-name="package"] {
+    background: #f8fbff;
+    border-radius: 8px;
+}
+
+/* Sector */
+[data-scope="CBooking"] [data-name="sector"] {
+    background: #f8fbff;
+    border-radius: 8px;
+}
+
+/* Beds Assign */
+[data-scope="CBooking"] [data-name="bedsAssign"] {
+    background: #fffaf2;
+    border-radius: 8px;
+}
+
+/* Important values */
+[data-scope="CBooking"] [data-name="hotel"] .field-value,
+[data-scope="CBooking"] [data-name="voucherNo"] .field-value,
+[data-scope="CBooking"] [data-name="confirmationNumber"] .field-value {
+    font-weight: 700;
+}
+
+/* Hotel name slightly larger */
+[data-scope="CBooking"] [data-name="hotel"] .field-value {
+    font-size: 15px;
+}/* =========================================================
+   HOTEL KURKI - CBOOKING FINAL FORM POLISH
+   ========================================================= */
+
+/* Give the complete booking form a cleaner appearance */
+[data-scope="CBooking"] .panel {
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Keep panels visually separated */
+[data-scope="CBooking"] .panel + .panel {
+    margin-top: 18px;
+}
+
+/* Cleaner field spacing */
+[data-scope="CBooking"] .field {
+    margin-bottom: 2px;
+}
+
+/* Keep labels and values aligned */
+[data-scope="CBooking"] .field-label {
+    line-height: 1.4;
+    margin-bottom: 4px;
+}
+
+[data-scope="CBooking"] .field-value {
+    line-height: 1.5;
+}
+
+/* Improve empty fields */
+[data-scope="CBooking"] .field-value:empty::after {
+    content: "—";
+    color: #a8b4c2;
+}
+
+/* Cleaner links */
+[data-scope="CBooking"] .field-value a:hover {
+    text-decoration: none;
+}
+
+/* Better text areas */
+[data-scope="CBooking"] textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+/* Better form inputs */
+[data-scope="CBooking"] input,
+[data-scope="CBooking"] select {
+    min-height: 36px;
+}
+
+/* Keep the booking number visually dominant */
+[data-scope="CBooking"] [data-name="bookingNumber"] {
+    box-shadow: 0 2px 8px rgba(11, 92, 171, 0.08);
+}
+
+/* Clean panel body edges */
+[data-scope="CBooking"] .panel-body {
+    overflow: visible;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+
+    [data-scope="CBooking"] .panel > .panel-heading {
+        padding: 11px 14px !important;
+    }
+
+    [data-scope="CBooking"] .panel > .panel-body {
+        padding: 12px !important;
+    }
+
+    [data-scope="CBooking"] .field {
+        padding: 7px 8px;
+    }
+}
+
+/* Hotel Kurki: highlight Checked Out bookings */
+tr.list-row.hk-checked-out-row > td {
+    background-color: #fff1cc !important;
+}
+
+tr.list-row.hk-checked-out-row > td:first-child {
+    border-left: 4px solid #c47a00 !important;
+}
+
+tr.list-row.hk-checked-out-row > td a {
+    font-weight: 600;
+}
+
+/* Hotel Kurki: highlight guests linked to Checked Out bookings */
+tr.list-row.hk-checked-out-guest-row > td {
+    background-color: #e5f2ff !important;
+}
+
+tr.list-row.hk-checked-out-guest-row > td:first-child {
+    border-left: 4px solid #2674b8 !important;
+}
+
+tr.list-row.hk-checked-out-guest-row > td a {
+    font-weight: 600;
+}
+
+
+/* Hotel Kurki: checked-out guest and voucher label */
+tr.list-row.hk-checked-out-guest-row > td {
+    background-color: #e5f2ff !important;
+}
+
+tr.list-row.hk-checked-out-guest-row > td:first-child {
+    border-left: 4px solid #2674b8 !important;
+}
+
+.hk-guest-checkout-label {
+    display: block;
+    margin-top: 5px;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: #d7eaff;
+    color: #174a75;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* Hotel Kurki: clean Bookings list (columns + checkbox) */
+.hk-booking-list table.table { table-layout: fixed; width: 100%; }
+.hk-booking-list table.table > thead > tr > th,
+.hk-booking-list table.table > tbody > tr > td {
+    background: transparent !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    vertical-align: middle !important;
+    padding: 9px 8px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.hk-booking-list table.table > thead > tr > th {
+    font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+    color: #5a6f89; border-bottom: 2px solid #d9b25f !important;
+}
+.hk-booking-list table.table > tbody > tr > td { border-bottom: 1px solid #edf1f7 !important; font-size: 13px; }
+.hk-booking-list table.table > tbody > tr:hover > td { background: #f6f9fe !important; }
+.hk-booking-list table.table td > *:not(.label):not(.btn-group):not(.dropdown-menu),
+.hk-booking-list table.table td .field:not(.label),
+.hk-booking-list table.table td .link-container {
+    background: transparent !important; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important;
+    height: auto !important; overflow: hidden; text-overflow: ellipsis;
+}
+.hk-booking-list table.table td .label,
+.hk-booking-list table.table td .label-md { padding: 3px 10px !important; border-radius: 99px !important; }
+/* checkbox column */
+.hk-booking-list table.table th:first-child,
+.hk-booking-list table.table td:first-child,
+.hk-booking-list table.table th.cell-checkbox,
+.hk-booking-list table.table td.cell-checkbox { width: 40px !important; min-width: 40px; max-width: 40px; text-align: center !important; padding: 9px 4px !important; overflow: visible; }
+.hk-booking-list table.table input[type="checkbox"] {
+    width: 16px !important; height: 16px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    border-radius: 4px !important; vertical-align: middle; display: inline-block !important; float: none !important;
+}
+.hk-booking-list table.table th .checkbox-dropdown,
+.hk-booking-list table.table th .btn-group { display: inline-flex; align-items: center; vertical-align: middle; }
+.hk-booking-list table.table th .btn-group > .btn { padding: 0 3px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.hk-booking-list table.table td.cell-buttons,
+.hk-booking-list table.table th.cell-buttons { width: 34px !important; overflow: visible; }
+
+/* Hotel Kurki: tidy checkbox column in every list */
+body .list-container table.table > thead > tr > th:first-child:has(input[type="checkbox"], .checkbox-dropdown, .select-all-container),
+body .list-container table.table > tbody > tr > td:first-child:has(input[type="checkbox"]) {
+    width: 40px !important; min-width: 40px; max-width: 40px; text-align: center !important; vertical-align: middle !important;
+    padding: 0 4px !important; overflow: visible;
+}
+body .list-container table.table input[type="checkbox"] {
+    position: static !important; transform: none !important; top: auto !important; float: none !important;
+    margin: 0 !important; width: 16px !important; height: 16px !important; min-height: 0 !important;
+    vertical-align: middle !important; display: inline-block !important;
+}
+body .list-container table.table > tbody > tr > td { vertical-align: middle !important; }
+
+/* Hotel Kurki: clean Hotel Voucher list (columns + checkbox) */
+.hk-voucher-list table.table { table-layout: fixed; width: 100%; }
+.hk-voucher-list table.table > thead > tr > th,
+.hk-voucher-list table.table > tbody > tr > td {
+    background: transparent !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    vertical-align: middle !important;
+    padding: 9px 8px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.hk-voucher-list table.table > thead > tr > th {
+    font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+    color: #5a6f89; border-bottom: 2px solid #d9b25f !important;
+}
+.hk-voucher-list table.table > tbody > tr > td { border-bottom: 1px solid #edf1f7 !important; font-size: 13px; }
+.hk-voucher-list table.table > tbody > tr:hover > td { background: #f6f9fe !important; }
+.hk-voucher-list table.table td > *:not(.label):not(.btn-group):not(.dropdown-menu),
+.hk-voucher-list table.table td .field:not(.label),
+.hk-voucher-list table.table td .link-container {
+    background: transparent !important; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important;
+    height: auto !important; overflow: hidden; text-overflow: ellipsis;
+}
+.hk-voucher-list table.table td .label,
+.hk-voucher-list table.table td .label-md { padding: 3px 10px !important; border-radius: 99px !important; }
+/* checkbox column */
+.hk-voucher-list table.table th:first-child,
+.hk-voucher-list table.table td:first-child,
+.hk-voucher-list table.table th.cell-checkbox,
+.hk-voucher-list table.table td.cell-checkbox { width: 40px !important; min-width: 40px; max-width: 40px; text-align: center !important; padding: 9px 4px !important; overflow: visible; }
+.hk-voucher-list table.table input[type="checkbox"] {
+    width: 16px !important; height: 16px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    border-radius: 4px !important; vertical-align: middle; display: inline-block !important; float: none !important;
+}
+.hk-voucher-list table.table th .checkbox-dropdown,
+.hk-voucher-list table.table th .btn-group { display: inline-flex; align-items: center; vertical-align: middle; }
+.hk-voucher-list table.table th .btn-group > .btn { padding: 0 3px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.hk-voucher-list table.table td.cell-buttons,
+.hk-voucher-list table.table th.cell-buttons { width: 34px !important; overflow: visible; }
+
+
+/* Hotel Kurki: clean Guest list (grouped) (columns + checkbox) */
+.hk-guest-list table.table { table-layout: fixed; width: 100%; }
+.hk-guest-list table.table > thead > tr > th,
+.hk-guest-list table.table > tbody > tr > td {
+    background: transparent !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    vertical-align: middle !important;
+    padding: 9px 8px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.hk-guest-list table.table > thead > tr > th {
+    font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+    color: #5a6f89; border-bottom: 2px solid #d9b25f !important;
+}
+.hk-guest-list table.table > tbody > tr > td { border-bottom: 1px solid #edf1f7 !important; font-size: 13px; }
+.hk-guest-list table.table > tbody > tr:hover > td { background: #f6f9fe !important; }
+.hk-guest-list table.table td > *:not(.label):not(.btn-group):not(.dropdown-menu):not(.hk-guest-checkout-label),
+.hk-guest-list table.table td .field:not(.label),
+.hk-guest-list table.table td .link-container {
+    background: transparent !important; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important;
+    height: auto !important; overflow: hidden; text-overflow: ellipsis;
+}
+.hk-guest-list table.table td .label,
+.hk-guest-list table.table td .label-md { padding: 3px 10px !important; border-radius: 99px !important; }
+/* checkbox column */
+.hk-guest-list table.table th:first-child,
+.hk-guest-list table.table td:first-child,
+.hk-guest-list table.table th.cell-checkbox,
+.hk-guest-list table.table td.cell-checkbox { width: 40px !important; min-width: 40px; max-width: 40px; text-align: center !important; padding: 9px 4px !important; overflow: visible; }
+.hk-guest-list table.table input[type="checkbox"] {
+    width: 16px !important; height: 16px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    border-radius: 4px !important; vertical-align: middle; display: inline-block !important; float: none !important;
+}
+.hk-guest-list table.table th .checkbox-dropdown,
+.hk-guest-list table.table th .btn-group { display: inline-flex; align-items: center; vertical-align: middle; }
+.hk-guest-list table.table th .btn-group > .btn { padding: 0 3px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.hk-guest-list table.table td.cell-buttons,
+.hk-guest-list table.table th.cell-buttons { width: 34px !important; overflow: visible; }
+
+/* Hotel Kurki: guests of Checked Out bookings stay highlighted in the grouped guest list */
+.hk-guest-list table.table > tbody > tr.hk-checked-out-guest-row > td { background: #e5f2ff !important; }
+.hk-guest-list table.table > tbody > tr.hk-checked-out-guest-row > td:first-child { box-shadow: inset 4px 0 0 #2674b8 !important; }
+.hk-guest-list .hk-guest-checkout-label { white-space: normal !important; overflow: visible !important; }

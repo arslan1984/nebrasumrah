@@ -1,0 +1,47 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 9
+    },
+    {
+        "name": "voucherDate",
+        "width": 8
+    },
+    {
+        "name": "agentName",
+        "width": 16
+    },
+    {
+        "name": "familyHead",
+        "width": 15
+    },
+    {
+        "name": "sector",
+        "width": 10
+    },
+    {
+        "name": "pax",
+        "width": 5
+    },
+    {
+        "name": "totalNights",
+        "width": 6
+    },
+    {
+        "name": "status",
+        "width": 8
+    },
+    {
+        "name": "totalSelling",
+        "width": 9
+    },
+    {
+        "name": "balance",
+        "width": 8
+    },
+    {
+        "name": "paymentStatus",
+        "width": 9
+    }
+]

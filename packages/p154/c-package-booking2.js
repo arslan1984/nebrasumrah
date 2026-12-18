@@ -1,0 +1,22 @@
+define('custom:controllers/c-package-booking2', ['controllers/record'], function (Dep) {
+
+    return Dep.extend({
+
+        checkAccess: function (action) {
+            if (action === 'book' || action === 'receipt' || action === 'confirm') { return true; }
+            return Dep.prototype.checkAccess.call(this, action);
+        },
+
+        actionBook: function (options) {
+            this.main('custom:views/c-package-booking/reserve7', {id: (options || {}).id});
+        },
+
+        actionConfirm: function (options) {
+            this.main('custom:views/c-package-booking/confirm7', {id: (options || {}).id});
+        },
+
+        actionReceipt: function (options) {
+            this.main('custom:views/c-package-booking/receipt6', {id: (options || {}).id});
+        },
+    });
+});

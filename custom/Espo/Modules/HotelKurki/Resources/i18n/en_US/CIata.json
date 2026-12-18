@@ -1,0 +1,21 @@
+{
+    "fields": {
+        "name": "IATA Name",
+        "code": "IATA Code",
+        "status": "Status",
+        "description": "Notes"
+    },
+    "links": {},
+    "options": {
+        "status": {
+            "Active": "Active",
+            "Inactive": "Inactive"
+        }
+    },
+    "labels": {
+        "Create CIata": "Add IATA"
+    },
+    "presetFilters": {
+        "active": "Active"
+    }
+}

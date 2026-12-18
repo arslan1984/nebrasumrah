@@ -1,0 +1,12 @@
+{
+    "fields": {
+        "cMktSource": {"type": "varchar", "maxLength": 60, "readOnly": true},
+        "cMktCampaign": {"type": "varchar", "maxLength": 80, "readOnly": true},
+        "cMktCity": {"type": "varchar", "maxLength": 20, "readOnly": true},
+        "cMktRef": {"type": "varchar", "maxLength": 40, "readOnly": true},
+        "cMktPackage": {"type": "varchar", "maxLength": 120, "readOnly": true},
+        "cMktPhone": {"type": "varchar", "maxLength": 30, "index": true, "disabled": false, "layoutDetailDisabled": true, "layoutListDisabled": true, "layoutMassUpdateDisabled": true, "layoutFiltersDisabled": true, "importDisabled": true, "exportDisabled": true, "readOnly": true},
+        "cMktStage": {"type": "enum", "options": ["", "Unfinished", "Booked"], "default": "", "readOnly": true, "style": {"Unfinished": "warning", "Booked": "success"}},
+        "cMktValue": {"type": "float", "min": 0, "readOnly": true}
+    }
+}

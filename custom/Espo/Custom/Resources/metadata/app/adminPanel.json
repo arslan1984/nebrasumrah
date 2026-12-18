@@ -1,0 +1,15 @@
+{
+    "hkBackups": {
+        "label": "Backups",
+        "itemList": [
+            {
+                "url": "?entryPoint=hkBackup",
+                "label": "Backups",
+                "iconClass": "fas fa-database",
+                "description": "hkBackup",
+                "recordView": null
+            }
+        ],
+        "order": 1
+    }
+}

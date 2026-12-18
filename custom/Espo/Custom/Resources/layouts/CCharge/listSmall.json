@@ -1,0 +1,27 @@
+[
+    {
+        "name": "chargeDate",
+        "width": 8
+    },
+    {
+        "name": "name",
+        "link": true,
+        "width": 9
+    },
+    {
+        "name": "voucher",
+        "width": 10
+    },
+    {
+        "name": "agentName",
+        "width": 14
+    },
+    {
+        "name": "chargeType",
+        "width": 8
+    },
+    {
+        "name": "detail",
+        "width": 14
+    }
+]

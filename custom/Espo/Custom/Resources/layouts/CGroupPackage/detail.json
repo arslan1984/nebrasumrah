@@ -1,0 +1,100 @@
+[
+  {
+    "label": "Booking",
+    "tabBreak": true,
+    "tabLabel": "Overview",
+    "rows": [
+      [
+        {
+          "name": "name"
+        },
+        {
+          "name": "status"
+        }
+      ],
+      [
+        {
+          "name": "groupNumber"
+        },
+        {
+          "name": "groupName"
+        }
+      ],
+      [
+        {
+          "name": "packageName"
+        },
+        {
+          "name": "agent"
+        }
+      ]
+    ]
+  },
+  {
+    "label": "Group (from MOFA)",
+    "rows": [
+      [
+        {
+          "name": "pax"
+        },
+        {
+          "name": "arrivalFlight"
+        }
+      ],
+      [
+        {
+          "name": "maleCount"
+        },
+        {
+          "name": "entryPort"
+        }
+      ],
+      [
+        {
+          "name": "femaleCount"
+        },
+        {
+          "name": "entryDate"
+        }
+      ],
+      [
+        false,
+        {
+          "name": "exitDate"
+        }
+      ]
+    ]
+  },
+  {
+    "label": "Price",
+    "tabBreak": true,
+    "tabLabel": "Price",
+    "rows": [
+      [
+        {
+          "name": "priceLines",
+          "noLabel": true
+        }
+      ]
+    ]
+  },
+  {
+    "label": "Payments",
+    "rows": [
+      [
+        {
+          "name": "paidAmount"
+        },
+        {
+          "name": "balance"
+        }
+      ],
+      [
+        {
+          "name": "notes"
+        },
+        false
+      ]
+    ]
+  }
+]

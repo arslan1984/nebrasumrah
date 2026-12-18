@@ -1,0 +1,31 @@
+{
+  "fields": {
+    "name": "Booking ID",
+    "agent": "Agent",
+    "package": "Package",
+    "seats": "Seats",
+    "passengers": "Passengers",
+    "status": "Status",
+    "holdExpiry": "Hold Expiry",
+    "totalAmount": "Total Amount",
+    "paidAmount": "Paid Amount",
+    "confirmedAt": "Confirmed At",
+    "remarks": "Remarks",
+    "paymentMethod": "Payment Method",
+    "roe": "ROE (PKR per 1 SAR)",
+    "totalPkr": "Total PKR (ticket)",
+    "totalSar": "Total SAR (land package)",
+    "paymentStatus": "Payment"
+  },
+  "options": {
+    "paymentStatus": {
+      "Unpaid": "Unpaid",
+      "Part Paid": "Part Paid",
+      "Paid": "Paid",
+      "On Account": "On Account"
+    }
+  },
+  "presetFilters": {
+    "onHold": "Awaiting Payment"
+  }
+}

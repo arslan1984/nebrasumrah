@@ -1,0 +1,51 @@
+[
+    {
+        "name": "hotelVoucher",
+        "width": 10
+    },
+    {
+        "name": "bookingNo",
+        "width": 10
+    },
+    {
+        "name": "serialNo",
+        "width": 4
+    },
+    {
+        "name": "name",
+        "link": true,
+        "width": 19
+    },
+    {
+        "name": "passportNumber",
+        "width": 10
+    },
+    {
+        "name": "isHead",
+        "width": 5
+    },
+    {
+        "name": "paxType",
+        "width": 7
+    },
+    {
+        "name": "gender",
+        "width": 7
+    },
+    {
+        "name": "bed",
+        "width": 5
+    },
+    {
+        "name": "groupNo",
+        "width": 6
+    },
+    {
+        "name": "familyHead",
+        "width": 12
+    },
+    {
+        "name": "agentName",
+        "width": 10
+    }
+]

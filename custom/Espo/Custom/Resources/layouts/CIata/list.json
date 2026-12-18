@@ -1,0 +1,18 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 46
+    },
+    {
+        "name": "code",
+        "width": 18
+    },
+    {
+        "name": "status",
+        "width": 14
+    },
+    {
+        "name": "description"
+    }
+]

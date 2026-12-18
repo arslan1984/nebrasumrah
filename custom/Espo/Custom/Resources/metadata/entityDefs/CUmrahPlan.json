@@ -1,0 +1,9 @@
+{
+  "fields": {
+    "name": {"type": "varchar", "required": true, "maxLength": 50},
+    "data": {"type": "text", "maxLength": 200000},
+    "createdAt": {"type": "datetime", "readOnly": true},
+    "modifiedAt": {"type": "datetime", "readOnly": true}
+  },
+  "collection": {"orderBy": "createdAt", "order": "desc"}
+}

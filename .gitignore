@@ -1,0 +1,8 @@
+data/
+config.php
+config-internal.php
+*.mp4
+*.mov
+*.log
+*.bak
+node_modules/

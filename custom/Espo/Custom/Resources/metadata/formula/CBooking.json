@@ -1,0 +1,3 @@
+{
+    "beforeSaveCustomScript": "roomRate = room.roomRate;\nnights = datetime\\diff(checkOut, checkIn, 'days');\ntotalAmount = roomRate * nights + moveAdjustment;\nbalance = totalAmount - amountPaid;\ncontactNumber = guest.phone;\npassportRef = guest.passportNumber;"
+}

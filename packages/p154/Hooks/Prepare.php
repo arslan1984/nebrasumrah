@@ -1,0 +1,438 @@
+<?php
+
+namespace Espo\Custom\Hooks\CPackageBooking;
+
+use Espo\Core\Exceptions\BadRequest;
+use Espo\Core\Hook\Hook\BeforeSave;
+use Espo\Custom\Classes\HotelKurki\Umrah\OwnQuote;
+use Espo\ORM\Entity;
+use Espo\ORM\EntityManager;
+use Espo\ORM\Repository\Option\SaveOptions;
+
+/** Checks seats, prices passengers from the package's open-seat prices (by room type) and sets the hold expiry from the package's On Hold rule. */
+class Prepare implements BeforeSave
+{
+    public static int $order = 9;
+
+    public function __construct(private EntityManager $em) {}
+
+    public function beforeSave(Entity $e, SaveOptions $o): void
+    {
+        if (!$e->isNew()) {
+            /* HKFLOW154: the agent's Confirm Reservation (UR -> UB) and Save details, both from the controller only */
+            if ($o->get('confirmReservation')) {
+                $this->confirmReservation($e);
+
+                return;
+            }
+
+            if ($o->get('saveDraft')) {
+                $this->saveDraft($e);
+
+                return;
+            }
+
+            if ($e->isAttributeChanged('status') && $e->get('status') === 'Confirmed' && $e->get('stage') === 'UR') {
+                throw new BadRequest('This is still a reservation (UR): the agent must confirm it with the passenger details first.');
+            }
+
+            if ($e->isAttributeChanged('status') && $e->get('status') === 'Confirmed' && !$e->get('confirmedAt')) {
+                $e->set('confirmedAt', gmdate('Y-m-d H:i:s'));
+                $e->set('stage', 'TV');
+                $e->set('flowStatus', 'Confirmed for Travel');
+            }
+
+            return;
+        }
+
+        $pkg = $e->get('packageId') ? $this->em->getEntityById('CPackage', $e->get('packageId')) : null;
+
+        if (!$pkg) {
+            throw new BadRequest('Select a package.');
+        }
+
+        if ($pkg->get('status') !== 'Opened') {
+            throw new BadRequest('Seats are not open for this package.');
+        }
+
+        if (!$e->get('agentId')) {
+            throw new BadRequest('Select an agent.');
+        }
+
+        $pax = json_decode((string) $e->get('passengers'), true);
+        $pax = is_array($pax) ? array_values(array_filter($pax, fn($p) => is_array($p))) : [];
+
+        if (!$pax) {
+            throw new BadRequest('Choose how many passengers to reserve.');
+        }
+
+        if (count($pax) > 60) {
+            throw new BadRequest('A reservation can hold up to 60 passengers.');
+        }
+
+        /* HKFLOW154: a new booking is always a UR (reservation): only the passenger type and the room are kept, the details come at Confirm Reservation */
+        $rooms = ['Sharing', 'Quad', 'Triple', 'Double'];
+
+        foreach ($pax as $i => $p) {
+            $t = in_array($p['type'] ?? '', ['Adult', 'Child', 'Infant'], true) ? $p['type'] : 'Adult';
+            $pax[$i] = ['type' => $t, 'room' => in_array($p['room'] ?? '', $rooms, true) ? $p['room'] : 'Sharing', 'reserved' => true];
+        }
+
+        $min = $this->minPrices($pkg);
+        $now = time();
+        $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, '');
+
+        if (count($pax) > $avail) {
+            throw new BadRequest('Only ' . max($avail, 0) . ' seat(s) available.');
+        }
+
+        [$pax, $total, $totalPkr, $totalSar, $anyOwn, $roe] = $this->priceLoop($pkg, $pax, $min, $rooms, false);
+
+        $e->set('roe', $roe > 0 ? $roe : null);
+        $e->set(['totalPkr' => round($totalPkr, 2), 'totalSar' => round($totalSar, 2)]);
+        $e->set('passengers', json_encode($pax));
+        $e->set('seats', count($pax));
+        $e->set('totalAmount', $total);
+        $e->set('status', 'On Hold');
+        $e->set('stage', 'UR');
+        $e->set('flowStatus', 'Reserved');
+
+        $max = 200000;
+
+        foreach ($this->em->getRDBRepository('CPackageBooking')->select(['name'])->find() as $b) {
+            if (ctype_digit((string) $b->get('name'))) {
+                $max = max($max, (int) $b->get('name'));
+            }
+        }
+
+        $e->set('name', (string) ($max + 1));
+
+        $legs = json_decode((string) $pkg->get('outbound'), true);
+        $leg = is_array($legs) && $legs ? $legs[0] : [];
+        $dep = null;
+
+        if (!empty($leg['depDate'])) {
+            $dt = \DateTime::createFromFormat('Y-m-d H:i', $leg['depDate'] . ' ' . ($leg['depTime'] ?: '00:00'), new \DateTimeZone('Asia/Karachi'));
+            $dep = $dt ? $dt->getTimestamp() : null;
+        }
+
+        if ($dep !== null && $dep <= $now) {
+            throw new BadRequest('This flight has already departed.');
+        }
+
+        $holdMin = 120;
+
+        if ($dep !== null && $pkg->get('onHoldRuleId')) {
+            $rule = $this->em->getEntityById('CHoldRule', $pkg->get('onHoldRuleId'));
+            $bands = $rule ? json_decode((string) $rule->get('bands'), true) : [];
+            $hoursLeft = ($dep - $now) / 3600;
+
+            foreach (is_array($bands) ? $bands : [] as $b) {
+                $from = (float) ($b['from'] ?? 0);
+                $to = ($b['to'] ?? '') === '' || ($b['to'] ?? null) === null ? INF : (float) $b['to'];
+
+                if ($hoursLeft >= $from && $hoursLeft < $to) {
+                    $holdMin = (int) ($b['holdH'] ?? 0) * 60 + (int) ($b['holdM'] ?? 0);
+                    break;
+                }
+            }
+        }
+
+        $expiry = $now + $holdMin * 60;
+
+        if ($dep !== null) {
+            $expiry = min($expiry, $dep);
+        }
+
+        $e->set('holdExpiry', gmdate('Y-m-d H:i:s', $expiry));
+    }
+
+    /** the lowest price of every passenger type / room over the package's lots */
+    private function minPrices(Entity $pkg): array
+    {
+        $min = [];
+        $rooms = ['Sharing', 'Quad', 'Triple', 'Double'];
+
+        foreach ($this->em->getRDBRepository('CPackageLot')->where(['packageId' => $pkg->getId()])->find() as $lot) {
+            foreach ($rooms as $r) {
+                foreach (['adult', 'child'] as $t) {
+                    $v = (float) $lot->get($t . $r);
+
+                    if ($v > 0 && (!isset($min[$t . $r]) || $v < $min[$t . $r])) {
+                        $min[$t . $r] = $v;
+                    }
+                }
+            }
+
+            $iv = (float) $lot->get('infantPrice');
+
+            if ($iv > 0 && (!isset($min['infant']) || $iv < $min['infant'])) {
+                $min['infant'] = $iv;
+            }
+        }
+
+        return $min;
+    }
+
+    private function openSeats(Entity $pkg): int
+    {
+        $open = 0;
+
+        foreach ($this->em->getRDBRepository('CPackageLot')->where(['packageId' => $pkg->getId()])->find() as $lot) {
+            $open += (int) $lot->get('seatsOpened');
+        }
+
+        return $open;
+    }
+
+    /** seats held by the other bookings of the package (a reservation past its hold time is expired and gives its seats back) */
+    private function bookedSeats(Entity $pkg, string $exceptId): int
+    {
+        $now = time();
+        $booked = 0;
+
+        foreach ($this->em->getRDBRepository('CPackageBooking')->where(['packageId' => $pkg->getId(), 'status' => ['On Hold', 'Confirmed']])->find() as $b) {
+            if ($exceptId !== '' && $b->getId() === $exceptId) {
+                continue;
+            }
+
+            if ($b->get('status') === 'On Hold' && $b->get('holdExpiry') && strtotime($b->get('holdExpiry') . ' UTC') < $now) {
+                $b->set('status', 'Expired');
+                $b->set('flowStatus', 'Expired');
+                $this->em->saveEntity($b, ['skipHooks' => true]);
+                continue;
+            }
+
+            $booked += (int) $b->get('seats');
+        }
+
+        return $booked;
+    }
+
+    /** every passenger needs the full passport details */
+    private function validatePax(array $pax): void
+    {
+        foreach ($pax as $i => $p) {
+            if (trim((string) ($p['name'] ?? '')) === '' || trim((string) ($p['passport'] ?? '')) === '') {
+                throw new BadRequest('Passenger ' . ($i + 1) . ': name and passport are required.');
+            }
+
+            /* bookings from the new passenger form carry separate name / surname / passport expiry: double-check them here too */
+            if (array_key_exists('givenName', $p)) {
+                $w = 'Passenger ' . ($i + 1) . ': ';
+
+                if (!preg_match("/^[A-Z][A-Z' \-]*$/", strtoupper(trim((string) $p['givenName']))) || !preg_match("/^[A-Z][A-Z' \-]*$/", strtoupper(trim((string) ($p['surname'] ?? ''))))) {
+                    throw new BadRequest($w . 'name and surname must be letters only, exactly as on the passport.');
+                }
+
+                if (!preg_match('/^[A-Z0-9]{6,9}$/', strtoupper(trim((string) $p['passport'])))) {
+                    throw new BadRequest($w . 'passport number must be 6 to 9 letters/digits.');
+                }
+
+                $x = (string) ($p['passportExpiry'] ?? '');
+
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $x) || $x < date('Y-m-d')) {
+                    throw new BadRequest($w . 'passport expiry date is missing or the passport has expired.');
+                }
+
+                /* the sharing type (Family / Male / Female) is no longer asked here: it is chosen when the hotel voucher is created */
+            }
+        }
+
+    }
+
+    /** prices every passenger; $strict is the Confirm Reservation step (passports, ages and own ticket / own visa count) */
+    private function priceLoop(Entity $pkg, array $pax, array $min, array $rooms, bool $strict): array
+    {
+        $roe = (float) $pkg->get('roe');
+        $anyOwn = false;
+        $total = 0.0;
+        $totalPkr = 0.0;
+        $totalSar = 0.0;
+
+        foreach ($pax as $i => $p) {
+            $t = (string) ($p['type'] ?? 'Adult');
+            $room = in_array($p['room'] ?? '', $rooms, true) ? $p['room'] : 'Sharing';
+            $pax[$i]['room'] = $room;
+
+            /* HKPASS143: no passenger without a passport: the number and the date of birth must be there */
+            if ($strict && (!preg_match('/^[A-Z0-9]{6,9}$/', strtoupper((string) ($p['passport'] ?? ''))) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($p['dob'] ?? '')))) {
+                throw new BadRequest('Passenger ' . ($i + 1) . ': add the passport. A booking needs the passport details of every passenger.');
+            }
+
+            /* HKBED140: the type follows the passport date of birth on the departure date, so it cannot be changed by hand: under 2 infant, 2 to 11 child (10 and above has the bed in the child price), 12 and above adult */
+            $dob = (string) ($p['dob'] ?? '');
+            $ref = substr((string) $pkg->get('departureDate'), 0, 10);
+            if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $dob, $dm) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $ref, $rm)) {
+                $age = (int) $rm[1] - (int) $dm[1] - (((int) $rm[2] < (int) $dm[2] || ((int) $rm[2] === (int) $dm[2] && (int) $rm[3] < (int) $dm[3])) ? 1 : 0);
+                if ($age >= 0 && $age < 120) {
+                    $t = $age < 2 ? 'Infant' : ($age < 12 ? 'Child' : 'Adult');
+                    $pax[$i]['type'] = $t;
+                }
+            }
+            $pax[$i]['bed'] = $t === 'Infant' ? 'No' : 'Yes';
+
+            if ($t === 'Infant') {
+                $price = $min['infant'] ?? 0.0;
+            } else {
+                $price = $min[($t === 'Child' ? 'child' : 'adult') . $room] ?? ($min['adult' . $room] ?? 0.0);
+            }
+
+            if ($price <= 0) {
+                throw new BadRequest('No price is set for ' . $t . ' / ' . $room . '.');
+            }
+
+            /* HKOWN145: own ticket / own visa: the package price minus what the price lists say that part costs */
+            $ownT = $strict && !empty($p['ownTicket']);
+            $ownV = $strict && !empty($p['ownVisa']);
+            $pax[$i]['ownTicket'] = $ownT;
+            $pax[$i]['ownVisa'] = $ownV;
+            $own = null;
+
+            if ($ownT || $ownV) {
+                $c = OwnQuote::parts($this->em, $pkg, $t, $room, $i + 1);
+                $non = ($c['hotels'] + $c['visaTr'] + $c['ziarat']) * OwnQuote::RATE;
+                $ticket = round($price - $non, 2);
+
+                if ($ticket <= 0) {
+                    throw new BadRequest('Passenger ' . ($i + 1) . ': the package price is not higher than the hotel, visa, transport and ziarat rates in the price lists, so the ticket part cannot be worked out.');
+                }
+
+                $pay = $price;
+                $pax[$i]['full'] = $price;
+
+                if ($ownT) {
+                    $pay -= $ticket;
+                    $pax[$i]['ticketPkr'] = $ticket;
+                }
+
+                if ($ownV) {
+                    $pay -= $c['visaOnly'] * OwnQuote::RATE;
+                    $pax[$i]['visaPkr'] = round($c['visaOnly'] * OwnQuote::RATE, 2);
+                }
+
+                $pay = round($pay, 2);
+
+                if ($pay <= 0) {
+                    throw new BadRequest('Passenger ' . ($i + 1) . ': nothing is left to charge after the own ticket / own visa deduction.');
+                }
+
+                $sarOwn = $c['hotels'] + $c['ziarat'] + ($ownV ? $c['visaTr'] - $c['visaOnly'] : $c['visaTr']);
+                $own = ['pay' => $pay, 'sar' => round($sarOwn, 2), 'pkr' => round($pay - $sarOwn * OwnQuote::RATE, 2)];
+                $price = $pay;
+                $anyOwn = true;
+            }
+
+            /* ticket (and the margin) is PKR; visa, hotels and ziarat are SAR */
+            if ($own) {
+                $sar = $own['sar'];
+                $pkr = max(0.0, $own['pkr']);
+            } else {
+                $sar = 0.0;
+
+                if ($roe > 0) {
+                    $pre = $t === 'Child' ? 'child' : 'adult';
+                    $sar = $t === 'Infant'
+                        ? (float) $pkg->get('infantVisa')
+                        : (float) $pkg->get($pre . 'Visa') + (float) $pkg->get($pre . 'Mk' . $room) + (float) $pkg->get($pre . 'Md' . $room) + (float) $pkg->get($pre . 'MkZiarat') + (float) $pkg->get($pre . 'MdZiarat');
+                }
+
+                $pkr = round($price - $sar * $roe, 2);
+
+                if ($pkr < 0) {
+                    $pkr = 0.0;
+                    $sar = $roe > 0 ? round($price / $roe, 2) : 0.0;
+                }
+            }
+
+            $pax[$i]['price'] = $price;
+            $pax[$i]['pkr'] = $pkr;
+            $pax[$i]['sar'] = round($sar, 2);
+            $total += $price;
+            $totalPkr += $pkr;
+            $totalSar += round($sar, 2);
+        }
+
+
+        return [$pax, $total, $totalPkr, $totalSar, $anyOwn, $roe];
+    }
+
+    private function ownerCheck(Entity $e): void
+    {
+        if ($e->get('stage') !== 'UR' || $e->get('status') !== 'On Hold') {
+            throw new BadRequest('This reservation can no longer be changed here.');
+        }
+
+        if ($e->get('holdExpiry') && strtotime($e->get('holdExpiry') . ' UTC') < time()) {
+            $e->set('status', 'Expired');
+            $e->set('flowStatus', 'Expired');
+            $this->em->saveEntity($e, ['skipHooks' => true]);
+
+            throw new BadRequest('This reservation has expired. Please reserve again.');
+        }
+    }
+
+    /** the agent keeps the reserved number of passengers: only the details are filled in */
+    private function slots(Entity $e): array
+    {
+        $old = json_decode((string) $e->getFetched('passengers'), true);
+        $new = json_decode((string) $e->get('passengers'), true);
+        $old = is_array($old) ? array_values($old) : [];
+        $new = is_array($new) ? array_values(array_filter($new, fn($p) => is_array($p))) : [];
+
+        if (count($new) !== count($old)) {
+            throw new BadRequest('The reservation is for ' . count($old) . ' passenger(s): add the details of exactly ' . count($old) . '.');
+        }
+
+        return $new;
+    }
+
+    /** HKFLOW154: Save details: keeps what the agent has typed so far, without submitting */
+    private function saveDraft(Entity $e): void
+    {
+        $this->ownerCheck($e);
+        $pax = $this->slots($e);
+        $keep = ['type', 'room', 'givenName', 'surname', 'name', 'passport', 'passportExpiry', 'dob', 'sex', 'ownTicket', 'ownVisa'];
+
+        foreach ($pax as $i => $p) {
+            $pax[$i] = ['reserved' => true] + array_intersect_key($p, array_flip($keep));
+        }
+
+        $e->set('passengers', json_encode($pax));
+        $e->set('flowStatus', 'Awaiting Passenger Details');
+    }
+
+    /** HKFLOW154: Confirm Reservation: every passenger complete, then the UR becomes a UB (same record, same number) and waits for review */
+    private function confirmReservation(Entity $e): void
+    {
+        $this->ownerCheck($e);
+        $pax = $this->slots($e);
+        $pkg = $e->get('packageId') ? $this->em->getEntityById('CPackage', $e->get('packageId')) : null;
+
+        if (!$pkg) {
+            throw new BadRequest('Package not found.');
+        }
+
+        $this->validatePax($pax);
+        $rooms = ['Sharing', 'Quad', 'Triple', 'Double'];
+        $min = $this->minPrices($pkg);
+        $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, (string) $e->getId());
+        $seatPax = count(array_filter($pax, fn($p) => empty($p['ownTicket'])));
+
+        if ($seatPax > $avail) {
+            throw new BadRequest('Only ' . max($avail, 0) . ' seat(s) available.');
+        }
+
+        [$pax, $total, $totalPkr, $totalSar, $anyOwn, $roe] = $this->priceLoop($pkg, $pax, $min, $rooms, true);
+
+        $e->set('roe', $anyOwn && $roe <= 1 ? OwnQuote::RATE : ($roe > 0 ? $roe : null));
+        $e->set(['totalPkr' => round($totalPkr, 2), 'totalSar' => round($totalSar, 2)]);
+        $e->set('passengers', json_encode($pax));
+        $e->set('seats', $seatPax);
+        $e->set('totalAmount', $total);
+        $e->set('stage', 'UB');
+        $e->set('flowStatus', 'Pending Review');
+        $e->set('holdExpiry', null);
+        $e->set('submittedAt', gmdate('Y-m-d H:i:s'));
+    }
+}

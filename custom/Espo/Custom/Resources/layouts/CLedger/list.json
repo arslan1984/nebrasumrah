@@ -1,0 +1,42 @@
+[
+    {
+        "name": "name",
+        "width": 16
+    },
+    {
+        "name": "transactionDate",
+        "width": 16
+    },
+    {
+        "name": "referenceNumber",
+        "width": 16
+    },
+    {
+        "name": "transactionType",
+        "width": 16
+    },
+    {
+        "name": "financialAccount",
+        "width": 16
+    },
+    {
+        "name": "partyName",
+        "width": 16
+    },
+    {
+        "name": "amount",
+        "width": 16
+    },
+    {
+        "name": "transactionCurrency",
+        "width": 16
+    },
+    {
+        "name": "paymentMethod",
+        "width": 16
+    },
+    {
+        "name": "isReconciled",
+        "width": 16
+    }
+]

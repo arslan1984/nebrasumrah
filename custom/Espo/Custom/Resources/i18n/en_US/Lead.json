@@ -1,0 +1,19 @@
+{
+    "fields": {
+        "cMktSource": "Traffic Source",
+        "cMktCampaign": "Campaign",
+        "cMktCity": "Departure City",
+        "cMktRef": "Referral Code",
+        "cMktPackage": "Package",
+        "cMktPhone": "Phone (digits)",
+        "cMktStage": "Web Booking Stage",
+        "cMktValue": "Booking Value (PKR)"
+    },
+    "options": {
+        "cMktStage": {
+            "": "",
+            "Unfinished": "Unfinished",
+            "Booked": "Booked"
+        }
+    }
+}

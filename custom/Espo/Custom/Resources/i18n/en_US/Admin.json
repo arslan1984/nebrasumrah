@@ -1,0 +1,8 @@
+{
+    "labels": {
+        "Backups": "Backups"
+    },
+    "descriptions": {
+        "hkBackup": "Daily automatic backups of the database, files and code. Back up now, download, restore help."
+    }
+}

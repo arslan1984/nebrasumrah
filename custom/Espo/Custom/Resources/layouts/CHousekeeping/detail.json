@@ -1,0 +1,30 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "room"
+                }
+            ],
+            [
+                {
+                    "name": "housekeepingStatus"
+                },
+                {
+                    "name": "cleaningDate"
+                }
+            ],
+            [
+                {
+                    "name": "notes"
+                },
+                false
+            ]
+        ],
+        "style": "default",
+        "label": "Overview"
+    }
+]

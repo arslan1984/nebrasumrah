@@ -1,0 +1,144 @@
+{
+ "fields": {
+  "name": {
+   "type": "varchar",
+   "maxLength": 200
+  },
+  "tripDate": {
+   "type": "date",
+   "required": true
+  },
+  "tripTime": {
+   "type": "varchar",
+   "maxLength": 10
+  },
+  "route": {
+   "type": "enum",
+   "options": [
+    "JEDDAH AIRPORT - MAKKAH",
+    "JEDDAH AIRPORT - MADINAH",
+    "MAKKAH - MADINAH",
+    "MADINAH - MAKKAH",
+    "MADINAH AIRPORT - MADINAH",
+    "MADINAH - MADINAH AIRPORT",
+    "MAKKAH - JEDDAH AIRPORT",
+    "MADINAH - JEDDAH AIRPORT",
+    "ZIYARAT MAKKAH",
+    "ZIYARAT MADINAH",
+    "OTHER"
+   ],
+   "default": "JEDDAH AIRPORT - MAKKAH"
+  },
+  "vehicle": {
+   "type": "link"
+  },
+  "driver": {
+   "type": "link"
+  },
+  "vendor": {
+   "type": "link"
+  },
+  "status": {
+   "type": "enum",
+   "options": [
+    "PLANNED",
+    "ON THE WAY",
+    "DONE",
+    "CANCELLED"
+   ],
+   "default": "PLANNED"
+  },
+  "passengers": {
+   "type": "int",
+   "readOnly": true
+  },
+  "salePrice": {
+   "type": "currency"
+  },
+  "cost": {
+   "type": "currency"
+  },
+  "startedAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "doneAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "notes": {
+   "type": "text",
+   "rowsMin": 2
+  },
+  "createdAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "createdBy": {
+   "type": "link",
+   "readOnly": true,
+   "view": "views/fields/user"
+  },
+  "extraCost": {
+   "type": "float",
+   "readOnly": true,
+   "min": 0
+  },
+  "totalCost": {
+   "type": "float",
+   "readOnly": true,
+   "min": 0
+  },
+  "lastLat": {
+   "type": "float",
+   "readOnly": true
+  },
+  "lastLng": {
+   "type": "float",
+   "readOnly": true
+  },
+  "lastSpeed": {
+   "type": "float",
+   "readOnly": true
+  },
+  "lastPingAt": {
+   "type": "datetime",
+   "readOnly": true
+  }
+ },
+ "links": {
+  "vehicle": {
+   "type": "belongsTo",
+   "entity": "CVehicle"
+  },
+  "driver": {
+   "type": "belongsTo",
+   "entity": "CDriver"
+  },
+  "vendor": {
+   "type": "belongsTo",
+   "entity": "CTransportVendor"
+  },
+  "requests": {
+   "type": "hasMany",
+   "entity": "CTransportRequest",
+   "foreign": "trip"
+  },
+  "createdBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  },
+  "expenses": {
+   "type": "hasMany",
+   "entity": "CTripExpense",
+   "foreign": "trip"
+  }
+ },
+ "collection": {
+  "orderBy": "createdAt",
+  "order": "desc",
+  "textFilterFields": [
+   "name"
+  ]
+ }
+}

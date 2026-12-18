@@ -1,0 +1,38 @@
+[
+    {
+        "name": "entryDate",
+        "width": 8
+    },
+    {
+        "name": "name",
+        "link": true,
+        "width": 9
+    },
+    {
+        "name": "accountCode",
+        "width": 6
+    },
+    {
+        "name": "accountName",
+        "width": 16
+    },
+    {
+        "name": "partyName",
+        "width": 14
+    },
+    {
+        "name": "narration"
+    },
+    {
+        "name": "currency",
+        "width": 5
+    },
+    {
+        "name": "debit",
+        "width": 9
+    },
+    {
+        "name": "credit",
+        "width": 9
+    }
+]

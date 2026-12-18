@@ -1,0 +1,60 @@
+[
+ {
+  "rows": [
+   [
+    {
+     "name": "route"
+    },
+    {
+     "name": "vehicleType"
+    }
+   ],
+   [
+    {
+     "name": "sellRate"
+    },
+    {
+     "name": "sellCurrency"
+    }
+   ],
+   [
+    {
+     "name": "sellPerPerson"
+    },
+    {
+     "name": "seats"
+    }
+   ],
+   [
+    {
+     "name": "costRate"
+    },
+    {
+     "name": "costCurrency"
+    }
+   ],
+   [
+    {
+     "name": "costPerPerson"
+    },
+    {
+     "name": "active"
+    }
+   ],
+   [
+    {
+     "name": "customer"
+    },
+    {
+     "name": "effectiveFrom"
+    }
+   ],
+   [
+    {
+     "name": "effectiveTo"
+    },
+    false
+   ]
+  ]
+ }
+]

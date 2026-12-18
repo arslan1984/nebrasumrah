@@ -1,0 +1,36 @@
+[
+  {
+    "rows": [
+      [
+        {
+          "name": "actor"
+        },
+        {
+          "name": "level"
+        }
+      ],
+      [
+        {
+          "name": "action"
+        },
+        {
+          "name": "createdAt"
+        }
+      ],
+      [
+        {
+          "name": "targetType"
+        },
+        {
+          "name": "targetName"
+        }
+      ],
+      [
+        {
+          "name": "details",
+          "fullWidth": true
+        }
+      ]
+    ]
+  }
+]

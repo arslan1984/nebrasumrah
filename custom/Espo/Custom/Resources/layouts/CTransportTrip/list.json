@@ -1,0 +1,35 @@
+[
+ {
+  "name": "tripDate"
+ },
+ {
+  "name": "tripTime"
+ },
+ {
+  "name": "route"
+ },
+ {
+  "name": "vehicle"
+ },
+ {
+  "name": "driver"
+ },
+ {
+  "name": "passengers"
+ },
+ {
+  "name": "status"
+ },
+ {
+  "name": "salePrice"
+ },
+ {
+  "name": "cost"
+ },
+ {
+  "name": "extraCost"
+ },
+ {
+  "name": "totalCost"
+ }
+]

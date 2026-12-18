@@ -1,0 +1,25 @@
+{
+ "fields": {
+  "name": {"type":"varchar","required":false,"maxLength":150},
+  "booking": {"type":"link","required":true},
+  "fromRoom": {"type":"link"},
+  "toRoom": {"type":"link"},
+  "moveDate": {"type":"date","required":true},
+  "reason": {"type":"enum","options":["Guest request","Room problem","Maintenance","Group change","Upgrade","Downgrade","Other"],"default":"Guest request"},
+  "notes": {"type":"text","rowsMin":2},
+  "nightsBefore": {"type":"int"},
+  "nightsAfter": {"type":"int"},
+  "rateBefore": {"type":"currency"},
+  "rateAfter": {"type":"currency"},
+  "difference": {"type":"currency"},
+  "createdAt": {"type":"datetime","readOnly":true},
+  "createdBy": {"type":"link","readOnly":true,"view":"views/fields/user"}
+ },
+ "links": {
+  "booking": {"type":"belongsTo","entity":"CBooking"},
+  "fromRoom": {"type":"belongsTo","entity":"CRoom"},
+  "toRoom": {"type":"belongsTo","entity":"CRoom"},
+  "createdBy": {"type":"belongsTo","entity":"User"}
+ },
+ "collection": {"orderBy":"createdAt","order":"desc","textFilterFields":["name"]}
+}

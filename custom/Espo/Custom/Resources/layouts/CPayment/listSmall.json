@@ -1,0 +1,24 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "paymentDate"
+    },
+    {
+        "name": "paymentType"
+    },
+    {
+        "name": "amount"
+    },
+    {
+        "name": "currency"
+    },
+    {
+        "name": "method"
+    },
+    {
+        "name": "status"
+    }
+]

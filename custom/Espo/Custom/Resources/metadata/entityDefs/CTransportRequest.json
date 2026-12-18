@@ -1,0 +1,112 @@
+{
+ "fields": {
+  "name": {
+   "type": "varchar",
+   "required": true,
+   "maxLength": 150
+  },
+  "pax": {
+   "type": "int",
+   "min": 1,
+   "default": 1
+  },
+  "route": {
+   "type": "enum",
+   "options": [
+    "JEDDAH AIRPORT - MAKKAH",
+    "JEDDAH AIRPORT - MADINAH",
+    "MAKKAH - MADINAH",
+    "MADINAH - MAKKAH",
+    "MADINAH AIRPORT - MADINAH",
+    "MADINAH - MADINAH AIRPORT",
+    "MAKKAH - JEDDAH AIRPORT",
+    "MADINAH - JEDDAH AIRPORT",
+    "ZIYARAT MAKKAH",
+    "ZIYARAT MADINAH",
+    "OTHER"
+   ],
+   "default": "JEDDAH AIRPORT - MAKKAH"
+  },
+  "travelDate": {
+   "type": "date",
+   "required": true
+  },
+  "travelTime": {
+   "type": "varchar",
+   "maxLength": 10
+  },
+  "flightNo": {
+   "type": "varchar",
+   "maxLength": 20
+  },
+  "phone": {
+   "type": "varchar",
+   "maxLength": 40
+  },
+  "pickup": {
+   "type": "varchar",
+   "maxLength": 150
+  },
+  "dropoff": {
+   "type": "varchar",
+   "maxLength": 150
+  },
+  "status": {
+   "type": "enum",
+   "options": [
+    "WAITING",
+    "ASSIGNED",
+    "DONE",
+    "CANCELLED"
+   ],
+   "default": "WAITING"
+  },
+  "trip": {
+   "type": "link"
+  },
+  "voucher": {
+   "type": "link"
+  },
+  "notes": {
+   "type": "text",
+   "rowsMin": 2
+  },
+  "createdAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "createdBy": {
+   "type": "link",
+   "readOnly": true,
+   "view": "views/fields/user"
+  },
+  "serviceId": {
+   "type": "varchar",
+   "maxLength": 24,
+   "readOnly": true,
+   "index": true
+  }
+ },
+ "links": {
+  "trip": {
+   "type": "belongsTo",
+   "entity": "CTransportTrip",
+   "foreign": "requests"
+  },
+  "voucher": {
+   "type": "belongsTo",
+   "entity": "CHotelVoucher"
+  },
+  "createdBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  }
+ },
+ "collection": {
+  "orderBy": "createdAt",
+  "order": "desc",
+  "textFilterFields": [
+   "name"
+  ]
+ }
+}

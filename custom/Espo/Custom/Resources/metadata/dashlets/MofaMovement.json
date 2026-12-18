@@ -1,0 +1,8 @@
+{
+    "view": "custom:views/dashlets/mofa-movement",
+    "options": {
+        "fields": {"title": {"type": "varchar", "required": true}},
+        "defaults": {"title": "MOFA Movement"},
+        "layout": [{"rows": [[{"name": "title"}]]}]
+    }
+}

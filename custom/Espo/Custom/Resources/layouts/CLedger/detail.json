@@ -1,0 +1,61 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "transactionDate"
+                }
+            ],
+            [
+                {
+                    "name": "transactionType"
+                }
+            ],
+            [
+                {
+                    "name": "financialAccount"
+                }
+            ],
+            [
+                {
+                    "name": "amount"
+                }
+            ],
+            [
+                {
+                    "name": "transactionCurrency"
+                }
+            ],
+            [
+                {
+                    "name": "paymentMethod"
+                }
+            ],
+            [
+                {
+                    "name": "referenceNumber"
+                }
+            ],
+            [
+                {
+                    "name": "partyType"
+                }
+            ],
+            [
+                {
+                    "name": "partyName"
+                }
+            ],
+            [
+                {
+                    "name": "description"
+                }
+            ]
+        ],
+        "style": "default",
+        "label": "Overview"
+    }
+]

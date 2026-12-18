@@ -1,0 +1,26 @@
+{
+ "fields": {
+  "name": "Expense",
+  "trip": "Trip",
+  "expenseType": "Expense Type",
+  "amount": "Amount (SAR)",
+  "expenseDate": "Date",
+  "note": "What Happened",
+  "receipt": "Receipt / Slip",
+  "addedFrom": "Added From",
+  "createdBy": "Added By",
+  "createdAt": "Added On"
+ },
+ "links": {
+  "trip": "Trip"
+ },
+ "options": {
+  "addedFrom": {
+   "APP": "Staff App",
+   "CRM": "CRM"
+  }
+ },
+ "labels": {
+  "Create CTripExpense": "Add Expense"
+ }
+}

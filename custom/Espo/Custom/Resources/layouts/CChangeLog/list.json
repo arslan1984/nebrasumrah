@@ -1,0 +1,29 @@
+[
+  {
+    "name": "createdAt",
+    "width": 16
+  },
+  {
+    "name": "actor",
+    "width": 14
+  },
+  {
+    "name": "level",
+    "width": 10
+  },
+  {
+    "name": "action",
+    "width": 9
+  },
+  {
+    "name": "targetType",
+    "width": 13
+  },
+  {
+    "name": "targetName",
+    "link": true
+  },
+  {
+    "name": "details"
+  }
+]

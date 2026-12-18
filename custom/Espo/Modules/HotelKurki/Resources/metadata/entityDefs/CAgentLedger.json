@@ -1,0 +1,159 @@
+{
+    "fields": {
+        "name": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "serial": {
+            "type": "int",
+            "readOnly": true
+        },
+        "entryDate": {
+            "type": "date"
+        },
+        "entryType": {
+            "type": "enum",
+            "options": [
+                "Opening Balance",
+                "Invoice",
+                "Credit Note",
+                "Receipt",
+                "Receipt Reversal",
+                "Refund",
+                "Adjustment",
+                "Commission"
+            ],
+            "style": {
+                "Invoice": "primary",
+                "Credit Note": "warning",
+                "Receipt": "success",
+                "Receipt Reversal": "danger",
+                "Refund": "warning",
+                "Opening Balance": "info",
+                "Adjustment": "default",
+                "Commission": "info"
+            }
+        },
+        "agent": {
+            "type": "link"
+        },
+        "voucher": {
+            "type": "link"
+        },
+        "payment": {
+            "type": "link"
+        },
+        "currency": {
+            "type": "enum",
+            "options": [
+                "PKR",
+                "SAR"
+            ]
+        },
+        "debit": {
+            "type": "float",
+            "min": 0,
+            "decimalPlaces": 2
+        },
+        "credit": {
+            "type": "float",
+            "min": 0,
+            "decimalPlaces": 2
+        },
+        "postingKey": {
+            "type": "varchar",
+            "maxLength": 80
+        },
+        "narration": {
+            "type": "varchar",
+            "maxLength": 400
+        },
+        "createdAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "modifiedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "createdBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "modifiedBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "assignedUser": {
+            "type": "link",
+            "required": false,
+            "view": "views/fields/assigned-user"
+        },
+        "teams": {
+            "type": "linkMultiple",
+            "view": "views/fields/teams"
+        }
+    },
+    "links": {
+        "agent": {
+            "type": "belongsTo",
+            "entity": "CTravelAgent",
+            "foreign": "ledgerEntries"
+        },
+        "voucher": {
+            "type": "belongsTo",
+            "entity": "CHotelVoucher",
+            "foreign": "ledgerEntries"
+        },
+        "payment": {
+            "type": "belongsTo",
+            "entity": "CPayment"
+        },
+        "createdBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "modifiedBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "assignedUser": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "teams": {
+            "type": "hasMany",
+            "entity": "Team",
+            "relationName": "entityTeam",
+            "layoutRelationshipsDisabled": true
+        }
+    },
+    "collection": {
+        "orderBy": "serial",
+        "order": "desc",
+        "textFilterFields": [
+            "name",
+            "narration",
+            "agentName",
+            "voucherName"
+        ]
+    },
+    "indexes": {
+        "key": {
+            "columns": [
+                "postingKey",
+                "deleted"
+            ]
+        },
+        "agent": {
+            "columns": [
+                "agentId",
+                "currency",
+                "entryDate",
+                "deleted"
+            ]
+        }
+    }
+}

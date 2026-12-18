@@ -1,0 +1,23 @@
+{
+    "view": "custom:views/dashlets/recent-bookings",
+    "aclScope": "CBooking",
+    "options": {
+        "fields": {
+            "title": {
+                "type": "varchar",
+                "default": "RECENT BOOKINGS"
+            }
+        },
+        "layout": [
+            {
+                "rows": [
+                    [
+                        {
+                            "name": "title"
+                        }
+                    ]
+                ]
+            }
+        ]
+    }
+}

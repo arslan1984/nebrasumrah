@@ -1,0 +1,19 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 30
+    },
+    {
+        "name": "code"
+    },
+    {
+        "name": "fullTitle"
+    },
+    {
+        "name": "allowCustomer"
+    },
+    {
+        "name": "status"
+    }
+]

@@ -1,0 +1,26 @@
+[
+    {
+        "name": "date",
+        "width": 16
+    },
+    {
+        "name": "transactionType",
+        "width": 16
+    },
+    {
+        "name": "category",
+        "width": 16
+    },
+    {
+        "name": "amount",
+        "width": 16
+    },
+    {
+        "name": "paymentMethod",
+        "width": 16
+    },
+    {
+        "name": "description",
+        "width": 16
+    }
+]

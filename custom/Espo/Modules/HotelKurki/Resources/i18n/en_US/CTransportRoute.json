@@ -1,0 +1,28 @@
+{
+    "fields": {
+        "name": "Route Title",
+        "code": "Route ID",
+        "status": "Status",
+        "description": "Notes",
+        "fullTitle": "Full Title",
+        "allowCustomer": "Allow Customer",
+        "incPaxMovement": "Inc. Pax Movement",
+        "showInCalculator": "Show In Calculator",
+        "bookingModule": "Booking Module",
+        "arrivalDescription": "Arrival Description",
+        "departureDescription": "Departure Description"
+    },
+    "links": {},
+    "options": {
+        "status": {
+            "Active": "Active",
+            "Inactive": "Inactive"
+        }
+    },
+    "labels": {
+        "Create CTransportRoute": "Add Transport Route"
+    },
+    "presetFilters": {
+        "active": "Active"
+    }
+}

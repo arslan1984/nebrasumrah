@@ -1,0 +1,27 @@
+{
+  "fields": {
+    "name": {"type": "varchar", "maxLength": 255, "required": true},
+    "status": {"type": "enum", "options": ["Pending", "Approved", "Rejected"], "default": "Pending", "style": {"Pending": "warning", "Approved": "success", "Rejected": "danger"}},
+    "requester": {"type": "varchar", "maxLength": 120},
+    "requesterId": {"type": "varchar", "maxLength": 30},
+    "level": {"type": "enum", "options": ["Super Admin", "Sub Admin", "Agent", "Sub Agent"]},
+    "action": {"type": "enum", "options": ["Create", "Update", "Delete", "Umrah Rates"]},
+    "targetType": {"type": "varchar", "maxLength": 80, "layoutListDisabled": true, "layoutDetailDisabled": true},
+    "targetLabel": {"type": "varchar", "maxLength": 80},
+    "targetId": {"type": "varchar", "maxLength": 30, "layoutListDisabled": true, "layoutDetailDisabled": true},
+    "targetName": {"type": "varchar", "maxLength": 255},
+    "reason": {"type": "varchar", "maxLength": 255},
+    "details": {"type": "text", "readOnly": true},
+    "payload": {"type": "text", "readOnly": true, "layoutListDisabled": true, "layoutDetailDisabled": true},
+    "decidedBy": {"type": "varchar", "maxLength": 120, "readOnly": true},
+    "decidedAt": {"type": "datetime", "readOnly": true},
+    "note": {"type": "text"},
+    "createdAt": {"type": "datetime", "readOnly": true},
+    "createdBy": {"type": "link", "readOnly": true}
+  },
+  "links": {
+    "createdBy": {"type": "belongsTo", "entity": "User"}
+  },
+  "collection": {"orderBy": "createdAt", "order": "desc", "textFilterFields": ["name", "requester", "targetName"]},
+  "indexes": {"status": {"columns": ["status", "deleted"]}}
+}

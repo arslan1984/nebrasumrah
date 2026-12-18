@@ -1,0 +1,21 @@
+{
+ "fields": {
+  "name": "Title",
+  "hotel": "Hotel",
+  "city": "City",
+  "guestName": "Guest Name",
+  "guestCity": "Guest From",
+  "video": "Video",
+  "poster": "Cover Picture",
+  "videoPath": "Built-in Video File",
+  "showOnSite": "Show on Website",
+  "sortOrder": "Order",
+  "createdAt": "Created"
+ },
+ "tooltips": {
+  "videoPath": "Only for videos already placed on the website. Leave empty when you upload a video above."
+ },
+ "labels": {
+  "Create CGuestVideo": "Add Guest Video"
+ }
+}

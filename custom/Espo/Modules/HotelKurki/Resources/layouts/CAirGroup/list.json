@@ -1,0 +1,39 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 9
+    },
+    {
+        "name": "airline",
+        "width": 14
+    },
+    {
+        "name": "route",
+        "width": 14
+    },
+    {
+        "name": "departureDate",
+        "width": 10
+    },
+    {
+        "name": "pnr",
+        "width": 10
+    },
+    {
+        "name": "totalSeats",
+        "width": 7
+    },
+    {
+        "name": "purchasePrice",
+        "width": 11
+    },
+    {
+        "name": "groupType",
+        "width": 8
+    },
+    {
+        "name": "status",
+        "width": 9
+    }
+]

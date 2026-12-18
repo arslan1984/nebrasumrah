@@ -1,0 +1,9 @@
+{
+  "fields": {
+    "showInGroups": "Show in Groups",
+    "sortOrder": "Sort Order"
+  },
+  "tooltips": {
+    "showInGroups": "Tick to list this city in the Departure and Destination cells of Manage Groups."
+  }
+}

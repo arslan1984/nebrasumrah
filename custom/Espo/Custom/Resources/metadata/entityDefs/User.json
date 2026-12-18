@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "reportsTo": {
+      "type": "link",
+      "view": "views/fields/link",
+      "tooltip": false
+    },
+    "hkMustChange": {
+      "type": "bool",
+      "default": false,
+      "readOnly": true,
+      "layoutAvailabilityList": [],
+      "massUpdateDisabled": true,
+      "importDisabled": true,
+      "exportDisabled": true,
+      "customizationDisabled": true
+    }
+  },
+  "links": {
+    "reportsTo": {
+      "type": "belongsTo",
+      "entity": "User"
+    }
+  }
+}

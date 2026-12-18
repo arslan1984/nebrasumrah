@@ -1,0 +1,36 @@
+{
+    "fields": {
+        "name": "Receipt No",
+        "paymentType": "Type",
+        "paymentDate": "Date",
+        "agent": "Agent",
+        "voucher": "Travel Voucher",
+        "amount": "Amount",
+        "currency": "Currency",
+        "method": "Method",
+        "financialAccount": "Cash / Bank Account",
+        "reference": "Reference (cheque / transaction no)",
+        "status": "Status",
+        "description": "Narration"
+    },
+    "links": {},
+    "options": {
+        "paymentType": {
+            "Receipt": "Receipt (money received)",
+            "Refund": "Refund (money returned)"
+        },
+        "status": {
+            "Posted": "Posted",
+            "Voided": "Voided"
+        }
+    },
+    "labels": {
+        "Create CPayment": "Add Receipt"
+    },
+    "presetFilters": {
+        "posted": "Posted",
+        "receipts": "Receipts",
+        "refunds": "Refunds",
+        "today": "Today"
+    }
+}

@@ -1,0 +1,68 @@
+[
+ {
+  "label": "Overview",
+  "rows": [
+   [
+    {
+     "name": "tripDate"
+    },
+    {
+     "name": "tripTime"
+    }
+   ],
+   [
+    {
+     "name": "route"
+    },
+    {
+     "name": "status"
+    }
+   ],
+   [
+    {
+     "name": "vehicle"
+    },
+    {
+     "name": "driver"
+    }
+   ],
+   [
+    {
+     "name": "vendor"
+    },
+    {
+     "name": "passengers"
+    }
+   ],
+   [
+    {
+     "name": "salePrice"
+    },
+    {
+     "name": "cost"
+    }
+   ],
+   [
+    {
+     "name": "extraCost"
+    },
+    {
+     "name": "totalCost"
+    }
+   ],
+   [
+    {
+     "name": "startedAt"
+    },
+    {
+     "name": "doneAt"
+    }
+   ],
+   [
+    {
+     "name": "notes"
+    }
+   ]
+  ]
+ }
+]

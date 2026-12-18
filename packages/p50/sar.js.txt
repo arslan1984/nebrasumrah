@@ -1,0 +1,74 @@
+        /* HKR50 - SAR exchange rate with effective dates (cards) */
+        sarMount() {
+            const root = this.$el.find('.hr-pg'), head = root.find('.hr-head').first();
+
+            if (!head.length) { return; }
+
+            root.find('.hx-sar').remove();
+
+            const box = $('<div class="hx-sar"></div>').insertAfter(head);
+            const dmy2 = s => s ? s.split('-').reverse().join('-') : '';
+            const paint = () => {
+                const d = this.sar || {}, rs = d.rates || [], today = d.today || ymd(new Date());
+                let cur = null, nxt = null;
+
+                rs.forEach(r => { if (r.from <= today) { cur = r; } else if (!nxt) { nxt = r; } });
+
+                const hist = rs.filter(r => r !== cur && r.from <= today).reverse();
+                let h = '<style>.hx-sar{display:flex;gap:14px;align-items:stretch;margin:6px 0 14px;flex-wrap:wrap;font-family:"Segoe UI",Inter,Arial,sans-serif;text-transform:uppercase}.hx-sar .c1{flex:1.2;min-width:230px;background:#0a2c55;color:#fff;border-radius:14px;padding:14px 20px;border-bottom:4px solid #d9b25f}' +
+                    '.hx-sar .c1 small,.hx-sar .c2 small{display:block;font-size:11px;letter-spacing:.05em}.hx-sar .c1 small{color:#f3d98b}.hx-sar .c1 b{display:block;font:800 36px/1.2 "Segoe UI",Arial,sans-serif}.hx-sar .c1 em{font-style:normal;font-size:11px}' +
+                    '.hx-sar .c2{flex:1;min-width:200px;background:#fff;border:2px dashed #d9b25f;border-radius:14px;padding:14px 20px;color:#0a2c55}.hx-sar .c2 small{color:#7a5a12}.hx-sar .c2 b{display:block;font:800 30px/1.2 "Segoe UI",Arial,sans-serif}.hx-sar .c2 em{font-style:normal;font-size:11px;color:#7a5a12}.hx-sar .c2 u{cursor:pointer}' +
+                    '.hx-sar .c3{flex:.6;min-width:120px;background:#fff0c9;border:1px solid #d9b25f;border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;color:#0a2c55;font-weight:800;font-size:12px;text-align:center}.hx-sar .c3 i{font:800 28px/1 "Segoe UI",Arial,sans-serif;font-style:normal}.hx-sar .c3 s{text-decoration:none;font-size:10px;color:#7a5a12;font-weight:600}' +
+                    '.hx-sar .hs{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:#7a5a12;align-items:center}.hx-sar .hs span{background:#fff;border:1px solid #e6d7b0;border-radius:8px;padding:4px 10px}.hx-sar .hs b{color:#0a2c55;font-size:12px}</style>';
+
+                h += '<div class="c1"><small>SAR → PKR · IN USE TODAY</small><b>' + (cur ? Number(cur.rate).toFixed(2) : '—') + '</b><em>1 SAR = ' + (cur ? Number(cur.rate).toFixed(2) : '?') + ' PKR' + (cur ? ' · SINCE ' + long(cur.from) : '') + '</em></div>';
+
+                if (nxt) {
+                    const days = Math.round((new Date(nxt.from) - new Date(today)) / 86400000);
+
+                    h += '<div class="c2"><small>COMING · ' + long(nxt.from) + '</small><b>' + Number(nxt.rate).toFixed(2) + '</b><em>IN ' + days + ' DAY' + (days === 1 ? '' : 'S') + (this.isAdm ? ' · <u data-sx="edit">EDIT</u> · <u data-sx="del">CANCEL</u>' : '') + '</em></div>';
+                } else {
+                    h += '<div class="c2"><small>NO CHANGE SCHEDULED</small><b>—</b><em>' + (this.isAdm ? 'USE + NEW RATE TO SCHEDULE ONE' : '') + '</em></div>';
+                }
+
+                if (this.isAdm) { h += '<div class="c3" data-sx="new"><i>+</i>NEW RATE<s>PICK DATE + RATE</s></div>'; }
+
+                if (hist.length) { h += '<div class="hs">HISTORY ' + hist.map(r => '<span><b>' + Number(r.rate).toFixed(2) + '</b> · FROM ' + long(r.from) + ' · LOCKED</span>').join('') + '</div>'; }
+
+                box.html(h);
+                box.find('[data-sx="new"]').on('click', () => this.sarDlg(null));
+                box.find('[data-sx="edit"]').on('click', () => this.sarDlg(nxt));
+                box.find('[data-sx="del"]').on('click', () => {
+                    this.dlg('Cancel Rate', '<div class="hr-p">Cancel the rate <b>' + Number(nxt.rate).toFixed(2) + '</b> that was to start on <b>' + esc(long(nxt.from)) + '</b>? Documents keep using the current rate.</div>', 'Cancel Rate', ov => {
+                        Espo.Ajax.request('HkRate/' + nxt.from, 'DELETE').then(r => { this.sar = r; ov.remove(); this.sarMount(); this.toast('Rate cancelled'); }, x => { if (x) { x.errorIsHandled = true; } this.toast('Could not cancel', true); });
+                    });
+                });
+            };
+
+            if (this.sar) { paint(); } else { Espo.Ajax.getRequest('HkRate').then(r => { this.sar = r; paint(); }, x => { if (x) { x.errorIsHandled = true; } }); }
+        }
+
+        sarDlg(r) {
+            const dm = s => s ? s.split('-').reverse().join('-') : '';
+            const ov = this.dlg(r ? 'Edit Coming Rate' : 'New SAR Exchange Rate',
+                '<label>EFFECTIVE FROM (DD-MM-YYYY)</label><div style="display:flex;gap:6px"><input class="hr-fi" id="sx-from" value="' + dm(r ? r.from : '') + '" placeholder="DD-MM-YYYY" style="flex:1"><button type="button" class="hr-b2" id="sx-cal" title="CALENDAR">&#128197;</button><input type="date" id="sx-nat" tabindex="-1" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></div>' +
+                '<label>1 SAR = PKR</label><input class="hr-fi" id="sx-rate" inputmode="decimal" value="' + (r ? r.rate : '') + '" placeholder="E.G. 76.50">' +
+                '<label>NOTE (OPTIONAL)</label><input class="hr-fi" id="sx-note" value="' + esc(r ? r.note : '') + '" placeholder="E.G. BANK RATE REVISED" style="text-transform:uppercase">' +
+                '<div class="hr-p" style="margin-top:8px">DOCUMENTS DATED ON OR AFTER THIS DATE USE THE NEW RATE. EARLIER DOCUMENTS KEEP THEIR OWN. A RATE THAT HAS STARTED IS LOCKED.</div>', 'Save Rate', o => {
+                    const f = parseDmy(o.find('#sx-from').val()), v = parseFloat(String(o.find('#sx-rate').val()).replace(/,/g, ''));
+                    const today = ymd(new Date());
+
+                    if (!f) { return this.bad(o, '#sx-from', 'Enter the start date as DD-MM-YYYY'); }
+                    if (f < today) { return this.bad(o, '#sx-from', 'A rate cannot start in the past'); }
+                    if (!(v > 0)) { return this.bad(o, '#sx-rate', 'Enter the rate'); }
+
+                    Espo.Ajax.postRequest('HkRate', {from: f, rate: v, note: String(o.find('#sx-note').val() || '').toUpperCase()}).then(res => {
+                        this.sar = res; o.remove(); this.sarMount(); this.toast('Rate saved');
+                    }, x => { if (x) { x.errorIsHandled = true; } this.bad(o, '#sx-from', 'Could not save: ' + ((x && x.getResponseHeader && x.getResponseHeader('X-Status-Reason')) || 'check the date and rate')); });
+                });
+
+            ov.find('#sx-from').on('input', e => { const d = e.target.value.replace(/\D/g, '').slice(0, 8); e.target.value = d.length > 4 ? d.slice(0, 2) + '-' + d.slice(2, 4) + '-' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '-' + d.slice(2) : d; });
+            ov.find('#sx-cal').on('click', () => { const n = ov.find('#sx-nat')[0]; n.value = parseDmy(ov.find('#sx-from').val()) || ''; try { n.showPicker(); } catch (e) { n.focus(); n.click(); } });
+            ov.find('#sx-nat').on('change', e => { ov.find('#sx-from').val(dm(e.target.value)); });
+        }
+

@@ -1,0 +1,45 @@
+define('custom:views/dashlets/live-packages2', ['views/dashlets/abstract/base'], function (Dep) {
+
+    return Dep.extend({
+
+        name: 'LivePackages',
+
+        templateContent: '<div class="hk-lpd"></div>',
+
+        afterRender: function () {
+            var self = this;
+            if (!$('#hk-lpd-css').length) {
+                $('head').append('<style id="hk-lpd-css">' +
+                    '.hk-lpd{display:flex;gap:12px}.hk-lpd .tl{flex:1;min-width:0;background:linear-gradient(135deg,#071d42,#0b2a5b 55%,#16438c);border-radius:12px;border-bottom:4px solid #d9b25f;color:#fff;padding:10px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;overflow:hidden}' +
+                    '.hk-lpd h3{margin:0;color:#f3d98b;font-size:17px;font-weight:800;white-space:nowrap}' +
+                    '.hk-lpd .n{background:rgba(255,255,255,.1);border:1px solid #d9b25f;border-radius:20px;padding:2px 14px;color:#f3d98b;font-weight:800;white-space:nowrap}' +
+                    '.hk-lpd .ch{flex:1;display:flex;gap:8px;overflow:hidden}.hk-lpd .rw{background:rgba(255,255,255,.1);border-radius:8px;padding:4px 10px;font-size:12.5px;white-space:nowrap}.hk-lpd .rw b{color:#f3d98b;margin-left:6px}' +
+                    '.hk-lpd .go{background:#d9b25f;color:#0b2a5b;font-weight:800;border-radius:8px;padding:6px 14px;white-space:nowrap}' +
+                    '.grid-stack-item[data-name="LivePackages"]{height:64px!important}' +
+                    '.grid-stack-item[data-name="LivePackages"] .dashlet,.grid-stack-item[data-name="LivePackages"] .dashlet-body{height:64px!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden}' +
+                    '.grid-stack-item[data-name="LivePackages"] .panel-heading{display:none!important}' +
+                    '.grid-stack-item[data-name="HotelKurkiDashboard"]{top:72px!important}</style>');
+            }
+            var $r = this.$el.find('.hk-lpd');
+            $r.on('click', '[data-go]', function () { window.location.hash = $(this).data('go'); });
+            var tile = function (title, go, n, rows) {
+                return '<div class="tl" data-go="' + go + '"><h3>' + title + '</h3><span class="n">' + n + ' open</span><div class="ch">' + rows + '</div><span class="go">View all \u2192</span></div>';
+            };
+            var esc = function (t) { return $('<div>').text(t).html(); };
+            Promise.all([
+                Espo.Ajax.getRequest('CAirGroup', {maxSize: 200, orderBy: 'departureDate', order: 'asc', where: [{type: 'equals', attribute: 'status', value: 'Opened'}]}),
+                Espo.Ajax.getRequest('CSeatLot', {maxSize: 200}),
+                Espo.Ajax.getRequest('CPackage', {maxSize: 200, orderBy: 'departureDate', order: 'asc', where: [{type: 'equals', attribute: 'status', value: 'Opened'}]}),
+                Espo.Ajax.getRequest('CPackageLot', {maxSize: 200})
+            ]).then(function (r) {
+                var min = {}, pm = {};
+                (r[1].list || []).forEach(function (l) { if (min[l.groupId] == null || +l.adultPrice < min[l.groupId]) { min[l.groupId] = +l.adultPrice; } });
+                (r[3].list || []).forEach(function (l) { [l.adultSharing, l.adultQuad, l.adultTriple, l.adultDouble].forEach(function (v) { v = +v; if (v > 0 && (pm[l.packageId] == null || v < pm[l.packageId])) { pm[l.packageId] = v; } }); });
+                var chips = function (list, m) { return list.filter(function (g) { return m[g.id] != null; }); };
+                var gs = chips(r[0].list || [], min), ps = chips(r[2].list || [], pm);
+                var rows = function (list, m, n) { return list.slice(0, n).map(function (g) { return '<span class="rw">' + esc((g.airlineName || '') + ' \u00b7 ' + (g.name || '')) + '<b>PKR ' + Number(m[g.id]).toLocaleString('en-US') + '</b></span>'; }).join(''); };
+                $r.html(tile('Live Groups', '#CAirGroup/live', gs.length, rows(gs, min, 2)) + tile('Umrah Packages', '#CPackage/live', ps.length, rows(ps, pm, 2)));
+            });
+        }
+    });
+});

@@ -1,0 +1,9 @@
+{
+    "primaryFilterClassNameMap": {
+        "sellingPp": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRateCardSellingPpFilter",
+        "costPp": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRateCardCostPpFilter",
+        "sellingRb": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRateCardSellingRbFilter",
+        "costRb": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRateCardCostRbFilter",
+        "active": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRateCardActiveFilter"
+    }
+}

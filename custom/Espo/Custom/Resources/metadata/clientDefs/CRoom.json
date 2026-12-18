@@ -1,0 +1,17 @@
+{
+    "controller": "custom:controllers/c-room2",
+    "iconClass": "fas fa-door-open",
+    "filterList": [
+        "makkah",
+        "madinah",
+        "available",
+        "occupied",
+        "reserved",
+        "cleaning",
+        "blocked"
+    ],
+    "views": {
+        "list": "custom:views/c-room/list3"
+    },
+    "convertCurrencyDisabled": true
+}

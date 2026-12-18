@@ -1,0 +1,30 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "supplier"
+                },
+                {
+                    "name": "paymentDate"
+                }
+            ],
+            [
+                {
+                    "name": "amount"
+                },
+                {
+                    "name": "currency"
+                }
+            ],
+            [
+                {
+                    "name": "method"
+                },
+                {
+                    "name": "reference"
+                }
+            ]
+        ]
+    }
+]

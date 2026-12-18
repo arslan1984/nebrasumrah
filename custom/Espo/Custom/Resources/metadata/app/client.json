@@ -1,0 +1,27 @@
+{
+ "cssList": [
+  "__APPEND__",
+  "client/custom/css/hotel-kurki.css",
+  "client/custom/css/hotel-kurki-theme.css",
+  "client/custom/css/hk-noteam.css"
+ ],
+ "scriptList": [
+  "custom:hotel-kurki-logo",
+  "custom:hotel-kurki-layout",
+  "client/custom/src/html5-qrcode.min.js",
+  "client/custom/src/hk-newtab.js",
+  "client/custom/src/hk-errmark.js",
+  "client/custom/src/hk-caps.js",
+  "client/custom/src/hk-table2.js",
+  "client/custom/src/hk-login2.js",
+  "client/custom/src/hk-rolepreset3.js",
+  "client/custom/src/hk-ksa3.js",
+  "client/custom/src/hk-ask.js",
+  "client/custom/src/hk-pwchange.js",
+  "client/custom/src/hk-badge.js",
+  "client/custom/src/hk-staffhome.js",
+  "client/custom/src/hk-agentfix.js",
+  "client/custom/src/hk-agenthome.js",
+  "client/custom/src/hk-alert.js"
+ ]
+}

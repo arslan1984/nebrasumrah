@@ -1,0 +1,231 @@
+[
+  {
+    "customLabel": "General Entry",
+    "style": "default",
+    "rows": [
+      [
+        {
+          "name": "airline"
+        },
+        {
+          "name": "pnr"
+        },
+        {
+          "name": "totalSeats"
+        },
+        {
+          "name": "maxChildSeat"
+        },
+        {
+          "name": "onHoldRule"
+        },
+        {
+          "name": "groupType"
+        }
+      ],
+      [
+        {
+          "name": "remarks"
+        },
+        {
+          "name": "roe"
+        },
+        {
+          "name": "makkahHotel"
+        },
+        {
+          "name": "madinahHotel"
+        },
+        {
+          "name": "makkahHotel2"
+        },
+        {
+          "name": "makkahNights"
+        }
+      ],
+      [
+        {
+          "name": "madinahNights"
+        },
+        {
+          "name": "makkahNights2"
+        },
+        {
+          "name": "makkahDistance"
+        },
+        {
+          "name": "madinahDistance"
+        },
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "customLabel": "Cost Breakdown: Adult",
+    "style": "default",
+    "rows": [
+      [
+        {
+          "name": "adultTicket"
+        },
+        {
+          "name": "adultVisa"
+        },
+        {
+          "name": "adultMkSharing"
+        },
+        {
+          "name": "adultMkQuad"
+        },
+        {
+          "name": "adultMkTriple"
+        },
+        {
+          "name": "adultMkDouble"
+        }
+      ],
+      [
+        {
+          "name": "adultMdSharing"
+        },
+        {
+          "name": "adultMdQuad"
+        },
+        {
+          "name": "adultMdTriple"
+        },
+        {
+          "name": "adultMdDouble"
+        },
+        {
+          "name": "adultMkZiarat"
+        },
+        {
+          "name": "adultMdZiarat"
+        }
+      ],
+      [
+        {
+          "name": "adultTotalSharing"
+        },
+        {
+          "name": "adultTotalQuad"
+        },
+        {
+          "name": "adultTotalTriple"
+        },
+        {
+          "name": "adultTotalDouble"
+        },
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "customLabel": "Cost Breakdown: Child",
+    "style": "default",
+    "rows": [
+      [
+        {
+          "name": "childTicket"
+        },
+        {
+          "name": "childVisa"
+        },
+        {
+          "name": "childMkSharing"
+        },
+        {
+          "name": "childMkQuad"
+        },
+        {
+          "name": "childMkTriple"
+        },
+        {
+          "name": "childMkDouble"
+        }
+      ],
+      [
+        {
+          "name": "childMdSharing"
+        },
+        {
+          "name": "childMdQuad"
+        },
+        {
+          "name": "childMdTriple"
+        },
+        {
+          "name": "childMdDouble"
+        },
+        {
+          "name": "childMkZiarat"
+        },
+        {
+          "name": "childMdZiarat"
+        }
+      ],
+      [
+        {
+          "name": "childTotalSharing"
+        },
+        {
+          "name": "childTotalQuad"
+        },
+        {
+          "name": "childTotalTriple"
+        },
+        {
+          "name": "childTotalDouble"
+        },
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "customLabel": "Cost Breakdown: Infant",
+    "style": "default",
+    "rows": [
+      [
+        {
+          "name": "infantTicket"
+        },
+        {
+          "name": "infantVisa"
+        },
+        false,
+        false,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "customLabel": "Out-Bound",
+    "style": "default",
+    "rows": [
+      [
+        {
+          "name": "outbound",
+          "fullWidth": true
+        }
+      ]
+    ]
+  },
+  {
+    "customLabel": "In-Bound",
+    "name": "panelInbound",
+    "style": "default",
+    "rows": [
+      [
+        {
+          "name": "inbound",
+          "fullWidth": true
+        }
+      ]
+    ]
+  }
+]

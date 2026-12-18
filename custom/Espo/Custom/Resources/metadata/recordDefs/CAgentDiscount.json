@@ -1,0 +1,20 @@
+{
+  "beforeCreateHookClassNameList": [
+    "Espo\\Custom\\Classes\\HotelKurki\\Approval\\BeforeSave"
+  ],
+  "beforeUpdateHookClassNameList": [
+    "Espo\\Custom\\Classes\\HotelKurki\\Approval\\BeforeSave"
+  ],
+  "afterCreateHookClassNameList": [
+    "Espo\\Custom\\Classes\\HotelKurki\\Approval\\AfterSave"
+  ],
+  "afterUpdateHookClassNameList": [
+    "Espo\\Custom\\Classes\\HotelKurki\\Approval\\AfterSave"
+  ],
+  "beforeDeleteHookClassNameList": [
+    "Espo\\Custom\\Classes\\HotelKurki\\Approval\\BeforeDelete"
+  ],
+  "afterDeleteHookClassNameList": [
+    "Espo\\Custom\\Classes\\HotelKurki\\Approval\\AfterDelete"
+  ]
+}

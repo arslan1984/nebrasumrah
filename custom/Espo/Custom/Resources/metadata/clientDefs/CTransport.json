@@ -1,0 +1,10 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-bus",
+    "color": "#d9b25f",
+    "filterList": [
+        "today",
+        "unconfirmed",
+        "upcoming"
+    ]
+}

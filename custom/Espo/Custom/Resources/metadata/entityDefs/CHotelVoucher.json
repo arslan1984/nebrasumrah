@@ -1,0 +1,90 @@
+{
+    "fields": {
+        "hotelProposal": {
+            "type": "text",
+            "readOnly": true,
+            "customizationDisabled": true,
+            "layoutListDisabled": true,
+            "layoutDetailDisabled": true,
+            "layoutMassUpdateDisabled": true,
+            "layoutFiltersDisabled": true,
+            "exportDisabled": true,
+            "importDisabled": true,
+            "isCustom": true
+        },
+        "account": {
+            "type": "link",
+            "readOnly": true,
+            "layoutListDisabled": true,
+            "layoutDetailDisabled": true,
+            "layoutMassUpdateDisabled": true,
+            "layoutFiltersDisabled": true,
+            "exportDisabled": true,
+            "importDisabled": true
+        },
+        "accommodation": {
+            "view": "custom:views/c-hotel-voucher/fields/hotel-pick2"
+        },
+        "transportRows": {
+            "view": "custom:views/c-hotel-voucher/fields/transports2"
+        },
+        "walkIn": {
+            "type": "bool",
+            "default": false,
+            "isCustom": true
+        },
+        "walkInSlot": {
+            "type": "varchar",
+            "maxLength": 10,
+            "isCustom": true
+        },
+        "walkInVisaNo": {
+            "type": "varchar",
+            "maxLength": 40,
+            "isCustom": true
+        },
+        "walkInEntryDate": {
+            "type": "date",
+            "isCustom": true
+        },
+        "walkInPhone": {
+            "type": "varchar",
+            "maxLength": 40,
+            "isCustom": true
+        },
+        "walkInPriceStatus": {
+            "type": "enum",
+            "options": [
+                "",
+                "Rate Card",
+                "Pending",
+                "Approved",
+                "Rejected"
+            ],
+            "default": "",
+            "isCustom": true,
+            "style": {
+                "Pending": "warning",
+                "Approved": "success",
+                "Rejected": "danger"
+            }
+        }
+    },
+    "links": {
+        "account": {
+            "type": "belongsTo",
+            "entity": "Account",
+            "layoutRelationshipsDisabled": true
+        },
+        "mofaEntries": {
+            "type": "hasMany",
+            "entity": "CMofaEntry",
+            "foreign": "hotelVoucher",
+            "layoutRelationshipsDisabled": false
+        }
+    },
+    "collection": {
+        "orderBy": "createdAt",
+        "order": "desc"
+    }
+}

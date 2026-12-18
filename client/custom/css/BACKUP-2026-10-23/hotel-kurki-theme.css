@@ -1,0 +1,633 @@
+/* =====================================================================
+   HOTEL KURKI - DARK BLUE PREMIUM THEME   (loaded after hotel-kurki.css)
+   Change the colours in the :root block to re-colour the whole CRM.
+   Dashboard cards are LOCKED by default. The round button at the bottom
+   right of the dashboard unlocks them so you can move / resize cards.
+   ===================================================================== */
+
+:root {
+    --hk-navy-950: #041528;
+    --hk-navy-900: #071f3d;
+    --hk-navy-800: #0a2c55;
+    --hk-navy-700: #0e3d73;
+    --hk-blue-600: #1565c0;
+    --hk-blue-500: #2f80ed;
+    --hk-blue-300: #9cc3f5;
+    --hk-gold: #d9b25f;
+    --hk-gold-soft: #f1d9a0;
+    --hk-ink: #10243f;
+    --hk-muted: #5f7391;
+    --hk-line: #dbe4f0;
+    --hk-surface: #ffffff;
+    --hk-page: #eef3fa;
+    --hk-radius: 16px;
+    --hk-shadow: 0 6px 22px rgba(8, 34, 68, 0.08);
+}
+
+/* ---------------------------------------------------------------------
+   1. PAGE + TOP BAR
+   --------------------------------------------------------------------- */
+
+body {
+    background: linear-gradient(180deg, #f4f7fc 0%, var(--hk-page) 100%) !important;
+    color: var(--hk-ink) !important;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif !important;
+}
+
+body #header,
+body #header .navbar {
+    background: #ffffff !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--hk-line) !important;
+    box-shadow: 0 1px 10px rgba(8, 34, 68, 0.05) !important;
+}
+
+body #header .navbar-right a,
+body #header .navbar-form a { color: var(--hk-navy-700) !important; }
+
+body #header input.form-control {
+    border: 1px solid var(--hk-line) !important;
+    border-radius: 10px !important;
+    background: #f6f9fd !important;
+    color: var(--hk-ink) !important;
+}
+
+/* ---------------------------------------------------------------------
+   2. SIDE NAVIGATION  (dark navy, readable)
+   --------------------------------------------------------------------- */
+
+html body[data-navbar="side"] #navbar,
+html body[data-navbar="side"] #navbar > .navbar {
+    background:
+        radial-gradient(circle at 0% 0%, rgba(47, 128, 237, 0.22), transparent 40%),
+        linear-gradient(180deg, var(--hk-navy-950) 0%, var(--hk-navy-900) 46%, var(--hk-navy-800) 100%) !important;
+    background-color: var(--hk-navy-900) !important;
+    border-right: 1px solid rgba(217, 178, 95, 0.18) !important;
+    box-shadow: 4px 0 26px rgba(3, 15, 32, 0.30) !important;
+}
+
+html body[data-navbar="side"] #navbar .navbar-header,
+html body[data-navbar="side"] #navbar .navbar-collapse,
+html body[data-navbar="side"] #navbar ul.tabs,
+html body[data-navbar="side"] #navbar ul.tabs > li {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* logo: a white plate that sits fully above the menu */
+html body[data-navbar="side"] #navbar .navbar-header {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+html body[data-navbar="side"] #navbar a.navbar-brand.nav-link {
+    position: relative !important;
+    float: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: calc(100% - 28px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 14px 14px 12px !important;
+    padding: 9px 10px !important;
+    line-height: normal !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(217, 178, 95, 0.65) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32) !important;
+}
+
+html body[data-navbar="side"] #navbar a.navbar-brand.nav-link img.logo {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 46px !important;
+    margin: 0 auto !important;
+    object-fit: contain !important;
+    filter: none !important;
+}
+
+html body[data-navbar="side"] #navbar ul.tabs { margin-top: 4px !important; padding-top: 0 !important; }
+
+/* menu items */
+html body[data-navbar="side"] #navbar ul.tabs > li > a,
+html body[data-navbar="side"] #navbar a.nav-link:not(.navbar-brand) {
+    position: relative;
+    margin: 2px 10px !important;
+    padding: 6px 12px !important;
+    height: 40px !important;
+    border-radius: 11px !important;
+    background: transparent !important;
+    color: #ffffff !important;
+    transition: background 0.18s ease, transform 0.18s ease !important;
+}
+
+html body[data-navbar="side"] #navbar a.nav-link .full-label,
+html body[data-navbar="side"] #navbar a.nav-link .full-label * {
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2px;
+    opacity: 1 !important;
+}
+
+html body[data-navbar="side"] #navbar ul.tabs > li > a:hover {
+    background: rgba(255, 255, 255, 0.10) !important;
+    transform: translateX(2px) !important;
+}
+
+html body[data-navbar="side"] #navbar ul.tabs > li.active > a,
+html body[data-navbar="side"] #navbar ul.tabs > li.active > a:hover {
+    background: linear-gradient(90deg, rgba(47, 128, 237, 0.42), rgba(47, 128, 237, 0.10)) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+html body[data-navbar="side"] #navbar ul.tabs > li.active > a::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 9px;
+    bottom: 9px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--hk-gold);
+}
+
+/* icons: soft blue, gold when active (beats the old rainbow colours) */
+html body[data-navbar="side"] #navbar:not(#hk-x) ul.tabs li a.nav-link .short-label span,
+html body[data-navbar="side"] #navbar:not(#hk-x) ul.tabs li a.nav-link .short-label .fas,
+html body[data-navbar="side"] #navbar:not(#hk-x) ul.tabs li a.nav-link .short-label .far {
+    color: var(--hk-blue-300) !important;
+    opacity: 1 !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) ul.tabs li.active a.nav-link .short-label span {
+    color: var(--hk-gold-soft) !important;
+}
+
+/* section headings: small gold label with a fine line */
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .nav-divider-text,
+html body[data-navbar="side"] #navbar:not(#hk-x) li.tab-divider .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    margin: 16px 16px 4px !important;
+    padding: 0 0 7px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(217, 178, 95, 0.32) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .nav-divider-text::before,
+html body[data-navbar="side"] #navbar:not(#hk-x) li.tab-divider .nav-divider-text::before {
+    content: "" !important;
+    display: inline-block !important;
+    width: 6px !important;
+    height: 6px !important;
+    margin: 0 9px 0 0 !important;
+    border-radius: 50% !important;
+    background: var(--hk-gold) !important;
+    font-size: 0 !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .nav-divider-text::after,
+html body[data-navbar="side"] #navbar:not(#hk-x) li.tab-divider .nav-divider-text::after { display: none !important; }
+
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .label-text,
+html body[data-navbar="side"] #navbar:not(#hk-x) li.tab-divider .label-text,
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .nav-divider-text span {
+    color: var(--hk-gold) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.7px !important;
+    text-transform: uppercase !important;
+}
+
+/* "More" menu */
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu,
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu.show {
+    background: var(--hk-navy-900) !important;
+    border: 1px solid rgba(217, 178, 95, 0.30) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 42px rgba(2, 10, 24, 0.55) !important;
+    padding: 8px !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu li,
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu li a {
+    background: transparent !important;
+    color: #ffffff !important;
+    border-radius: 9px !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu li a:hover {
+    background: rgba(47, 128, 237, 0.28) !important;
+}
+
+html body[data-navbar="side"] #navbar,
+html body[data-navbar="side"] #navbar * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(156, 195, 245, 0.45) transparent;
+}
+
+/* ---------------------------------------------------------------------
+   3. DASHBOARD  -  cards only, no frame, no dark strip, no 3 dots
+   --------------------------------------------------------------------- */
+
+body .dashlet {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    overflow: visible !important;
+    min-height: 0 !important;
+}
+
+body .dashlet:hover { transform: none !important; box-shadow: none !important; }
+
+body .dashlet .dashlet-body,
+body .dashlet .panel-body {
+    background: transparent !important;
+    background-image: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden;
+}
+
+body .dashlet .dashlet-body::after,
+body .dashlet .dashlet-body::before { display: none !important; }
+
+/* every card stays inside its own box (the box grows to fit, see hotel-kurki-layout.js) */
+body .dashlet,
+body .dashlet * { box-sizing: border-box; }
+
+body .dashlet .dashlet-body * { overflow-wrap: anywhere; }
+
+body .dashlet img,
+body .dashlet svg { max-width: 100%; }
+
+body .dashlet table { max-width: 100%; }
+
+@media (max-width: 768px) {
+    body .dashlet table { display: block; overflow-x: auto; }
+    body .dashlet .dashlet-body { padding: 0 !important; }
+    body .grid-stack-item-content { overflow: visible; }
+    body #main { overflow-x: hidden; }
+}
+
+/* Data Center: no scrollbar (the box grows to fit its content, see hotel-kurki-layout.js) */
+body .dashlet:has(.hotel-kurki-data-center) .dashlet-body,
+body .dashlet:has(.hotel-kurki-data-center) .panel-body {
+    padding: 0 4px 6px !important;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+}
+
+body .dashlet:has(.hotel-kurki-data-center) .dashlet-body::-webkit-scrollbar,
+body .dashlet:has(.hotel-kurki-data-center) .panel-body::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+}
+
+/* LOCKED (default): no header strip, no 3 dots, no resize handles, no move cursor */
+body.hk-locked .dashlet .panel-heading,
+body.hk-locked .dashlet .dashlet-header,
+body.hk-locked .dashlet .panel-title,
+body.hk-locked .dashlet .ui-resizable-handle,
+body.hk-locked .grid-stack-item > .ui-resizable-handle {
+    display: none !important;
+}
+
+body.hk-locked .grid-stack-item,
+body.hk-locked .grid-stack-item * { cursor: auto; }
+
+body.hk-locked .grid-stack-item a,
+body.hk-locked .grid-stack-item button { cursor: pointer; }
+
+/* the dashboard-level 3 dots (edit dashboard / add dashlet) */
+body.hk-locked.hk-home #main .page-header .btn-group,
+body.hk-locked.hk-home #main .page-header .dropdown-toggle { display: none !important; }
+
+/* NOT LOCKED (default): a slim navy bar to drag, the dots and the resize corners */
+body:not(.hk-locked) .dashlet .panel-heading,
+body:not(.hk-locked) .dashlet .dashlet-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    margin-bottom: 6px !important;
+    background: linear-gradient(90deg, var(--hk-navy-900), var(--hk-navy-700)) !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    cursor: move !important;
+}
+
+body:not(.hk-locked) .dashlet .panel-heading::before,
+body:not(.hk-locked) .dashlet .dashlet-header::before {
+    content: "Drag here to move  \00b7  drag a corner to resize";
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+    color: var(--hk-gold-soft);
+}
+
+body:not(.hk-locked) .dashlet .panel-heading .panel-title,
+body:not(.hk-locked) .dashlet .panel-heading .dashlet-title,
+body:not(.hk-locked) .dashlet .dashlet-header .dashlet-title,
+body:not(.hk-locked) .dashlet .dashlet-header .panel-title { display: none !important; }
+
+body:not(.hk-locked) .dashlet .panel-heading a,
+body:not(.hk-locked) .dashlet .panel-heading .btn,
+body:not(.hk-locked) .dashlet .dashlet-header a,
+body:not(.hk-locked) .dashlet .dashlet-header .btn { color: #ffffff !important; }
+
+body:not(.hk-locked) .grid-stack-item > .grid-stack-item-content { outline: 2px dashed rgba(217, 178, 95, 0.55); outline-offset: 2px; border-radius: 14px; }
+
+/* "Remove" button on the bar of a card (hotel-kurki-layout.js) */
+.hk-remove {
+    margin-left: 10px;
+    padding: 3px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    background: rgba(214, 69, 69, 0.9);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.hk-remove:hover { background: #d64545; }
+
+/* lock / unlock button (created by hotel-kurki-layout.js) */
+#hk-layout-toggle {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid rgba(217, 178, 95, 0.7);
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--hk-navy-950), var(--hk-navy-700));
+    color: var(--hk-gold-soft);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 8px 22px rgba(4, 21, 40, 0.35);
+    cursor: pointer;
+}
+
+#hk-layout-toggle:hover { filter: brightness(1.12); }
+#hk-layout-toggle.hk-editing { background: linear-gradient(135deg, #d9b25f, #f1d9a0); color: #041528; border-color: #b8923f; }
+
+/* ---------------------------------------------------------------------
+   4. RECENT BOOKINGS  -  clean card with soft rows
+   --------------------------------------------------------------------- */
+
+[data-name="RecentBookings"] {
+    background: var(--hk-surface) !important;
+    border: 1px solid var(--hk-line) !important;
+    border-radius: var(--hk-radius) !important;
+    box-shadow: var(--hk-shadow) !important;
+    padding: 18px 20px 16px !important;
+    margin: 0 !important;
+    overflow: hidden;
+}
+
+[data-name="RecentBookings"] h1,
+[data-name="RecentBookings"] h2,
+[data-name="RecentBookings"] h3,
+[data-name="RecentBookings"] h4,
+[data-name="RecentBookings"] .title {
+    margin: 0 0 12px !important;
+    padding: 0 0 0 12px !important;
+    border: 0 !important;
+    border-left: 4px solid var(--hk-gold) !important;
+    color: var(--hk-navy-800) !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.2px !important;
+    text-transform: uppercase !important;
+}
+
+[data-name="RecentBookings"] table {
+    width: 100% !important;
+    border: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 6px !important;
+}
+
+[data-name="RecentBookings"] table th {
+    padding: 4px 12px !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #7a8da8 !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.9px !important;
+    text-transform: uppercase !important;
+    text-align: left !important;
+}
+
+[data-name="RecentBookings"] table td {
+    padding: 11px 12px !important;
+    background: #f5f8fd !important;
+    border: 0 !important;
+    color: var(--hk-ink) !important;
+    font-size: 12.5px !important;
+    text-align: left !important;
+}
+
+[data-name="RecentBookings"] table td:first-child { border-radius: 12px 0 0 12px !important; }
+[data-name="RecentBookings"] table td:last-child { border-radius: 0 12px 12px 0 !important; }
+[data-name="RecentBookings"] table tbody tr:hover td { background: #e9f1fc !important; }
+
+[data-name="RecentBookings"] table a {
+    color: var(--hk-navy-700) !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+}
+
+[data-name="RecentBookings"] table a:hover { color: var(--hk-blue-600) !important; text-decoration: underline !important; }
+
+/* status pills (coloured by hotel-kurki-layout.js) */
+[data-name="RecentBookings"] td span.hk-st {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e8eef7;
+    color: #35507a;
+}
+
+[data-name="RecentBookings"] td span.hk-st-confirmed { background: #dff5e8; color: #17703f; }
+[data-name="RecentBookings"] td span.hk-st-pending { background: #fff1d6; color: #9a6400; }
+[data-name="RecentBookings"] td span.hk-st-in { background: #dcebff; color: #0e4a99; }
+[data-name="RecentBookings"] td span.hk-st-out { background: #e8ecf2; color: #4a5a70; }
+[data-name="RecentBookings"] td span.hk-st-cancelled { background: #fde2e2; color: #a12727; }
+[data-name="RecentBookings"] td span.hk-st-noshow { background: #f3dcdc; color: #7c1d1d; }
+
+/* "View all bookings": gold button, readable text */
+[data-name="RecentBookings"] button,
+[data-name="RecentBookings"] a.btn,
+[data-name="RecentBookings"] .btn {
+    display: block !important;
+    margin: 10px auto 0 !important;
+    padding: 9px 26px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #d9b25f, #f1d9a0) !important;
+    color: #041528 !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+    box-shadow: 0 4px 12px rgba(217, 178, 95, 0.40) !important;
+}
+
+[data-name="RecentBookings"] button:hover,
+[data-name="RecentBookings"] .btn:hover { filter: brightness(1.06); }
+
+/* ---------------------------------------------------------------------
+   5. BUTTONS, LISTS, FORMS (the whole CRM)
+   --------------------------------------------------------------------- */
+
+body .btn { border-radius: 10px !important; font-weight: 600; }
+
+body .btn-primary,
+body .btn-primary:focus {
+    background: linear-gradient(135deg, var(--hk-navy-700), var(--hk-blue-600)) !important;
+    border-color: var(--hk-navy-700) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(14, 61, 115, 0.25) !important;
+}
+
+body .btn-primary:hover { filter: brightness(1.08); }
+
+body .btn-default {
+    background: #ffffff !important;
+    border: 1px solid var(--hk-line) !important;
+    color: var(--hk-navy-700) !important;
+}
+
+body .btn-default:hover { background: #f1f6fd !important; border-color: #bcd0ea !important; }
+
+body .page-header h3,
+body .page-header .header-title { color: var(--hk-navy-800) !important; font-weight: 700; }
+
+body .list-container .table > thead > tr > th,
+body .table > thead > tr > th {
+    background: #f1f5fb !important;
+    color: #35507a !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--hk-line) !important;
+}
+
+body .list-container .table > tbody > tr:hover > td { background: #f4f9ff !important; }
+
+body .list-container .panel,
+body .record .panel,
+body .panel.panel-default:not(.dashlet) {
+    border: 1px solid var(--hk-line) !important;
+    border-radius: var(--hk-radius) !important;
+    box-shadow: var(--hk-shadow) !important;
+    overflow: hidden;
+}
+
+/* navy panel headers on forms only (not on dashlets) */
+body .panel-default:not(.dashlet) > .panel-heading {
+    background: linear-gradient(135deg, var(--hk-navy-800), var(--hk-navy-700)) !important;
+    color: #ffffff !important;
+    border: 0 !important;
+}
+
+body .panel-default:not(.dashlet) > .panel-heading .panel-title,
+body .panel-default:not(.dashlet) > .panel-heading a { color: #ffffff !important; }
+
+body .form-control,
+body select.form-control { border-radius: 10px !important; border: 1px solid var(--hk-line) !important; }
+
+body .form-control:focus {
+    border-color: var(--hk-blue-500) !important;
+    box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.15) !important;
+}
+
+body .label { border-radius: 999px !important; padding: 3px 9px !important; font-weight: 700; }
+
+/* Hotel Voucher form: dropdowns must open over the panel below instead of being cut off */
+body .record .panel:has([data-name="accommodation"]),
+body .record .panel:has([data-name="packageName"]),
+body .record .panel:has([data-name="transportRows"]),
+body .detail[data-scope="CHotelVoucher"] .panel,
+body .edit[data-scope="CHotelVoucher"] .panel,
+body [data-scope="CHotelVoucher"] .panel,
+body [data-scope="CHotelVoucher"] .panel-body {
+    overflow: visible !important;
+}
+
+body [data-scope="CHotelVoucher"] .panel-body .selectize-dropdown,
+body [data-scope="CHotelVoucher"] .selectize-dropdown {
+    z-index: 1100 !important;
+}
+
+/* open dropdown: its panel is lifted above the panels below it, and nothing around it clips it */
+body .record .panel:focus-within,
+body .record .panel:has(.selectize-control.dropdown-active),
+body .record .panel:has(.selectize-dropdown:not([style*="display: none"])) {
+    position: relative !important;
+    z-index: 60 !important;
+    overflow: visible !important;
+}
+
+body .record .middle,
+body .record .middle > .panel,
+body .record .panel > .panel-body,
+body .record .panel > .panel-body .row,
+body .record .panel > .panel-body .cell,
+body .record .panel > .panel-body .field {
+    overflow: visible !important;
+}
+
+body .record .panel:focus-within > .panel-body,
+body .record .panel:focus-within > .panel-heading {
+    overflow: visible !important;
+}
+
+
+/* wider forms and no sideways scrollbar */
+body > .container.content, #content.container.content, .container.content { max-width: 98% !important; width: 98% !important; }
+html, body { overflow-x: hidden !important; }
+#main .record, #main .record-container, #main .panel-body, #main .detail-container, #main .edit-container { overflow-x: visible; max-width: 100%; }
+#main .hk-acc, #main .hk-tr, #main .hk-mut { max-width: 100%; overflow-x: visible; }
+
+/* ledger / journal lists: long narrations wrap inside their own column instead of running over the next one */
+.list-container table.table td[data-name="narration"],
+.list-container table.table td[data-name="name"],
+.list-container table.table td[data-name="agent"] {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: 320px;
+}
+.list-container table.table td { vertical-align: top; }
+.list-container table.table td[data-name="currency"],
+.list-container table.table td[data-name="debit"],
+.list-container table.table td[data-name="credit"] { white-space: nowrap; }

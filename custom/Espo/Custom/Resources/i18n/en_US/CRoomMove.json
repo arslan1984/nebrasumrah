@@ -1,0 +1,5 @@
+{
+ "labels": {"Create CRoomMove":"Move Room"},
+ "fields": {"name":"Move","booking":"Booking","fromRoom":"From Room","toRoom":"To Room","moveDate":"Move Date","reason":"Reason","notes":"Notes","nightsBefore":"Nights Before","nightsAfter":"Nights After","rateBefore":"Old Rate","rateAfter":"New Rate","difference":"Bill Change","createdAt":"Moved At","createdBy":"Moved By"},
+ "links": {"booking":"Booking","fromRoom":"From Room","toRoom":"To Room"}
+}

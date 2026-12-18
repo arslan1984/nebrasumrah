@@ -1,0 +1,7 @@
+{
+    "presetFilters": {
+        "today": "Today",
+        "unconfirmed": "Not confirmed",
+        "upcoming": "Upcoming"
+    }
+}

@@ -1,0 +1,50 @@
+{
+    "controller": "controllers/record",
+    "boolFilterList": [
+        "onlyMy"
+    ],
+    "iconClass": "fas fa-calendar-days",
+    "relationshipPanels": {
+        "guest": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        },
+        "hotel": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        },
+        "room": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        }
+    },
+    "kanbanViewMode": false,
+    "color": null,
+    "recordViews": {
+        "list": "custom:views/c-booking/record/list"
+    },
+    "views": {
+        "detail": "custom:views/c-booking/detail",
+        "list": "custom:views/c-booking/list"
+    },
+    "filterList": [
+        "needsAction",
+        "tvBookings",
+        "hvBookings",
+        "arrivalsToday",
+        "departuresToday",
+        "inHouse",
+        "active",
+        "createdToday",
+        "pending",
+        "balanceDue",
+        "checkInTomorrow",
+        "checkInWeek",
+        "checkInOverdue",
+        "checkOutTomorrow",
+        "checkOutWeek",
+        "checkOutOverdue",
+        "checkedOut"
+    ],
+    "convertCurrencyDisabled": true
+}

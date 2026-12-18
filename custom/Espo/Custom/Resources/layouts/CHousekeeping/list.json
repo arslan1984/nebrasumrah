@@ -1,0 +1,26 @@
+[
+  {
+    "name": "name",
+    "width": 18,
+    "link": true
+  },
+  {
+    "name": "housekeepingStatus",
+    "width": 8,
+    "label": "Status"
+  },
+  {
+    "name": "modifiedBy",
+    "width": 12,
+    "label": "Updated by"
+  },
+  {
+    "name": "modifiedAt",
+    "width": 14,
+    "label": "Updated at"
+  },
+  {
+    "name": "notes",
+    "width": 30
+  }
+]

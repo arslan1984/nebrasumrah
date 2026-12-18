@@ -1,0 +1,21 @@
+{
+ "fields": {
+  "account": {
+   "type": "link",
+   "readOnly": true,
+   "layoutListDisabled": true,
+   "layoutDetailDisabled": true,
+   "layoutMassUpdateDisabled": true,
+   "layoutFiltersDisabled": true,
+   "exportDisabled": true,
+   "importDisabled": true
+  }
+ },
+ "links": {
+  "account": {
+   "type": "belongsTo",
+   "entity": "Account",
+   "layoutRelationshipsDisabled": true
+  }
+ }
+}

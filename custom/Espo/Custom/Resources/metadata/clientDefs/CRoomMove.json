@@ -1,0 +1,7 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-right-left",
+    "createDisabled": true,
+    "searchPanelDisabled": false,
+    "convertCurrencyDisabled": true
+}

@@ -1,0 +1,22 @@
+{
+    "presetFilters": {
+        "makkah": "Makkah",
+        "madinah": "Madinah",
+        "available": "Available today",
+        "occupied": "Occupied today",
+        "reserved": "Reserved today",
+        "cleaning": "Cleaning",
+        "blocked": "Out of order"
+    },
+    "fields": {
+        "roomNumber": "Room No",
+        "roomType": "Room Type",
+        "floor": "Floor",
+        "roomStatus": "Status",
+        "roomRate": "Room Rate",
+        "hotel": "Hotel",
+        "bedCapacity": "Bed Capacity",
+        "sharingType": "Sharing Type",
+        "description": "Description"
+    }
+}

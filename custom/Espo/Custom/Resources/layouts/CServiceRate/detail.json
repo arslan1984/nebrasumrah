@@ -1,0 +1,94 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "chargeType"
+                }
+            ],
+            [
+                {
+                    "name": "visaKind"
+                },
+                {
+                    "name": "paxGroup"
+                }
+            ],
+            [
+                {
+                    "name": "nightsFrom"
+                },
+                {
+                    "name": "nightsTo"
+                }
+            ],
+            [
+                {
+                    "name": "routeName"
+                },
+                {
+                    "name": "vehicleName"
+                }
+            ],
+            [
+                {
+                    "name": "paxFrom"
+                },
+                {
+                    "name": "paxTo"
+                }
+            ],
+            [
+                {
+                    "name": "sellRate"
+                },
+                {
+                    "name": "sellCurrency"
+                }
+            ],
+            [
+                {
+                    "name": "costRate"
+                },
+                {
+                    "name": "costCurrency"
+                }
+            ],
+            [
+                {
+                    "name": "supplier"
+                },
+                {
+                    "name": "customer"
+                }
+            ],
+            [
+                {
+                    "name": "perPerson"
+                },
+                {
+                    "name": "autoApply"
+                }
+            ],
+            [
+                {
+                    "name": "effectiveFrom"
+                },
+                {
+                    "name": "effectiveTo"
+                }
+            ],
+            [
+                {
+                    "name": "active"
+                },
+                {
+                    "name": "packageOnly"
+                }
+            ]
+        ]
+    }
+]

@@ -1,0 +1,29 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "code"
+                },
+                {
+                    "name": "name"
+                }
+            ],
+            [
+                {
+                    "name": "accountType"
+                },
+                {
+                    "name": "active"
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                },
+                false
+            ]
+        ]
+    }
+]

@@ -1,0 +1,20 @@
+#!/bin/bash
+set -e
+A=/var/www/espocrm; S=$HOME/p168; B=$HOME/p168-bak
+F=$A/client/custom/src/views/c-package/live9.js
+if [ ! -d $B ]; then
+  H=$(sudo sha256sum $F | cut -d' ' -f1)
+  case "$H" in
+    41273dd6773dcb685d0818c3f8486d03c2f16643793952704419973b90fdb132|b41f71cd5d3803a98e44feb9e03dc083eac5e5e2b741e5c98d33534e38e00c3a|151e2395e9f0ed43156ff5be8a4f650f05030792bec6edf4a90d5c2d4b9ccbaa|c978230e96eadd32c3d55fd553d993826a0cb1818d6c69b3909fdbc5a361fa02|c29bcea99697467de63b6816ae35596f2af39a34ec63328400cf08a6bc118cb6) ;;
+    *) echo "STOP: live9.js on the server is not a version p168 was built on. Nothing changed."; exit 1;;
+  esac
+fi
+mkdir -p $B
+[ -f $B/live9.js ] || sudo cp -p $F $B/
+sudo cp $S/live9.js $F
+sudo chown www-data:www-data $F
+T=$(date +%s)
+sudo sed -i "s/'cacheTimestamp' => [0-9]*/'cacheTimestamp' => $T/; s/'appTimestamp' => [0-9]*/'appTimestamp' => $T/" $A/data/config.php
+cd $A && sudo -u www-data php command.php clear-cache
+sudo systemctl reload php8.3-fpm
+echo P168-DEPLOYED

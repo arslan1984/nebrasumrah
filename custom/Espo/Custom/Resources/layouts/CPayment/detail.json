@@ -1,0 +1,52 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "paymentType"
+                },
+                {
+                    "name": "paymentDate"
+                }
+            ],
+            [
+                {
+                    "name": "voucher"
+                },
+                {
+                    "name": "agent"
+                }
+            ],
+            [
+                {
+                    "name": "amount"
+                },
+                {
+                    "name": "currency"
+                }
+            ],
+            [
+                {
+                    "name": "method"
+                },
+                {
+                    "name": "financialAccount"
+                }
+            ],
+            [
+                {
+                    "name": "reference"
+                },
+                {
+                    "name": "status"
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

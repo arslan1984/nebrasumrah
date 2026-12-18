@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/todays-departures",
+    "name": "TodaysDepartures",
+    "description": "Shows today's hotel departures.",
+    "iconClass": "fas fa-sign-out-alt"
+}

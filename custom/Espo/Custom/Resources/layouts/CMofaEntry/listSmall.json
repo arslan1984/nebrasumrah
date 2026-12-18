@@ -1,0 +1,23 @@
+[
+  {
+    "name": "name",
+    "link": true,
+    "width": 34
+  },
+  {
+    "name": "gender",
+    "width": 9
+  },
+  {
+    "name": "passportNumber",
+    "width": 19
+  },
+  {
+    "name": "visaNumber",
+    "width": 19
+  },
+  {
+    "name": "mofaNumber",
+    "width": 19
+  }
+]

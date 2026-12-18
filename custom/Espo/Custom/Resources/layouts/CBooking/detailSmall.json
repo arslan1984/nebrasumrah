@@ -1,0 +1,48 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "bookingStatus"
+                }
+            ],
+            [
+                {
+                    "name": "guest"
+                },
+                {
+                    "name": "hotel"
+                }
+            ],
+            [
+                {
+                    "name": "room"
+                },
+                {
+                    "name": "guestCount"
+                }
+            ],
+            [
+                {
+                    "name": "checkIn"
+                },
+                {
+                    "name": "checkOut"
+                }
+            ],
+            [
+                {
+                    "name": "nights"
+                },
+                {
+                    "name": "notes"
+                }
+            ]
+        ],
+        "style": "default",
+        "label": ""
+    }
+]

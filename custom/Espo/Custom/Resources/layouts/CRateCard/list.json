@@ -1,0 +1,67 @@
+[
+    {
+        "name": "hotel",
+        "link": true,
+        "width": 14
+    },
+    {
+        "name": "kind",
+        "width": 7
+    },
+    {
+        "name": "basis",
+        "width": 6
+    },
+    {
+        "name": "packageName",
+        "width": 8
+    },
+    {
+        "name": "effectiveFrom",
+        "width": 7
+    },
+    {
+        "name": "effectiveTo",
+        "width": 7
+    },
+    {
+        "name": "customerType",
+        "width": 6
+    },
+    {
+        "name": "customer",
+        "width": 8
+    },
+    {
+        "name": "currency",
+        "width": 4
+    },
+    {
+        "name": "sharingRate",
+        "width": 5
+    },
+    {
+        "name": "doubleRate",
+        "width": 5
+    },
+    {
+        "name": "tripleRate",
+        "width": 5
+    },
+    {
+        "name": "quadRate",
+        "width": 5
+    },
+    {
+        "name": "quintRate",
+        "width": 5
+    },
+    {
+        "name": "sixRate",
+        "width": 5
+    },
+    {
+        "name": "separateRate",
+        "width": 5
+    }
+]

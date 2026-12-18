@@ -1,0 +1,8 @@
+[
+  {"name":"name","link":true,"width":24},
+  {"name":"code"},
+  {"name":"country"},
+  {"name":"showInGroups"},
+  {"name":"sortOrder"},
+  {"name":"status"}
+]

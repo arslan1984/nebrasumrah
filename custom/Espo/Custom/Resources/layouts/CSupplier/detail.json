@@ -1,0 +1,63 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "supplierType"
+                }
+            ],
+            [
+                {
+                    "name": "contactPerson"
+                },
+                {
+                    "name": "phone"
+                }
+            ],
+            [
+                {
+                    "name": "email"
+                },
+                {
+                    "name": "status"
+                }
+            ],
+            [
+                {
+                    "name": "creditDays"
+                },
+                false
+            ]
+        ]
+    },
+    {
+        "rows": [
+            [
+                {
+                    "name": "openingBalancePkr"
+                },
+                {
+                    "name": "openingBalanceSar"
+                }
+            ],
+            [
+                {
+                    "name": "openingDate"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "balancePkr"
+                },
+                {
+                    "name": "balanceSar"
+                }
+            ]
+        ],
+        "label": "Accounts"
+    }
+]

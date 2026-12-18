@@ -1,0 +1,46 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "employeeID"
+                }
+            ],
+            [
+                {
+                    "name": "department"
+                },
+                {
+                    "name": "jobTitle"
+                }
+            ],
+            [
+                {
+                    "name": "phone"
+                },
+                {
+                    "name": "staffStatus"
+                }
+            ],
+            [
+                {
+                    "name": "joiningDate"
+                },
+                {
+                    "name": "salary"
+                }
+            ],
+            [
+                {
+                    "name": "notes"
+                },
+                false
+            ]
+        ],
+        "style": "default",
+        "label": "Overview"
+    }
+]

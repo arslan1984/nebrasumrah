@@ -1,0 +1,25 @@
+{
+    "presetFilters": {
+        "makkah": "Makkah",
+        "madinah": "Madinah"
+    },
+    "fields": {
+        "hotelCode": "Hotel Code",
+        "hotelType": "Hotel Type",
+        "hotelStatus": "Status",
+        "location": "Location",
+        "adress": "Address",
+        "city": "City",
+        "country": "Country",
+        "starRating": "Star Rating",
+        "phone": "Phone",
+        "email": "Email",
+        "website": "Website",
+        "notes": "Notes",
+        "description": "Description",
+        "distanceNote": "Distance from Haram / Masjid"
+    },
+    "tooltips": {
+        "distanceNote": "Shown to staff when this hotel is proposed as an alternative, e.g. '300 m from Masjid Nabawi' or '12 min walk to Haram'."
+    }
+}

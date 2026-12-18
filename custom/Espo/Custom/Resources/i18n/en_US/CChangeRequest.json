@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "name": "Request",
+    "status": "Status",
+    "requester": "Requested By",
+    "level": "Level",
+    "action": "Request",
+    "targetLabel": "Section",
+    "targetName": "Record",
+    "reason": "Why It Needs Approval",
+    "details": "What Will Change",
+    "note": "Note",
+    "decidedBy": "Decided By",
+    "decidedAt": "Decided On",
+    "createdAt": "Requested On"
+  },
+  "options": {
+    "action": {
+      "Create": "Create",
+      "Update": "Change",
+      "Delete": "Delete",
+      "Umrah Rates": "Umrah Sheet Rates"
+    }
+  }
+}

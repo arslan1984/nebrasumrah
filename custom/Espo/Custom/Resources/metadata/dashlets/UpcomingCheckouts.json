@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/upcoming-checkouts",
+    "name": "Upcoming Check-outs",
+    "description": "Shows the next upcoming guest departures.",
+    "iconClass": "fas fa-calendar-minus"
+}

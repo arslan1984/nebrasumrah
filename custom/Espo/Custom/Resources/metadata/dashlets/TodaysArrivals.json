@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/todays-arrivals",
+    "name": "Today's Arrivals",
+    "description": "Shows today's hotel arrivals.",
+    "iconClass": "fas fa-sign-in-alt"
+}

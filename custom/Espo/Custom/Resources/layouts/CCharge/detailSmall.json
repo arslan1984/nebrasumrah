@@ -1,0 +1,46 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "voucher"
+                },
+                {
+                    "name": "chargeDate"
+                }
+            ],
+            [
+                {
+                    "name": "chargeType"
+                },
+                {
+                    "name": "detail"
+                }
+            ],
+            [
+                {
+                    "name": "qty"
+                },
+                {
+                    "name": "supplier"
+                }
+            ],
+            [
+                {
+                    "name": "sellRate"
+                },
+                {
+                    "name": "sellCurrency"
+                }
+            ],
+            [
+                {
+                    "name": "costRate"
+                },
+                {
+                    "name": "costCurrency"
+                }
+            ]
+        ]
+    }
+]

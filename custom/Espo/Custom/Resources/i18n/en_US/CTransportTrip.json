@@ -1,0 +1,9 @@
+{
+ "fields": {
+  "extraCost": "Extra Expenses (SAR)",
+  "totalCost": "Total Cost"
+ },
+ "links": {
+  "expenses": "Expenses"
+ }
+}

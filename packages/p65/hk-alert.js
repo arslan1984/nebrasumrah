@@ -1,0 +1,216 @@
+/* HKAL62 - sliding alert bar for admins, sub admins and agents; admin manages the messages in a centred pop-up. */
+(function () {
+    'use strict';
+    var ME = null, items = [], lastFetch = 0, busy = false, editId = '';
+    var TYPES = ['RATES REVISED', 'NEW OFFER', 'HOLIDAY', 'NOTICE'];
+
+    function css() {
+        if (document.getElementById('hk-al-css')) { return; }
+        var s = document.createElement('style'); s.id = 'hk-al-css';
+        s.textContent =
+            '.hk-al{display:flex;align-items:center;height:36px;background:linear-gradient(90deg,#0b2447,#13366b);border-bottom:3px solid #c9a227;color:#fff;overflow:hidden;position:relative;text-transform:uppercase;font:600 12.5px "Segoe UI",Inter,system-ui,Arial,sans-serif;margin-bottom:8px}' +
+            '.hk-al.thin{height:24px;font-size:11px;opacity:.92}' +
+            '.hk-al .t{background:#c9a227;color:#0b2447;font-weight:700;padding:0 14px;height:100%;display:flex;align-items:center;white-space:nowrap;z-index:2}' +
+            '.hk-al .w{flex:1;overflow:hidden;height:100%;position:relative}' +
+            '.hk-al .r{display:inline-block;white-space:nowrap;line-height:36px;animation:hkal linear infinite;transform:translateX(100vw)}' +
+            '.hk-al.thin .r{line-height:24px;animation:none;transform:none;padding-left:14px}' +
+            '.hk-al .w:hover .r{animation-play-state:paused}' +
+            '@keyframes hkal{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}' +
+            '.hk-al .b{background:#0b2447;color:#c9a227;border:0;font:700 12px inherit;padding:0 12px;height:100%;cursor:pointer;z-index:2;text-transform:uppercase}' +
+            '.hk-al .b:hover{background:#c9a227;color:#0b2447}' +
+            '.hk-alm{position:fixed;inset:0;background:rgba(11,36,71,.55);z-index:20000;display:flex;align-items:center;justify-content:center;text-transform:uppercase;font:13px "Segoe UI",Inter,system-ui,Arial,sans-serif}' +
+            '.hk-alm .d{background:#fff;border:2px solid #c9a227;border-radius:12px;width:min(900px,96vw);max-height:92vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35)}' +
+            '.hk-alm .h{background:#0b2447;color:#fff;padding:12px 18px;font-weight:700;border-radius:10px 10px 0 0;display:flex;justify-content:space-between}' +
+            '.hk-alm .c{padding:16px 18px;color:#0b2447}' +
+            '.hk-alm label{display:inline-block;margin:0 12px 10px 0;font-size:10.5px;color:#555;font-weight:700;vertical-align:top}' +
+            '.hk-alm input[type=text],.hk-alm input[type=datetime-local],.hk-alm select,.hk-alm textarea{display:block;margin-top:3px;border:1px solid #c9b98a;border-radius:6px;padding:7px 9px;background:#fffdf6;color:#0b2447;font:600 12px inherit;text-transform:uppercase}' +
+            '.hk-alm textarea{width:min(840px,86vw);height:62px}' +
+            '.hk-alm .ck{display:inline-block;margin-right:12px;font-size:12px;color:#0b2447}' +
+            '.hk-alm .g{background:#c9a227;color:#0b2447;border:0;border-radius:18px;padding:8px 18px;font:700 12px inherit;cursor:pointer;margin:2px 8px 6px 0}' +
+            '.hk-alm .g.o{background:#fff;border:1px solid #c9a227}' +
+            '.hk-alm table{width:100%;border-collapse:collapse;margin-top:6px}.hk-alm th{background:#0b2447;color:#fff;padding:6px 8px;font-size:11px;text-align:left}.hk-alm td{padding:6px 8px;border-bottom:1px solid #eee;font-size:11px}' +
+            '.hk-alm .ic{cursor:pointer;margin-right:8px;font-size:14px}' +
+            '.hk-alm.in{position:static;background:none;display:block;z-index:auto}.hk-alm.in .d{width:100%;max-height:none;box-shadow:none}.hk-alm.in .h .ic{display:none}';
+        document.head.appendChild(s);
+    }
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+    function auth() { try { return !!localStorage.getItem('espo-user-auth'); } catch (e) { return false; } }
+    function hidden() { try { return localStorage.getItem('hk-al-hide') || ''; } catch (e) { return ''; } }
+
+    function liveNow() { var n = Date.now(); return items.filter(function (a) { return (!a.from || Date.parse(a.from) <= n) && (!a.until || Date.parse(a.until) > n); }); }
+    function sigOf() { return liveNow().map(function (a) { return a.sig; }).join('|'); }
+
+    function paint() {
+        var host = document.getElementById('content');
+        if (!host) { return; }
+        css();
+        var bar = document.getElementById('hk-al-bar');
+        var items = liveNow();
+        var show = items.length && hidden() !== sigOf();
+        if (!show) { if (bar) { bar.remove(); } return; }
+        var key = sigOf();
+        if (bar && bar.getAttribute('data-k') === key && host.firstChild === bar) { return; }
+        if (bar) { bar.remove(); }
+        bar = document.createElement('div'); bar.id = 'hk-al-bar'; bar.setAttribute('data-k', key);
+        if (show) {
+            var types = {}; items.forEach(function (a) { types[a.type] = 1; });
+            var tag = Object.keys(types).length === 1 ? items[0].type : 'ALERTS';
+            var txt = items.map(function (a) { return esc(a.message); }).join('&nbsp;&nbsp;&nbsp;&#9670;&nbsp;&nbsp;&nbsp;');
+            var len = items.reduce(function (n, a) { return n + a.message.length; }, 0);
+            var k = items[0].speed === 'slow' ? 1.5 : items[0].speed === 'fast' ? 0.7 : 1;
+            var dur = Math.max(14, (len * 0.17 + 10) * k);
+            bar.className = 'hk-al';
+            bar.innerHTML = '<div class="t">&#128226; ' + esc(tag) + '</div><div class="w"><div class="r" style="animation-duration:' + dur + 's">' + txt + '</div></div>' +
+                '<button class="b" data-a="x" title="Hide">&#10005;</button>';
+        }
+        bar.addEventListener('click', function (e) {
+            var a = e.target.getAttribute && e.target.getAttribute('data-a');
+            if (a === 'x') { try { localStorage.setItem('hk-al-hide', sigOf()); } catch (x) {} bar.remove(); }
+        });
+        host.insertBefore(bar, host.firstChild);
+    }
+
+    function fetchLive() {
+        if (busy || !window.Espo || !Espo.Ajax) { return; }
+        busy = true; lastFetch = Date.now();
+        Espo.Ajax.getRequest('HkAlert').then(function (r) { busy = false; items = Array.isArray(r) ? r : []; paint(); },
+            function (x) { busy = false; if (x) { x.errorIsHandled = true; } });
+    }
+
+    function who() {
+        if (ME !== null || !window.Espo || !Espo.Ajax) { return; }
+        ME = '';
+        Espo.Ajax.getRequest('App/user').then(function (r) {
+            var u = (r && r.user) || {};
+            ME = u.type === 'admin' ? 'admin' : u.type === 'portal' ? 'agent' : 'sub';
+            fetchLive();
+        }, function (x) { ME = null; if (x) { x.errorIsHandled = true; } });
+    }
+
+    function tick() {
+        if (!auth()) { var b = document.getElementById('hk-al-bar'); if (b) { b.remove(); } ME = null; items = []; return; }
+        if (ME === null) { who(); return; }
+        if (ME && Date.now() - lastFetch > 20000) { fetchLive(); }
+        paint();
+    }
+
+    /* ---------- admin pop-up ---------- */
+    function loc(iso) { var d = new Date(iso); if (isNaN(d)) { return ''; } d = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }
+    function shown(iso) { var d = new Date(iso); if (isNaN(d)) { return '-'; } return d.toLocaleString('en-GB', {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}); }
+
+    function manage(host) {
+        css();
+        var m = document.createElement('div'); m.className = 'hk-alm in'; m.id = 'hk-alm';
+        function close() { lastFetch = 0; fetchLive(); }
+        var opts = TYPES.map(function (t) { return '<option>' + t + '</option>'; }).join('');
+        m.innerHTML = '<div class="d"><div class="h"><span>&#128226; ALERT BAR</span><span class="ic" data-a="c" style="cursor:pointer">&#10005;</span></div><div class="c">' +
+            '<div id="hk-alf-t" style="font-weight:700;margin-bottom:8px">NEW ALERT</div>' +
+            '<label>TYPE<select id="alt">' + opts + '</select></label>' +
+            '<label>SHOW TO<span style="display:block;margin-top:6px"><span class="ck"><input type="checkbox" id="al-a" checked> AGENTS</span><span class="ck"><input type="checkbox" id="al-s" checked> SUB ADMINS</span><span class="ck"><input type="checkbox" id="al-d"> ADMINS</span></span></label>' +
+            '<label>SHOW FROM<input type="datetime-local" id="alf"></label><label>SHOW UNTIL<input type="datetime-local" id="alu"></label>' +
+            '<label>SPEED<select id="als"><option value="slow">SLOW</option><option value="medium" selected>MEDIUM</option><option value="fast">FAST</option></select></label><br>' +
+            '<label>MESSAGE<textarea id="alm"></textarea></label><br>' +
+            '<button class="g" data-a="p">PUBLISH ALERT</button><button class="g o" data-a="r">FILL FROM LATEST RATE REVISION</button><button class="g o" data-a="n">CLEAR FORM</button><span id="alerr" style="color:#b00020;font-weight:700"></span>' +
+            '<div style="font-weight:700;margin:12px 0 2px">ALERTS LIST</div><div id="all"></div></div></div>';
+        host.innerHTML = ''; host.appendChild(m);
+        var $ = function (id) { return m.querySelector('#' + id); };
+        function reset() {
+            editId = ''; $('hk-alf-t').textContent = 'NEW ALERT'; $('alt').value = 'RATES REVISED'; $('al-a').checked = true; $('al-s').checked = true; $('al-d').checked = false;
+            $('alf').value = loc(new Date().toISOString()); $('alu').value = loc(new Date(Date.now() + 7 * 864e5).toISOString()); $('als').value = 'medium'; $('alm').value = ''; $('alerr').textContent = '';
+        }
+        reset();
+        var rows = [];
+        function stat(a) { var n = Date.now(); if (!a.active) { return 'paused'; } if (a.from && Date.parse(a.from) > n) { return 'waiting'; } if (a.until && Date.parse(a.until) <= n) { return 'ended'; } return 'live'; }
+        function list() {
+            Espo.Ajax.getRequest('HkAlert', {all: 1}).then(function (r) {
+                rows = r || []; draw();
+            }, function (x) { if (x) { x.errorIsHandled = true; } });
+        }
+        function draw() {
+            (function () {
+                rows.forEach(function (a) { a.status = stat(a); });
+                var col = {live: '#1a7f37', waiting: '#b8860b', paused: '#888', ended: '#888'};
+                $('all').innerHTML = rows.length ? '<table><tr><th>MESSAGE</th><th>TO</th><th>SHOWS</th><th>STATUS</th><th></th></tr>' + rows.map(function (a, i) {
+                    var to = [a.to.agent ? 'AGENTS' : '', a.to.sub ? 'SUB ADMINS' : '', a.to.admin ? 'ADMINS' : ''].filter(Boolean).join(', ');
+                    return '<tr><td>' + esc(a.message.length > 70 ? a.message.slice(0, 70) + '...' : a.message) + '</td><td>' + to + '</td><td>' + shown(a.from) + ' &rarr; ' + (a.until ? shown(a.until) : 'NO END') +
+                        '</td><td style="font-weight:700;color:' + col[a.status] + '">' + (a.status === 'live' ? 'LIVE NOW' : a.status.toUpperCase()) + '</td><td><span class="ic" data-a="e" data-i="' + i + '" title="Edit">&#9998;</span><span class="ic" data-a="z" data-i="' + i + '" title="Pause / resume">' +
+                        (a.active ? '&#9208;' : '&#9654;') + '</span><span class="ic" data-a="d" data-i="' + i + '" title="Delete">&#128465;</span></td></tr>';
+                }).join('') + '</table>' : '<div style="color:#777;padding:6px 0">NO ALERTS YET</div>';
+            })();
+        }
+        list();
+        var tm = setInterval(function () { if (!document.body.contains(m)) { clearInterval(tm); return; } draw(); }, 5000), tf = setInterval(function () { if (!document.body.contains(m)) { clearInterval(tf); return; } list(); }, 20000);
+        function body(extra) {
+            var o = {id: editId, type: $('alt').value, message: $('alm').value, to: {agent: $('al-a').checked, sub: $('al-s').checked, admin: $('al-d').checked}, speed: $('als').value, active: true};
+            o.from = $('alf').value ? new Date($('alf').value).toISOString() : ''; o.until = $('alu').value ? new Date($('alu').value).toISOString() : '';
+            for (var k in extra) { o[k] = extra[k]; } return o;
+        }
+        function send(o, then) {
+            Espo.Ajax.postRequest('HkAlert', o).then(function (r) { if (r && r.error) { $('alerr').textContent = r.error; return; } then && then(r); list(); lastFetch = 0; fetchLive(); }, function (x) { if (x) { x.errorIsHandled = true; } $('alerr').textContent = 'NOT SAVED'; });
+        }
+        function fromRevision() {
+            Espo.Ajax.getRequest('CRateCard', {maxSize: 120, orderBy: 'createdAt', order: 'desc'}).then(function (r) {
+                var rs = ((r && r.list) || []).filter(function (c) { return /^REVISED BY/i.test(c.changeNote || '') && c.activeFrom; });
+                if (!rs.length) { $('alerr').textContent = 'NO RATE REVISION FOUND'; return; }
+                var t = rs[0].activeFrom, same = rs.filter(function (c) { return c.activeFrom === t; });
+                var pr = function (l, v) { return v ? l + ' ' + v : ''; };
+                var parts = same.map(function (c) { return (c.hotelName || c.name) + ' - ' + [pr('SHARING', c.sharingRate), pr('TRIPLE', c.tripleRate), pr('QUAD', c.quadRate), pr('DOUBLE', c.doubleRate)].filter(Boolean).join(' / ') + ' SAR'; });
+                var d = new Date(t.replace(' ', 'T') + 'Z');
+                $('alt').value = 'RATES REVISED';
+                $('alm').value = ('NEW RATES - ' + parts.join(' ; ') + ' - EFFECTIVE ' + shown(d.toISOString()) + '. VOUCHERS BOOKED BEFORE THIS TIME KEEP THE OLD RATES').toUpperCase();
+                $('alerr').textContent = '';
+            }, function (x) { if (x) { x.errorIsHandled = true; } $('alerr').textContent = 'COULD NOT READ RATES'; });
+        }
+        m.addEventListener('click', function (e) {
+            var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { return; }
+            var i = +e.target.getAttribute('data-i'), row = rows[i];
+            if (a === 'c') { close(); }
+            if (a === 'n') { reset(); }
+            if (a === 'r') { fromRevision(); }
+            if (a === 'p') { send(body(), function () { reset(); }); }
+            if (a === 'e' && row) { editId = row.id; $('hk-alf-t').textContent = 'EDIT ALERT'; $('alt').value = row.type; $('al-a').checked = !!row.to.agent; $('al-s').checked = !!row.to.sub; $('al-d').checked = !!row.to.admin; $('alf').value = loc(row.from); $('alu').value = loc(row.until); $('als').value = row.speed; $('alm').value = row.message; }
+            if (a === 'z' && row) { send({id: row.id, type: row.type, message: row.message, to: row.to, from: row.from, until: row.until, speed: row.speed, active: !row.active}); }
+            if (a === 'd' && row) { if (window.confirm('DELETE THIS ALERT?')) { Espo.Ajax.deleteRequest('HkAlert/' + row.id).then(function () { list(); lastFetch = 0; fetchLive(); }); } }
+        });
+        m.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') { var p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p); } });
+    }
+
+
+    /* ---------- "announce this change?" pop-up, called after a rate update ---------- */
+    window.HKAlertPrompt = function (type, message) {
+        if (!window.Espo || !Espo.Ajax) { return; }
+        css();
+        var m = document.createElement('div'); m.className = 'hk-alm';
+        var prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        function shut() { document.body.style.overflow = prev; m.remove(); }
+        m.innerHTML = '<div class="d" style="width:min(640px,96vw)"><div class="h"><span>&#128226; ANNOUNCE THIS CHANGE?</span></div><div class="c">' +
+            '<div style="font-size:12px;margin-bottom:8px;color:#5b6b85">A SLIDING BAR WILL SHOW THIS MESSAGE TO THE PEOPLE YOU CHOOSE. YOU CAN EDIT THE TEXT FIRST.</div>' +
+            '<textarea id="hp-m" style="width:100%;height:120px;box-sizing:border-box;border:1px solid #c9b98a;border-radius:6px;padding:8px;background:#fffdf6;color:#0b2447;font:600 12px inherit;text-transform:uppercase"></textarea>' +
+            '<div style="margin:10px 0"><span class="ck"><input type="checkbox" id="hp-a" checked> AGENTS</span><span class="ck"><input type="checkbox" id="hp-s" checked> SUB ADMINS</span><span class="ck"><input type="checkbox" id="hp-d"> ADMINS</span>' +
+            '<label style="margin-left:10px">SHOW FOR<select id="hp-u"><option value="1">1 DAY</option><option value="3">3 DAYS</option><option value="7" selected>7 DAYS</option><option value="14">14 DAYS</option></select></label></div>' +
+            '<span id="hp-e" style="color:#b00020;font-weight:700"></span><div style="text-align:right"><button class="g o" data-a="n">NOT NOW</button><button class="g" data-a="p">PUBLISH NOW</button></div></div></div>';
+        document.body.appendChild(m);
+        var $ = function (id) { return m.querySelector('#' + id); };
+        $('hp-m').value = String(message || '').toUpperCase();
+        m.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') { var p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p); } });
+        m.addEventListener('click', function (e) {
+            var a = e.target.getAttribute && e.target.getAttribute('data-a');
+            if (a === 'n') { shut(); }
+            if (a === 'p') {
+                var days = +$('hp-u').value;
+                Espo.Ajax.postRequest('HkAlert', {type: type || 'NOTICE', message: $('hp-m').value, to: {agent: $('hp-a').checked, sub: $('hp-s').checked, admin: $('hp-d').checked},
+                    from: new Date().toISOString(), until: new Date(Date.now() + days * 864e5).toISOString(), speed: 'medium', active: true}).then(function (r) {
+                    if (r && r.error) { $('hp-e').textContent = r.error; return; }
+                    shut(); lastFetch = 0; fetchLive();
+                    if (Espo.Ui && Espo.Ui.success) { Espo.Ui.success('Alert published'); }
+                }, function (x) { if (x) { x.errorIsHandled = true; } $('hp-e').textContent = 'NOT PUBLISHED - TRY AGAIN'; });
+            }
+        });
+    };
+
+    window.HKAlertManage = manage;
+    setInterval(tick, 3000);
+    window.addEventListener('hashchange', function () { setTimeout(tick, 400); });
+    setTimeout(tick, 1500);
+})();

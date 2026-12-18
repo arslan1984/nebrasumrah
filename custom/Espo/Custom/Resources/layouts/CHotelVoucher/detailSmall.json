@@ -1,0 +1,208 @@
+[
+    {
+        "label": "Voucher",
+        "rows": [
+            [
+                {
+                    "name": "booking",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "status"
+                }
+            ],
+            [
+                {
+                    "name": "voucherDate"
+                },
+                {
+                    "name": "manualNo"
+                }
+            ],
+            [
+                {
+                    "name": "agentName"
+                },
+                {
+                    "name": "packageName"
+                }
+            ],
+            [
+                {
+                    "name": "familyHead"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "adults"
+                },
+                {
+                    "name": "children"
+                }
+            ],
+            [
+                {
+                    "name": "infants"
+                },
+                {
+                    "name": "pax"
+                }
+            ],
+            [
+                {
+                    "name": "beds"
+                },
+                {
+                    "name": "totalNights"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Accommodation",
+        "rows": [
+            [
+                {
+                    "name": "sector",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "accommodation",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Mutamers",
+        "rows": [
+            [
+                {
+                    "name": "mutamers",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "specialInstructions",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Departure Flight (Pakistan → KSA)",
+        "rows": [
+            [
+                {
+                    "name": "departureFlight"
+                },
+                {
+                    "name": "departureFlightNo"
+                }
+            ],
+            [
+                {
+                    "name": "departureSector"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "depDepartureAt"
+                },
+                {
+                    "name": "depArrivalAt"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Arrival Flight (KSA → Pakistan)",
+        "rows": [
+            [
+                {
+                    "name": "returnFlight"
+                },
+                {
+                    "name": "returnFlightNo"
+                }
+            ],
+            [
+                {
+                    "name": "returnSector"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "retDepartureAt"
+                },
+                {
+                    "name": "retArrivalAt"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Accounts",
+        "rows": [
+            [
+                {
+                    "name": "sellCurrency"
+                },
+                {
+                    "name": "buyCurrency"
+                }
+            ],
+            [
+                {
+                    "name": "totalSelling"
+                },
+                {
+                    "name": "totalBuying"
+                }
+            ],
+            [
+                {
+                    "name": "profit"
+                },
+                {
+                    "name": "amountPaid"
+                }
+            ],
+            [
+                {
+                    "name": "balance"
+                },
+                {
+                    "name": "paymentStatus"
+                }
+            ],
+            [
+                {
+                    "name": "profitPkr"
+                },
+                {
+                    "name": "profitSar"
+                }
+            ],
+            [
+                {
+                    "name": "balancePkr"
+                },
+                {
+                    "name": "balanceSar"
+                }
+            ]
+        ]
+    }
+]

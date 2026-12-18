@@ -1,0 +1,43 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 10
+    },
+    {
+        "name": "paymentDate",
+        "width": 9
+    },
+    {
+        "name": "paymentType",
+        "width": 9
+    },
+    {
+        "name": "agent",
+        "width": 17
+    },
+    {
+        "name": "voucher",
+        "width": 10
+    },
+    {
+        "name": "amount",
+        "width": 10
+    },
+    {
+        "name": "currency",
+        "width": 6
+    },
+    {
+        "name": "method",
+        "width": 10
+    },
+    {
+        "name": "reference",
+        "width": 14
+    },
+    {
+        "name": "status",
+        "width": 8
+    }
+]

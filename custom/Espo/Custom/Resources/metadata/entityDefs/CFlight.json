@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "showInGroups": {
+      "type": "bool",
+      "default": false,
+      "tooltip": true
+    },
+    "sortOrder": {
+      "type": "int",
+      "default": 999,
+      "min": 0
+    },
+    "airlineNumber": {
+      "type": "varchar",
+      "maxLength": 10
+    },
+    "baggage": {
+      "type": "varchar",
+      "maxLength": 60
+    },
+    "logo": {
+      "type": "image"
+    },
+    "eticketLogo": {
+      "type": "image"
+    }
+  }
+}

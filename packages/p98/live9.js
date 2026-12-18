@@ -1,0 +1,332 @@
+define('custom:views/c-package/live9', ['view'], function (Dep) {
+
+    var R = 'client/custom/res/hotels/';
+    var COMP = {
+        'LANDPREMIUM': {label: 'LAND PREMIUM', area: 'MAKKAH', note: '', m: 1100, walk: 14, dir: 'https://www.google.com/maps/search/?api=1&query=Land+Premium+Hotel+Makkah', ph: [R + 'land-premium/', 1, 11]},
+        'WHITELION': {label: 'WHITE LION', area: 'HIJRA ROAD', note: 'AFTER LAND PREMIUM HOTEL', m: 1200, walk: 15, dir: 'https://maps.app.goo.gl/QzjufufVXvM48xzj6', ph: [R + 'white-lion/', 1, 9]},
+        'MASARATGOLDEN': {label: 'MASARAT GOLDEN', area: 'IBRAHIM KHALIL ROAD', note: 'INSIDE KUBRI (BRIDGE)', m: 600, walk: 8, dir: 'https://maps.app.goo.gl/k7fwMuCfxFuv3LLk7', ph: [R + 'masarat-golden/', 1, 8]},
+        'MASARATKHALIL': {label: 'MASARAT KHALIL', area: 'IBRAHIM KHALIL ROAD', note: 'INSIDE KUBRI (BRIDGE)', m: 750, walk: 10, dir: 'https://maps.app.goo.gl/Xp5Ydw48yzoNsoSF9', ph: [R + 'masarat-khalil/', 1, 8]},
+        'NADAHIJRA': {label: 'NADA AL HIJRA', area: 'IBRAHIM KHALIL ROAD', note: 'INSIDE KUBRI (BRIDGE)', m: 750, walk: 10, dir: 'https://maps.app.goo.gl/xp3FgELbJTNcLGGN6', ph: [R + 'masarat-khalil/', 9, 13]},
+        'WEDAMSIX': {label: 'WEDAM SIX', area: 'IBRAHIM KHALIL ROAD', note: '', shuttle: true, dir: 'https://maps.app.goo.gl/QYPhh7stvPWbAFXB7', ph: [R + 'wedam-six/', 1, 9]},
+        'HAMOUDAALMASI': {label: 'HAMOUDA AL MASI', area: 'MASJID BILAL SIDE', note: '', m: 650, walk: 8, dir: 'https://maps.app.goo.gl/gTV4vaLfPzwzZnWD9', ph: [R + 'hamouda-al-masi/', 1, 9]},
+        'HAMOUDANEBRAS12OLDBURJHAKEEM': {label: 'HAMOUDA NEBRAS 1&2', area: 'MASJID BILAL SIDE', note: '', m: 450, walk: 6, dir: 'https://maps.app.goo.gl/Y6vf9WqiVPbu1kG57', ph: [R + 'hamouda-nebras-12/', 1, 9]},
+        'HAMOUDANEBRASSILVER': {label: 'HAMOUDA NEBRAS SILVER', area: 'AL MUGHAISILAH AREA', note: '', m: 550, walk: 7, dir: 'https://maps.app.goo.gl/jdFqEedPhZHHaNkGA', ph: null},
+        'QADATALDIYAFAH': {label: 'QADAT AL DIYAFAH', area: 'QADAT AL DIYAFAH', note: '', shuttle: true, dir: 'https://maps.app.goo.gl/1nBuzCQPoDooHpMc7', ph: [R + 'qadat-al-diyafah/', 1, 7]}
+    };
+    var ALIAS = {'QADATALDYAFAH': 'QADATALDIYAFAH', 'NADAALHIJRA': 'NADAHIJRA', 'HAMOUDANEBRAS12': 'HAMOUDANEBRAS12OLDBURJHAKEEM', 'HAMOUDANEBRAS1AND2': 'HAMOUDANEBRAS12OLDBURJHAKEEM'};
+    var HCACHE = {};
+    function hm(name) {
+        var key = String(name || '').trim().toUpperCase();
+        if (HCACHE[key] !== undefined) { return HCACHE[key]; }
+        var parts = key.replace(/\s*\bOR\s+SIMILAR\b/g, '').replace(/\s*\/?\s*\bSIMILAR\b/g, '').split('/'), comps = [];
+        parts.forEach(function (x) { var k = x.replace(/&/g, 'AND').replace(/[^A-Z0-9]/g, ''), c = COMP[ALIAS[k] || k] || COMP[(ALIAS[k] || k).replace(/AND/g, '')]; if (!c && /^HAMOUDANEBRAS12/.test(k)) { c = COMP.HAMOUDANEBRAS12OLDBURJHAKEEM; } if (c && comps.indexOf(c) < 0) { comps.push(c); } });
+        if (!comps.length) { HCACHE[key] = null; return null; }
+        var m = {area: comps[0].area, note: comps.length > 1 ? '' : comps[0].note, m: comps[0].m, walk: comps[0].walk, shuttle: comps.every(function (c) { return c.shuttle; }), n: 0, groups: [], maps: [], urls: [], names: []};
+        comps.forEach(function (c) {
+            m.maps.push([c.label, c.dir]);
+            if (c.ph) { var f = m.n + 1; for (var k = c.ph[1]; k <= c.ph[2]; k++) { m.urls.push(c.ph[0] + k + '.jpg'); m.n++; } m.groups.push([c.label, f, m.n]); }
+        });
+        m.many = parts.length > 1 || comps.length > 1;
+        m.url = function (k) { return m.urls[k - 1]; };
+        m.dir = m.maps[0][1];
+        HCACHE[key] = m; return m;
+    }
+
+    return Dep.extend({
+
+        templateContent: '<div class="hk-up"></div>',
+
+        setup: function () { this.q = {date: '', text: '', sector: '', airline: '', mk: '', md: ''}; this.cards = []; },
+
+        afterRender: function () { this.css(); this.load(); },
+
+        css: function () {
+            if ($('#hk-up-css').length) { return; }
+            $('head').append('<style id="hk-up-css">' +
+                '.hk-up{padding:4px 2px 40px;color:#1f2937}' +
+                '.hk-up .hero{background:linear-gradient(135deg,#071d42,#0b2a5b 55%,#16438c);border-radius:16px;padding:18px 26px;color:#fff;border-bottom:5px solid #d9b25f;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}' +
+                '.hk-up .hero h2{margin:0;font-size:25px;font-weight:800;color:#f3d98b}.hk-up .hero p{margin:3px 0 0;color:#dbe6fb;font-size:13px}' +
+                '.hk-up .cnt{background:rgba(255,255,255,.1);border:1px solid #d9b25f;border-radius:12px;padding:6px 18px;text-align:center}.hk-up .cnt b{display:block;font-size:22px;color:#f3d98b}.hk-up .cnt small{font-size:11px;letter-spacing:1px}' +
+                '.hk-up .fb{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin:16px 0}' +
+                '.hk-up .fb input,.hk-up .fb select{height:44px;flex:1 1 120px;min-width:90px;border:1px solid #d9dfeb;border-radius:10px;padding:0 12px;background:#fff;font-size:14px;color:#0b2a5b}' +
+                '.hk-up .fb .clr{height:44px;flex:0 0 auto;white-space:nowrap;border:0;border-radius:10px;padding:0 16px;font-weight:700;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1px solid #d9b25f;cursor:pointer}' +
+                '.pk-card{display:flex;background:#fff;border-left:6px solid #d9b25f;border-radius:14px;box-shadow:0 4px 18px rgba(11,42,91,.12);margin-bottom:16px;overflow:hidden}' +
+                '.pk-card .lf{width:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;border-right:1px solid #eee6cc;text-align:center}' +
+                '.pk-card .lf img{max-width:130px;max-height:54px;object-fit:contain}.pk-card .lf b{font-size:12.5px;color:#0b2a5b}' +
+                '.pk-card .md{flex:1;padding:14px 22px;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}' +
+                '.pk-leg{display:grid;grid-template-columns:130px 1fr 130px;align-items:center;gap:12px}' +
+                '.pk-leg .pt{font-size:16px;font-weight:800;color:#0b2a5b}.pk-leg .pt .c{display:inline-block;background:#e8eefb;border-radius:14px;padding:1px 10px;font-size:12px;margin-right:6px}.pk-leg .pt.r{text-align:right}.pk-leg small{display:block;color:#64748b;font-size:12px;font-weight:500;margin-top:3px}' +
+                '.pk-leg .ln{text-align:center;font-size:12px;color:#475569}.pk-leg .ln i{display:block;height:2px;background:#cbd5e1;margin:5px 8px;position:relative}.pk-leg .ln i:before,.pk-leg .ln i:after{content:"";position:absolute;top:-4px;width:9px;height:9px;border-radius:50%;border:2px solid #d9a02f;background:#fff}.pk-leg .ln i:before{left:-8px}.pk-leg .ln i:after{right:-8px}' +
+                '.pk-bag{text-align:center;font-size:12px;font-weight:700;color:#0b2a5b}.pk-bag i{color:#d9a02f;margin-right:5px}' +
+                '.pk-card .rt{width:230px;padding:14px 18px;border-left:1px solid #eee6cc;position:relative;display:flex;flex-direction:column;justify-content:center}' +
+                '.pk-card .rt small{color:#64748b;font-size:12px}.pk-card .pr{font-size:25px;font-weight:800;color:#b8862d;margin:2px 0}' +
+                '.pk-card .sr{font-size:15px;font-weight:800;color:#0b2a5b;margin:-2px 0 2px}.pk-card .dy{position:absolute;top:12px;right:14px;background:#e8eefb;color:#0b2a5b;border-radius:14px;padding:2px 12px;font-size:11px;font-weight:700}' +
+                '.pk-card .st{margin:4px 0 10px;font-size:13px;font-weight:700;color:#0b2a5b}.pk-card .st i{color:#d9a02f;margin-right:5px}' +
+                '.pk-card .sd{border:1px solid #d9b25f;border-radius:10px;padding:11px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b}' +
+                '.hk-up .em{text-align:center;color:#64748b;padding:50px}' +
+                '.pk-card{position:relative}.pk-card .gcd{position:absolute;top:6px;left:10px;z-index:2;min-width:30px;height:30px;padding:0 4px;box-sizing:border-box;border-radius:50%;background:#071d42;color:#f3d98b;border:2px solid #d9b25f;font:800 10px/26px Segoe UI,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}' +
+                '#hk-pd{position:fixed;inset:0;z-index:20000;background:rgba(8,20,48,.62);overflow:auto;overscroll-behavior:contain;padding:22px 5vw}' +
+                '#hk-pd .bx{max-width:min(1400px,96vw);margin:0 auto;background:#fff;border-radius:16px;border-left:6px solid #d9b25f;padding:16px 18px 10px;box-shadow:0 25px 70px rgba(0,0,0,.45)}' +
+                '#hk-pd .bar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:8px}#hk-pd .bar button{border:1px solid #d9b25f;border-radius:8px;padding:6px 16px;font-weight:700;cursor:pointer;background:#fff;color:#0b2a5b}#hk-pd .bar .pp{background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b}' +
+                '#hk-pd .pk-card{box-shadow:none;border:1px solid #e6dcc0;border-left:6px solid #d9b25f}#hk-pd .sd{display:none}' +
+                '#hk-pd .ps{display:flex;align-items:center;gap:12px;margin:14px 0 10px}#hk-pd .ps .t{border:1px solid #c9d6ee;border-radius:14px;padding:3px 14px;font-size:12px;color:#0b2a5b;background:#f3f7ff}#hk-pd .ps .ln{flex:1;height:1px;background:#d9b25f}#hk-pd .ps .ch{background:#0b2a5b;color:#f3d98b;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:700}' +
+                '#hk-pd table{width:100%;border-collapse:separate;border-spacing:0 5px}#hk-pd th{font-size:12.5px;padding:10px;text-align:center;background:#0b2a5b;color:#f3d98b}#hk-pd th.h{background:#d9a02f;color:#fff;text-align:left}' +
+                '#hk-pd td{background:#f4f8ff;padding:9px 10px;font-size:12px;font-weight:700;color:#0b2a5b;vertical-align:middle}#hk-pd td.p{text-align:center;font-size:14px;background:#fff;border:1px solid #cbd5e1}' +
+                '#hk-pd td.hn small{display:block;color:#64748b;font-weight:500;margin-top:2px;font-size:11px}#hk-pd td i{color:#0b2a5b;margin-right:8px;font-size:18px}#hk-pd td i.fa-kaaba{background:linear-gradient(#111 68%,#d9a02f 68%);-webkit-background-clip:text;background-clip:text;color:transparent}#hk-pd td i.fa-mosque{color:#1a8f4c}' +
+                '#hk-pd .bk{border:1px solid #d9b25f;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;line-height:1.2}#hk-pd .bk small{color:#dbe6fb;font-weight:500}' +
+                '#hk-pd td.p .sc{display:block;font-size:11px;color:#0b2a5b;font-weight:700}#hk-pd td.p{line-height:1.25}' +
+                '#hk-pd .gen{text-align:right;color:#94a3b8;font-size:10.5px;margin-top:6px}' +
+                '@media(max-width:900px){.pk-card{flex-direction:column}.pk-card .lf,.pk-card .rt{width:auto;border:0}.pk-leg{grid-template-columns:1fr}}' +
+                '@media print{body>*:not(#hk-pd){display:none!important}#hk-pd{position:static;background:#fff;padding:0}#hk-pd .bar{display:none}#hk-pd .bx{box-shadow:none;max-width:none}}' +
+                '</style>');
+        },
+
+        esc: function (s) { return $('<div>').text(s == null ? '' : s).html(); },
+        legs: function (j) { try { return JSON.parse(j || '[]') || []; } catch (e) { return []; } },
+        fd: function (d) { if (!d) { return ''; } var p = d.split('-'), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return p[2] + ' ' + m[+p[1] - 1]; },
+        cell: function (x) { if (!x) { return '-'; } return this.nf(x.pkr) + (x.sar > 0 ? '<small class="sc">+ SAR ' + this.nf(x.sar) + '</small>' : ''); },
+        nf: function (n) { return n ? Number(n).toLocaleString('en-US', {maximumFractionDigits: 0}) : '-'; },
+
+        load: function () {
+            Promise.all([
+                (function allPk() { /* HKALL74: every open package, not only the first 200 */ var q = function (off) { return Espo.Ajax.getRequest('CPackage', {maxSize: 200, offset: off, orderBy: 'departureDate', order: 'asc', where: [{type: 'equals', attribute: 'status', value: 'Opened'}]}); }; return q(0).then(function (x) { var all = x.list || [], tot = x.total || 0, ps = []; for (var o = 200; o < tot; o += 200) { ps.push(q(o)); } return Promise.all(ps).then(function (rs) { rs.forEach(function (y) { all = all.concat(y.list || []); }); return {list: all, total: tot}; }); }); })(),
+                (function allLots() { var all = [], page = function (off) { return Espo.Ajax.getRequest('CPackageLot', {maxSize: 200, offset: off, orderBy: 'createdAt', order: 'asc'}).then(function (x) { var l = x.list || []; all = all.concat(l); return (l.length === 200 && all.length < (x.total || 0)) ? page(off + 200) : {list: all}; }); }; return page(0); })(),
+                Espo.Ajax.getRequest('CFlight', {maxSize: 200, select: 'id,logoId,name,code'}),
+                Espo.Ajax.getRequest('UmrahPlan/Data').catch(function () { return {}; })
+            ]).then(function (r) {
+                var self = this, lots = {}, logos = {}, booked = {}, now = Date.now();
+                (r[3].list || []).forEach(function (b) { if (b.status === 'On Hold' && b.holdExpiry && new Date(b.holdExpiry.replace(' ', 'T') + 'Z').getTime() < now) { return; } booked[b.packageId] = (booked[b.packageId] || 0) + (parseInt(b.seats, 10) || 0); });
+                (r[1].list || []).forEach(function (l) { (lots[l.packageId] = lots[l.packageId] || []).push(l); });
+                var lbn = {}; (r[2].list || []).forEach(function (f) { if (f.logoId) { logos[f.id] = f.logoId; lbn[String(f.name || '').toUpperCase().trim()] = f.logoId; lbn[String(f.code || '').toUpperCase().trim()] = f.logoId; } });
+                var groups = {}, order = [];
+                (r[0].list || []).forEach(function (p) {
+                    var L = lots[p.id] || []; if (!L.length) { return; }
+                    var min = function (k) { var v = null; L.forEach(function (l) { var x = parseFloat(l[k]); if (x > 0 && (v === null || x < v)) { v = x; } }); return v; };
+                    var seats = L.reduce(function (a, l) { return a + (parseInt(l.seatsOpened, 10) || 0); }, 0) - (parseInt(p.seatsBooked, 10) || 0);
+                    if (seats <= 0) { return; }
+                    var out = self.legs(p.outbound), inn = p.groupType === 'Return/Two way' ? self.legs(p.inbound) : [];
+                    var key = [p.airlineId, out.map(function (l) { return l.flightCode + l.flightNo + l.depDate; }).join(','), inn.map(function (l) { return l.flightCode + l.flightNo + l.depDate; }).join(',')].join('|');
+                    var roe = parseFloat(p.roe) || 0, f = function (k) { return parseFloat(p[k]) || 0; };
+                    var splitOf = function (price, room, pre) { if (!price) { return null; } var sar = (roe > 0 && !p.umrahKey) ? f(pre + 'Visa') + f(pre + 'Mk' + room) + f(pre + 'Md' + room) + f(pre + 'MkZiarat') + f(pre + 'MdZiarat') : 0, pkr = Math.round((price - sar * roe) * 100) / 100; if (pkr < 0) { pkr = 0; sar = Math.round(price / roe * 100) / 100; } return {pkr: pkr, sar: sar, price: price}; };
+                    var opt = {id: p.id, no: p.name || '', code: self.codeOf(p.umrahKey, r[3]), mk: p.makkahHotel || '', md: p.madinahHotel || '', mk2: p.makkahHotel2 || '', mkD: p.makkahDistance || '', mdD: p.madinahDistance || '',
+                        mkN: parseInt(p.makkahNights, 10) || 0, mdN: parseInt(p.madinahNights, 10) || 0, mk2N: parseInt(p.makkahNights2, 10) || 0,
+                        S: min('adultSharing'), Q: min('adultQuad'), Qn: min('adultQuint'), T: min('adultTriple'), D: min('adultDouble'), cS: min('childSharing'), inf: min('infantPrice'), seats: seats, roe: roe, um: !!p.umrahKey};
+                    opt.sp = {S: splitOf(opt.S, 'Sharing', 'adult'), Q: splitOf(opt.Q, 'Quad', 'adult'), Qn: splitOf(opt.Qn, 'Quint', 'adult'), T: splitOf(opt.T, 'Triple', 'adult'), D: splitOf(opt.D, 'Double', 'adult')};
+                    if (!groups[key]) { groups[key] = {key: key, p: p, out: out, inn: inn, opts: [], logo: logos[p.airlineId] || lbn[String(p.airlineName || '').toUpperCase().trim()] || '', airline: p.airlineName || ''}; order.push(key); }
+                    groups[key].opts.push(opt);
+                });
+                this.cards = order.map(function (k) {
+                    var g = groups[k], all = [];
+                    g.opts.forEach(function (o) { [o.S, o.Q, o.T, o.D].forEach(function (v) { if (v) { all.push(v); } }); });
+                    var pr = function (o) { var v = [o.S, o.D, o.T, o.Q].filter(function (x) { return x > 0; }); return v.length ? o.S > 0 ? o.S : Math.min.apply(null, v) : 1e12; }, key = function (o) { return String(o.mk || '').toUpperCase().replace(/\s+/g, ' ').trim(); }, low = {};
+                    g.opts.forEach(function (o) { var k = key(o); low[k] = Math.min(low[k] === undefined ? 1e12 : low[k], pr(o)); });
+                    /* Makkah hotels together, cheapest hotel first; inside a Makkah hotel the cheapest Madinah hotel first */
+                    g.opts.sort(function (a, b) { var ka = key(a), kb = key(b); if (ka !== kb) { return low[ka] - low[kb] || (ka < kb ? -1 : 1); } return pr(a) - pr(b) || (String(a.md) < String(b.md) ? -1 : 1); });
+                    g.price = all.length ? Math.min.apply(null, all) : null;
+                    g.split = null; g.opts.forEach(function (o) { ['S', 'Q', 'T', 'D'].forEach(function (k) { if (o.sp[k] && (!g.split || o.sp[k].price < g.split.price)) { g.split = o.sp[k]; } }); });
+                    g.seats = g.opts.every(function (o) { return o.um; }) ? Math.max.apply(null, g.opts.map(function (o) { return o.seats; })) : g.opts.reduce(function (a, o) { return a + o.seats; }, 0);
+                    var f = g.out[0] || {}, last = g.out[g.out.length - 1] || {}, i0 = g.inn[0] || {};
+                    var nights = Math.max.apply(null, g.opts.map(function (o) { return o.mkN + o.mdN + o.mk2N; }));
+                    var days = nights + 1;
+                    if (g.inn.length && (last.arrDate || last.depDate) && i0.depDate) { days = Math.round((new Date(i0.depDate) - new Date(last.arrDate || last.depDate)) / 86400000) + 1; }
+                    g.days = days;
+                    g.dep = f.depDate || '';
+                    var sec = function (a) { var c = []; a.forEach(function (l) { if (!c.length || c[c.length - 1] !== l.depCode) { c.push(l.depCode); } c.push(l.destCode); }); return c.join('-'); };
+                    g.sector = sec(g.out) + (g.inn.length ? ' / ' + sec(g.inn) : '');
+                    g.child = g.opts.map(function (o) { return o.cS; }).filter(Boolean).sort(function (a, b) { return a - b; })[0] || null;
+                    g.infant = g.opts.map(function (o) { return o.inf; }).filter(Boolean).sort(function (a, b) { return a - b; })[0] || null;
+                    return g;
+                });
+                this.draw();
+            }.bind(this));
+        },
+
+        legBlock: function (legs) {
+            var e = this.esc.bind(this); if (!legs.length) { return ''; }
+            var a = legs[0], z = legs[legs.length - 1], fl = legs.map(function (l) { return (l.flightCode || '') + (l.flightNo || ''); }).join(' + ');
+            return '<div class="pk-leg"><div class="pt"><span class="c">' + e(a.depCode) + '</span>' + e(this.fd(a.depDate)) + '<small>' + e(a.depTime) + '</small></div>' +
+                '<div class="ln">' + e(fl) + '<i></i>' + (legs.length > 1 ? (legs.length - 1) + ' Stop' + (legs.length > 2 ? 's' : '') : 'Non Stop') + '</div>' +
+                '<div class="pt r"><span class="c">' + e(z.destCode) + '</span>' + e(this.fd(z.arrDate || z.depDate)) + '<small>' + e(z.arrTime) + '</small></div></div>';
+        },
+
+        /* Group code as on the Umrah sheet: G<flight group number>-<row> */
+        codeOf: function (key, d) {
+            try {
+                var plan = (d || {}).plan, ids = String(key || '').split('|'); if (!plan || ids.length < 2) { return ''; }
+                var gi = -1, g = null; plan.groups.forEach(function (x, i) { if (x.id === ids[0]) { gi = i; g = x; } }); if (gi < 0) { return ''; }
+                var m = (g.outDate || '').slice(0, 7), cur = plan.effFrom || '0000-00', books = plan.books || {}, ks = Object.keys(books).sort(), pick = null, b = plan;
+                if (ks.length && m && m < cur) { ks.forEach(function (k) { if (k <= m) { pick = k; } }); b = books[pick || ks[0]]; }
+                var hot = {}; b.hotels.forEach(function (x) { hot[x.id] = x; });
+                var rn = 0, row = 0; (b.combos || []).forEach(function (c) { if (!c.active || !hot[c.mk] || !hot[c.md]) { return; } rn++; if (c.id === ids[1]) { row = rn; } });
+                return row ? 'G' + (gi + 1) + '-' + row : '';
+            } catch (x) { return ''; }
+        },
+
+        gcode: function (g) {
+            var c0 = ((g.opts || []).filter(function (o) { return o.code; })[0] || {}).code;
+            if (c0) { return '<span class="gcd" title="Group code ' + c0.split('-')[0] + '">' + c0.split('-')[0] + '</span>'; }
+            var n = (g.opts || []).map(function (o) { return parseInt(String(o.no || '').replace(/\D/g, ''), 10) || 0; }).filter(Boolean).sort(function (a, b) { return a - b; });
+            if (!n.length) { return ''; }
+            return '<span class="gcd" title="Group code G' + n[0] + ' - packages ' + n.map(function (x) { return 'PKG-' + ('0000' + x).slice(-5); }).join(', ') + '">G' + n[0] + '</span>';
+        },
+
+        cardHtml: function (g, details) {
+            var e = this.esc.bind(this), bagO = (g.out[0] || {}).baggage, bagI = (g.inn[0] || {}).baggage;
+            var kg = function (v) { return String(v || '').replace(/\s*KG\s*$/i, '').trim(); }; bagO = kg(bagO); bagI = kg(bagI);
+            var bag = (bagO ? 'Departure ' + e(bagO) + ' KG' : '') + (bagO && bagI ? ' | ' : '') + (bagI ? 'Arrival ' + e(bagI) + ' KG' : '');
+            return '<div class="pk-card">' + (details ? '' : this.gcode(g)) + '<div class="lf">' + (g.logo ? '<img src="?entryPoint=image&id=' + g.logo + '">' : '') + '<b>' + e(g.airline) + '</b></div>' +
+                '<div class="md">' + this.legBlock(g.out) + this.legBlock(g.inn) + (bag ? '<div class="pk-bag"><i class="fas fa-suitcase"></i>' + bag + '</div>' : '') + '</div>' +
+                '<div class="rt"><span class="dy">' + g.days + ' Days</span><small>Starting Price</small><div class="pr">PKR ' + this.nf(g.split ? g.split.pkr : g.price) + '</div>' + (g.split && g.split.sar > 0 ? '<div class="sr">+ SAR ' + this.nf(g.split.sar) + '</div>' : '') + '<small>Per Person</small><div class="st"><i class="fas fa-couch"></i>' + g.seats + ' seat' + (g.seats === 1 ? '' : 's') + '</div>' +
+                '<button class="sd" data-k="' + e(g.key) + '">View Options & Prices</button></div></div>';
+        },
+
+        todayIso: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+
+        passes: function (g) {
+            var q = this.q, self = this;
+            if (!this.showPast && g.dep && g.dep < this.todayIso()) { return false; }
+            if (q.date && g.dep < q.date) { return false; }
+            if (q.airline && g.airline !== q.airline) { return false; }
+            if (q.sector && g.sector !== q.sector) { return false; }
+            if (q.mk && !g.opts.some(function (o) { return o.mk === q.mk; })) { return false; }
+            if (q.md && !g.opts.some(function (o) { return o.md === q.md; })) { return false; }
+            if (q.text) {
+                var hay = (g.airline + ' ' + g.sector + ' ' + g.days + ' days day ' + g.days + 'd ' + g.out.concat(g.inn).map(function (l) { return (l.flightCode || '') + (l.flightNo || ''); }).join(' ') + ' ' + g.opts.map(function (o) { return o.mk + ' ' + o.md; }).join(' ')).toLowerCase();
+                if (hay.indexOf(q.text.toLowerCase()) < 0) { return false; }
+            }
+            return true;
+        },
+
+        draw: function () {
+            var self = this, e = this.esc.bind(this), q = this.q;
+            var uniq = function (f) { var a = []; self.cards.forEach(function (g) { f(g).forEach(function (x) { if (x && a.indexOf(x) < 0) { a.push(x); } }); }); return a.sort(); };
+            var opt = function (list, cur, ph) { return '<option value="">' + ph + '</option>' + list.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + e(x) + '</option>'; }).join(''); };
+            var list = this.cards.filter(function (g) { return self.passes(g); });
+            var h = '<div class="hero"><div><h2>Umrah Packages</h2><p>Live Umrah packages with flights, hotels and seats open right now.</p></div><div class="cnt"><b>' + this.cards.filter(function (g) { return self.showPast || !(g.dep && g.dep < self.todayIso()); }).length + '</b><small>LIVE PACKAGES</small></div></div>' +
+                '<div class="fb"><input type="date" data-q="date" title="Departing from" value="' + e(q.date) + '"><input data-q="text" placeholder="Search by keyword or days" value="' + e(q.text) + '">' +
+                '<select data-q="sector">' + opt(uniq(function (g) { return [g.sector]; }), q.sector, 'Sector') + '</select>' +
+                '<select data-q="airline">' + opt(uniq(function (g) { return [g.airline]; }), q.airline, 'Airline') + '</select>' +
+                '<select data-q="mk">' + opt(uniq(function (g) { return g.opts.map(function (o) { return o.mk; }); }), q.mk, 'Hotel Makkah') + '</select>' +
+                '<select data-q="md">' + opt(uniq(function (g) { return g.opts.map(function (o) { return o.md; }); }), q.md, 'Hotel Madina') + '</select>' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;font:700 13px Segoe UI,sans-serif;color:#0b2a5b;padding:0 8px"><input type="checkbox" style="width:16px;height:16px;min-width:16px;flex:0 0 16px;margin:0" data-act="past"' + (this.showPast ? ' checked' : '') + '> Show past</label><button class="clr" data-act="clear"><i class="fas fa-times-circle"></i> Clear Filters</button></div>' +
+                (list.length ? list.map(function (g) { return self.cardHtml(g, true); }).join('') : '<div class="em">No packages found.</div>');
+            var $r = this.$el.find('.hk-up').html(h);
+            $r.find('[data-q]').on('change', function () { self.q[$(this).data('q')] = $(this).val(); self.draw(); });
+            $r.find('input[data-q="text"]').off('change').on('keyup', function (ev) { if (ev.key === 'Enter') { self.q.text = $(this).val(); self.draw(); } }).on('change', function () { self.q.text = $(this).val(); self.draw(); });
+            $r.find('[data-act="clear"]').on('click', function () { self.q = {date: '', text: '', sector: '', airline: '', mk: '', md: ''}; self.draw(); });
+            $r.find('[data-act="past"]').on('change', function () { self.showPast = $(this).is(':checked'); self.draw(); });
+            $r.find('.sd').on('click', function () { self.details($(this).data('k')); });
+        },
+
+        HM: {
+            'WHITE LION': {area: 'Hijra Road', note: 'After Land Premium Hotel', m: 1200, walk: 15, n: 9, dir: 'https://maps.app.goo.gl/QzjufufVXvM48xzj6', base: 'client/custom/res/hotels/white-lion/'},
+            'MASARAT GOLDEN': {area: 'Ibrahim Khalil Road', note: 'Inside Kubri (Bridge)', m: 600, walk: 8, n: 8, dir: 'https://maps.app.goo.gl/k7fwMuCfxFuv3LLk7', base: 'client/custom/res/hotels/masarat-golden/'},
+            'MASARAT KHALIL / NADA HIJRA': {area: 'Ibrahim Khalil Road', note: 'Inside Kubri (Bridge)', m: 750, walk: 10, n: 13, groups: [['MASARAT KHALIL', 1, 8], ['NADA AL HIJRA', 9, 13]], maps: [['Khalil', 'https://maps.app.goo.gl/Xp5Ydw48yzoNsoSF9'], ['Nada', 'https://maps.app.goo.gl/xp3FgELbJTNcLGGN6']], dir: 'https://maps.app.goo.gl/Xp5Ydw48yzoNsoSF9', base: 'client/custom/res/hotels/masarat-khalil/'},
+            'HAMOUDA AL MASI': {area: 'Masjid Bilal Side', note: '', m: 650, walk: 8, n: 9, dir: 'https://maps.app.goo.gl/gTV4vaLfPzwzZnWD9', base: 'client/custom/res/hotels/hamouda-al-masi/'},
+            'HAMOUDA NEBRAS 1&2 (OLD BURJ HAKEEM)': {area: 'Masjid Bilal Side', note: '', m: 450, walk: 6, n: 9, dir: 'https://maps.app.goo.gl/Y6vf9WqiVPbu1kG57', base: 'client/custom/res/hotels/hamouda-nebras-12/'},
+            'HAMOUDA NEBRAS SILVER': {area: 'Al Mughaisilah Area', note: '', m: 550, walk: 7, n: 0, dir: 'https://maps.app.goo.gl/jdFqEedPhZHHaNkGA', base: ''},
+            'AFFAQ AL MASI / QADAT AL DYAFAH / HAMOUDA NEBRAS GOLDEN': {area: '', note: '', shuttle: true, n: 7, groups: [['QADAT AL DIYAFAH', 1, 7]], maps: [['Qadat', 'https://maps.app.goo.gl/1nBuzCQPoDooHpMc7']], dir: 'https://maps.app.goo.gl/1nBuzCQPoDooHpMc7', base: 'client/custom/res/hotels/qadat-al-diyafah/'},
+            'WEDAM SIX': {area: 'Ibrahim Khalil Road', note: '', shuttle: true, n: 9, dir: 'https://maps.app.goo.gl/QYPhh7stvPWbAFXB7', base: 'client/custom/res/hotels/wedam-six/'}
+        },
+
+        hmCss: function () {
+            if ($('#hk-hm-css').length) { return; }
+            $('head').append('<style id="hk-hm-css">' +
+                '#hk-pd td.hn .hm{display:flex;gap:10px;align-items:center}#hk-pd td.hn .hm .th{position:relative;flex:0 0 76px;height:56px;border-radius:8px;overflow:hidden;cursor:pointer;border:1px solid #d9b25f}#hk-pd td.hn .hm .th img{width:100%;height:100%;object-fit:cover;display:block}#hk-pd td.hn .hm .th u{position:absolute;left:0;right:0;bottom:0;background:rgba(7,29,66,.85);color:#f3d98b;font:700 9px/14px Segoe UI,sans-serif;text-align:center;text-decoration:none}' +
+                '#hk-pd .hmr{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 2px}#hk-pd .hmr .c{font:700 10px/1 Segoe UI,sans-serif;padding:4px 7px;border-radius:10px;text-decoration:none;white-space:nowrap}#hk-pd .hmr .g{background:#dff5e5;color:#17703a}#hk-pd .hmr .a{background:#fdf1d3;color:#8a5b00}#hk-pd .hmr .r{background:#fde2e2;color:#a12626}#hk-pd .hmr .w{background:#e8eefb;color:#1d3f85}#hk-pd .hmr .k{background:#071d42;color:#f3d98b}#hk-pd .hmr .k i{font-size:11px;margin:0 3px 0 0;color:#f3d98b}' +
+                '#hk-pd table{table-layout:fixed}#hk-pd td.hn{vertical-align:middle;padding:10px}#hk-pd td.hn .hm{align-items:flex-start}#hk-pd td.hn .hm .th{margin-top:2px}#hk-pd td.hn .hb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}' +
+                '#hk-pd td.hn .nm{display:flex;align-items:flex-start;gap:6px;min-height:34px;line-height:17px;font-size:13px;font-weight:800;color:#071d42}#hk-pd td.hn .nm span{font-weight:800}#hk-pd .hmr .c.k{font-weight:400}#hk-pd .hmr .c.k i{font-weight:900}#hk-pd td.hn .nm i{flex:0 0 20px;width:20px;margin:0;text-align:center;line-height:16px}#hk-pd td.hn .nm span{flex:1;min-width:0}' +
+                '#hk-pd td.hn .hmr{min-height:22px;margin:0;align-items:center}#hk-pd td.hn small{display:flex;flex-direction:column;gap:2px;margin:0}#hk-pd td.hn small .lc{display:block;min-height:30px;line-height:15px}#hk-pd td.hn small .nt{display:block;line-height:15px;font-weight:700;color:#0b2a5b}' +
+                                '#hk-pd td.hn .hm .th.pb{position:static;flex:none;width:auto;height:24px;margin:0;border-radius:99px;background:#fff8e6;border:1px solid #d9b25f;color:#0b2a5b;font:800 10.5px/22px Segoe UI,sans-serif;padding:0 9px;display:inline-flex;align-items:center;gap:4px;overflow:visible}#hk-pd td.hn .hm .th.pb .fas{font-size:11px}#hk-pd .hmr .c.pn{width:24px;height:24px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#0b2a5b;color:#f3d98b;font-size:11px}#hk-pd td.hn .nm{min-height:0}#hk-pd td.hn small .lc{min-height:15px}#hk-pd td.hn{padding:6px 8px}' +
+                '#hk-pd td.hn .hr1{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}#hk-pd td.hn .hr1 .nm{flex:1;min-width:0}#hk-pd .hic{display:inline-flex;gap:5px;align-items:center;flex:none}#hk-pd .hic .c.pn{width:24px;height:24px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#0b2a5b;color:#f3d98b;font-size:11px;line-height:1}#hk-pd .hic .c.pn i{margin:0;padding:0;line-height:1;display:block;width:auto;text-align:center}#hk-pd td.hn .hb{flex:1;min-width:0}@media print{#hk-pd .hic{display:none}}' +
+                '#hk-pd td.pno{text-align:center;vertical-align:middle;background:#fff8e6;border:1px solid #ecd9a6;color:#0b2a5b;font:800 12px Segoe UI,sans-serif;white-space:nowrap}#hk-pd th.pno{text-align:center;white-space:nowrap}' +
+                '#hk-pd td.hn{text-transform:uppercase}#hk-pd td.hn .hmr .c{text-transform:uppercase}#hk-pd td.pno b{font-size:13px}#hk-pd table th.h{background:#0b2a5b;color:#f3d98b;text-align:center}#hk-pd table th{text-transform:uppercase}' +
+                '#hk-pd td.pno{background:#f3f6fc;border:0}#hk-pd td.pno .gr{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;box-sizing:border-box;background:#071d42;color:#f3d98b;border:2px solid #d9b25f;font:800 11px/1 Segoe UI,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}' +
+                '#hk-pd td.hb1{position:relative;padding-left:50px}#hk-pd .gb{position:absolute;top:8px;left:8px;z-index:3;width:42px;height:42px;padding:0;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;background:#071d42;color:#f3d98b;border:2px solid #d9b25f;font:800 10.5px/1 Segoe UI,sans-serif;letter-spacing:.2px;box-shadow:0 2px 5px rgba(7,29,66,.35)}#hk-pd td.hb1 .hm{padding-left:0}' +
+                '#hk-pd td.hn small{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 8px;margin:2px 0 0}#hk-pd td.hn small .lc{display:inline;min-height:0;font-size:10.5px;font-weight:700;color:#64748b}#hk-pd td.hn small .nt{display:inline;font-size:10.5px;font-weight:800;color:#0b2a5b}#hk-pd td.hn small .nt:before{content:"\\00b7";margin-right:8px;color:#94a3b8}#hk-pd td.hn small .lc:empty+.nt:before{content:none}#hk-pd td.hn .hmr{margin:2px 0}' +
+                '#hk-pd td.hn .hm .th.nop{background:#eef2f9;cursor:default;border-style:dashed}#hk-pd td.hn .hm .th.nop u{background:none;color:#64748b;top:20px;bottom:auto}@media print{#hk-pd .hmr .k{display:none}}' +
+                '#hk-pd td.hn .nm{align-items:flex-start}#hk-pd td.hn .nm span{white-space:nowrap;overflow:hidden;font-size:12.5px;line-height:16px}#hk-pd td.hn .nm span.wr{white-space:normal;overflow:visible;line-height:16px}#hk-pd td.hn .hr1{flex-direction:row;align-items:center;gap:8px}#hk-pd td.hn .hic{align-self:center;margin-left:auto}#hk-pd td.hn .nm i{margin-top:0}' +
+                '#hk-pd td.p:last-child{padding:4px 5px}#hk-pd .bk{display:block;width:100%;box-sizing:border-box;padding:5px 2px;font-size:13px}#hk-pd .bk small{font-size:11px;white-space:nowrap}' +
+                '#hk-pd td.hn .hb{position:relative}#hk-pd td.hn .hdet{display:none;position:absolute;left:0;top:100%;margin-top:2px;z-index:60;min-width:230px;max-width:340px;background:#fff;border:1.5px solid #d9b25f;border-radius:10px;padding:8px 10px;box-shadow:0 10px 26px rgba(7,29,66,.28)}#hk-pd td.hn .hm:hover .hdet{display:block}#hk-pd td.hn .hdet .hmr{min-height:0;margin:0 0 6px}#hk-pd td.hn .hdet small .lc{min-height:0}#hk-pd td.hn .hm .nm{cursor:default}' +
+                '.hm-gr{display:flex;gap:8px;padding:10px 14px;background:#f3f6fc}.hm-gr button{border:1px solid #c9d6ee;background:#fff;color:#0b2a5b;font:700 12px Segoe UI,sans-serif;padding:7px 14px;border-radius:16px;cursor:pointer}.hm-gr button.on{background:#071d42;color:#f3d98b;border-color:#071d42}.hm-ct b{color:#0b2a5b;font-size:14px}.hm-ct{font-size:13px!important}.hm-tb{align-items:center}.hm-gl{flex:0 0 auto;font:700 10px Segoe UI,sans-serif;color:#fff;background:#d9a02f;padding:4px 8px;border-radius:4px;margin:0 2px 0 8px;writing-mode:horizontal-tb;white-space:nowrap}.hm-gl:first-child{margin-left:0}' +
+                '.hm-ov{position:fixed;inset:0;background:rgba(7,29,66,.78);z-index:999999;display:flex;align-items:center;justify-content:center}.hm-bx{background:#fff;border-radius:14px;width:min(860px,94vw);max-height:94vh;overflow:auto;border-bottom:5px solid #d9b25f;font-family:Segoe UI,sans-serif}.hm-hd{background:#071d42;color:#f3d98b;padding:12px 18px;display:flex;gap:14px;align-items:center;border-radius:14px 14px 0 0}.hm-hd b{font-size:17px}.hm-hd span{color:#dbe6fb;font-size:12px;flex:1}.hm-x{background:none;border:0;color:#fff;font-size:26px;cursor:pointer}' +
+                '.hm-st{position:relative;background:#000;display:flex;align-items:center;justify-content:center;height:min(44vh,380px)}.hm-st img{max-width:100%;max-height:100%}.hm-p,.hm-nx{position:absolute;top:50%;transform:translateY(-50%);background:rgba(7,29,66,.7);color:#fff;border:0;font-size:30px;width:42px;height:62px;cursor:pointer}.hm-p{left:0}.hm-nx{right:0}.hm-ct{text-align:center;font-size:12px;color:#6b7280;padding:6px}' +
+                '.hm-tb{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 12px}.hm-tb img{height:54px;border-radius:6px;opacity:.55;cursor:pointer;border:2px solid transparent}.hm-tb img.on{opacity:1;border-color:#d9b25f}.hm-mp{display:block;margin:0 14px 14px;text-align:center;background:#071d42;color:#f3d98b;padding:10px;border-radius:8px;font-weight:700;text-decoration:none}</style>');
+        },
+
+        hcell: function (name, name2, nights, d, dist) {
+            if (name2) { name = name + ' / ' + name2; }
+            var m = hm(name), e = this.esc.bind(this), ic = '<i class="fas fa-' + (d === 'md' ? 'mosque' : 'kaaba') + '"></i>';
+            if (!m) {
+                return '<div class="hm"><div class="hb"><b class="nm" title="' + e(name) + '">' + ic + '<span>' + e(name) + '</span></b><div class="hdet"><div class="hmr">' + (dist ? '<span class="c w">' + e(dist) + '</span>' : '') + '</div><small><span class="lc"></span><span class="nt">' + nights + ' Nights</span></small></div></div></div>';
+            }
+            var c = m.shuttle ? 'w' : (m.m <= 700 ? 'g' : (m.m <= 1500 ? 'a' : 'r')), mp = (m.maps || [['', m.dir]]).map(function (x) { return '<a class="c k pn" target="_blank" rel="noopener" href="' + x[1] + '" title="Map' + (x[0] ? ' ' + x[0] : '') + '"><svg viewBox="0 0 24 24" width="13" height="13" fill="#f3d98b" style="display:block"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></a>'; }).join('');
+            var loc = (m.area ? e(m.area) : '') + (m.note ? (m.area ? ' &middot; ' : '') + e(m.note) : '');
+            var photo = m.n ? '<span class="th pb" data-gal="' + e(name) + '" title="View ' + m.n + ' photos' + (m.many ? ' (' + (m.groups || []).map(function (g) { return e(g[0]); }).join(', ') + ')' : '') + '"><span class="fas fa-camera"></span>' + m.n + '</span>' : '';
+            return '<div class="hm"><div class="hb"><div class="hr1"><b class="nm" title="' + e(name) + '">' + ic + '<span>' + e(name) + '</span></b><span class="hic">' + photo + mp + '</span></div><div class="hdet"><div class="hmr"><span class="c ' + c + '">' + (m.shuttle ? 'Shuttle' : m.m.toLocaleString('en-US') + ' M from Haram') + '</span>' + (m.shuttle ? '' : '<span class="c w">~' + m.walk + ' min walk</span>') + '</div>' +
+                '<small><span class="lc">' + loc + '</span><span class="nt">' + nights + ' Nights</span></small></div></div></div>';
+        },
+
+        gallery: function (name) {
+            var m = hm(name), e = this.esc.bind(this); if (!m || !m.n) { return; } var i = 1;
+            $('.hm-ov').remove();
+            function gof(k) { var r = null; (m.groups || []).forEach(function (g) { if (k >= g[1] && k <= g[2]) { r = g; } }); return r; }
+            var tb = ''; for (var k = 1; k <= m.n; k++) { var g0 = gof(k); if (g0 && g0[1] === k) { tb += '<span class="hm-gl">' + g0[0] + '</span>'; } tb += '<img data-k="' + k + '" src="' + m.url(k) + '">'; }
+            var $o = $('<div class="hm-ov"><div class="hm-bx"><div class="hm-hd"><b>' + e(name) + '</b><span>' + (m.shuttle ? 'Shuttle' : m.m + ' M from Haram') + ' &middot; ' + e(m.area) + '</span><button class="hm-x">&times;</button></div><div class="hm-st"><button class="hm-p">&lsaquo;</button><img><button class="hm-nx">&rsaquo;</button></div><div class="hm-ct"></div><div class="hm-tb">' + tb + '</div>' + (m.maps || [['', m.dir]]).map(function (x) { return '<a class="hm-mp" target="_blank" rel="noopener" href="' + x[1] + '">Open in Google Maps' + (x[0] ? ' - ' + x[0] : '') + '</a>'; }).join('') + '</div></div>').appendTo('body');
+            if (m.groups) { $o.find('.hm-st').before('<div class="hm-gr">' + m.groups.map(function (g) { return '<button data-f="' + g[1] + '">' + g[0] + ' (' + (g[2] - g[1] + 1) + ')</button>'; }).join('') + '</div>'); $o.on('click', '.hm-gr button', function () { show(+$(this).data('f')); }); }
+            function show(k) { i = (k - 1 + m.n) % m.n + 1; $o.find('.hm-st img').attr('src', m.url(i)); var g1 = gof(i); $o.find('.hm-ct').html(g1 ? '<b>' + g1[0] + '</b> &middot; ' + (i - g1[1] + 1) + ' / ' + (g1[2] - g1[1] + 1) : i + ' / ' + m.n); $o.find('.hm-gr button').removeClass('on').filter(function () { return g1 && +$(this).data('f') === g1[1]; }).addClass('on'); $o.find('.hm-tb img').removeClass('on').filter('[data-k="' + i + '"]').addClass('on'); }
+            show(1);
+            $(document).off('keydown.hmg').on('keydown.hmg', function (ev) {
+                if (!$.contains(document.body, $o[0])) { $(document).off('keydown.hmg'); return; }
+                if (ev.key === 'ArrowRight') { show(i + 1); ev.preventDefault(); } else if (ev.key === 'ArrowLeft') { show(i - 1); ev.preventDefault(); } else if (ev.key === 'Escape') { $o.remove(); }
+            });
+            $o.on('click', '.hm-p', function () { show(i - 1); }).on('click', '.hm-nx', function () { show(i + 1); }).on('click', '.hm-tb img', function () { show(+$(this).data('k')); }).on('click', '.hm-x', function () { $o.remove(); }).on('click', function (ev) { if (ev.target === $o[0]) { $o.remove(); } });
+        },
+
+        details: function (key) {
+            var g = this.cards.filter(function (x) { return x.key === key; })[0]; if (!g) { return; }
+            var e = this.esc.bind(this), self = this, q = this.q;
+            var opts = g.opts.filter(function (o) { return (!q.mk || o.mk === q.mk) && (!q.md || o.md === q.md); });
+            var rows = opts.map(function (o) {
+                var mk = e(o.mk) + (o.mk2 ? ' / ' + e(o.mk2) : ''), hc = self.hcell(o.mk, o.mk2, o.mkN + o.mk2N, 'mk', o.mkD);
+                return '<tr><td class="hn hb1">' + (o.code ? '<span class="gb" title="' + e(o.no || '') + '">' + e(o.code) + '</span>' : '') + (hc || '<i class="fas fa-kaaba"></i>' + mk + '<small>' + e(o.mkD) + ' &nbsp; ' + (o.mkN + o.mk2N) + ' Nights</small>') + '</td>' +
+                    '<td class="hn">' + (self.hcell(o.md, '', o.mdN, 'md', o.mdD) || '<i class="fas fa-mosque"></i>' + e(o.md) + '<small>' + e(o.mdD) + ' &nbsp; ' + o.mdN + ' Nights</small>') + '</td>' +
+                    '<td class="p">' + self.cell(o.sp.S) + '</td><td class="p">' + self.cell(o.sp.D) + '</td><td class="p">' + self.cell(o.sp.T) + '</td><td class="p">' + self.cell(o.sp.Q) + '</td><td class="p"><button class="bk" data-b="' + o.id + '">Book<br><small>' + o.seats + ' left</small></button></td></tr>';
+            }).join('');
+            var now = new Date(), mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], hh = now.getHours() % 12 || 12;
+            var gen = 'Generated ' + now.getDate() + ' ' + mo[now.getMonth()] + ' ' + now.getFullYear() + ', ' + (hh < 10 ? '0' : '') + hh + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes() + (now.getHours() >= 12 ? ' PM' : ' AM');
+            $('#hk-pd').remove();
+            var $m = $('<div id="hk-pd"><div class="bx"><div class="bar"><button class="pp"><i class="fas fa-print"></i> Print / Save PDF</button><button class="cl"><i class="fas fa-times"></i> Close</button></div>' +
+                this.cardHtml(g) +
+                '<div class="ps"><span class="t">Per Person Price (Includes Visa, Ticket, Accommodation &amp; Transport)</span><span class="ln"></span>' +
+                (g.child ? '<span class="ch">Child Without Bed: ' + this.nf(g.child) + '</span>' : '') + (g.infant ? '<span class="ch">Infant: ' + this.nf(g.infant) + '</span>' : '') + '</div>' +
+                '<table><colgroup><col style="width:35%"><col style="width:35%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"></colgroup><thead><tr><th>MAKKAH HOTEL</th><th>MADINAH HOTEL</th><th>SHARING</th><th>DOUBLE</th><th>TRIPLE</th><th>QUAD</th><th>BOOK</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+                '<div class="gen">' + gen + '</div></div></div>');
+            self.hmCss();
+            $m.on('click', '.th', function () { self.gallery($(this).data('gal')); });
+            var prevOv = document.body.style.overflow, closeM = function () { $(document).off('keydown.hkpd'); $(window).off('resize.hkpd'); document.body.style.overflow = prevOv; $m.remove(); };
+            $(document).off('keydown.hkpd').on('keydown.hkpd', function (ev) {
+                if (ev.key !== 'Escape' && ev.keyCode !== 27) { return; }
+                if (!$.contains(document.body, $m[0])) { $(document).off('keydown.hkpd'); return; }
+                if ($('.hm-ov').length) { return; }
+                closeM();
+            });
+            $m.on('click', '.cl', closeM);
+            $m.on('click', function (ev) { if (ev.target === $m[0]) { closeM(); } });
+            $m.on('click', '.bk', function () { window.location.hash = '#CPackageBooking/book/id=' + $(this).data('b'); closeM(); });
+            $m.on('click', '.pp', function () { window.print(); });
+            document.body.style.overflow = 'hidden';
+            $('body').append($m);
+            /* every hotel name on one line: one common font size, as large as fits the longest name (never below 12px; the very longest names take a second line) */
+            var fit = function () {
+                var $s = $m.find('td.hn .nm span'); if (!$s.length) { return; }
+                var fs = 13.5, over = function () { var o = false; $s.each(function () { if (this.scrollWidth > this.clientWidth) { o = true; return false; } }); return o; };
+                $s.removeClass('wr').css('font-size', fs + 'px');
+                while (over() && fs > 12) { fs -= 0.25; $s.css('font-size', fs + 'px'); }
+                if (over()) { $s.each(function () { if (this.scrollWidth > this.clientWidth) { $(this).addClass('wr'); } }); }
+            };
+            fit(); setTimeout(fit, 150);
+            $(window).off('resize.hkpd').on('resize.hkpd', fit);
+        },
+    });
+});

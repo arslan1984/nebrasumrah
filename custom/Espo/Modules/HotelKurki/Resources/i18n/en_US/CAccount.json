@@ -1,0 +1,23 @@
+{
+    "fields": {
+        "name": "Account Name",
+        "code": "Code",
+        "accountType": "Type",
+        "isSystem": "System account",
+        "active": "Active"
+    },
+    "links": {},
+    "options": {
+        "accountType": {
+            "Asset": "Asset",
+            "Liability": "Liability",
+            "Equity": "Equity",
+            "Income": "Income",
+            "Expense": "Expense"
+        }
+    },
+    "labels": {
+        "Create CAccount": "Add Account"
+    },
+    "presetFilters": {}
+}

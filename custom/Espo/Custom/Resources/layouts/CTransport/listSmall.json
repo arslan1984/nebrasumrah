@@ -1,0 +1,31 @@
+[
+    {
+        "name": "vehicleType",
+        "width": 14
+    },
+    {
+        "name": "serviceType",
+        "link": true
+    },
+    {
+        "name": "pickupLocation"
+    },
+    {
+        "name": "dropoffLocation"
+    },
+    {
+        "name": "travelDate",
+        "width": 11
+    },
+    {
+        "name": "supplierName"
+    },
+    {
+        "name": "status",
+        "width": 10
+    },
+    {
+        "name": "priceSelling",
+        "width": 12
+    }
+]

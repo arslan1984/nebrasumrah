@@ -1,0 +1,8 @@
+{
+  "controller": "controllers/record",
+  "iconClass": "fas fa-hourglass-half",
+  "color": "#d9b25f",
+  "views": {
+    "list": "custom:views/c-hold-rule/list1"
+  }
+}

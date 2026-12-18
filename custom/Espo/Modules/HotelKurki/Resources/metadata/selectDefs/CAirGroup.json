@@ -1,0 +1,8 @@
+{
+    "primaryFilterClassNameMap": {
+        "opened": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CAirGroupOpenedFilter",
+        "unopened": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CAirGroupUnopenedFilter",
+        "sold": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CAirGroupSoldFilter",
+        "api": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CAirGroupApiFilter"
+    }
+}

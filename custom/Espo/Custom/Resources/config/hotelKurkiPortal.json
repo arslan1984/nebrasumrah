@@ -1,0 +1,22 @@
+{
+    "enabled": true,
+
+    "baseUrl": "https://www.nebraspk.com",
+    "loginPath": "/CRM/Login.aspx",
+    "listPath": "/CRM/TRV/VouchersCB.aspx",
+    "printPath": "/CRM/TRV/VoucherPrint.aspx",
+
+    "username": "PUT-YOUR-PORTAL-USERNAME-HERE",
+    "password": "PUT-YOUR-PORTAL-PASSWORD-HERE",
+
+    "madinahHotelOids": ["45c9187a-5710-4c85-b5a8-c5b4032d0f82"],
+    "makkahHotelOids": [],
+
+    "hotelKeyword": "HAMOUDA NEBRAS 1&2",
+    "crmHotelName": "Hamouda Nebras",
+
+    "importStatuses": ["Approved"],
+    "records": "TOP 50",
+    "firstRunDays": 3,
+    "maxPerRun": 15
+}

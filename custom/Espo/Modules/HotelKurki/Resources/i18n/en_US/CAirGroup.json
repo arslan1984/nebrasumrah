@@ -1,0 +1,42 @@
+{
+  "fields": {
+    "name": "Group No",
+    "airline": "Select Airline",
+    "pnr": "Airline PNR Number",
+    "totalSeats": "Total Seats",
+    "maxChildSeat": "Max Child Seat",
+    "purchasePrice": "Purchase Price",
+    "groupType": "Select Type",
+    "meal": "Meal",
+    "remarks": "Remarks",
+    "outbound": "Out-Bound Sectors",
+    "status": "Status",
+    "source": "Source",
+    "departureDate": "Departure",
+    "route": "Route",
+    "sectorCount": "Sectors",
+    "onHoldRule": "Select On Hold Rules",
+    "inbound": "In-Bound Sectors"
+  },
+  "options": {
+    "groupType": {
+      "": "Select Option",
+      "One Way": "One Way",
+      "Return/Two way": "Return/Two way"
+    },
+    "status": {
+      "Unopened": "Unopened",
+      "Opened": "Opened",
+      "Sold": "Previous/Sold"
+    }
+  },
+  "labels": {
+    "Create CAirGroup": "Add Group"
+  },
+  "presetFilters": {
+    "opened": "Opened",
+    "unopened": "Unopened",
+    "sold": "Previous/Sold",
+    "api": "API Groups"
+  }
+}

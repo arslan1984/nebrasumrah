@@ -1,0 +1,26 @@
+{
+    "fields": {
+        "name": "Vehicle Title",
+        "code": "Vehicle ID",
+        "status": "Status",
+        "description": "Notes",
+        "fullCharges": "Full Charges",
+        "allowCustomer": "Allow Customer",
+        "incPaxMovement": "Inc. Pax Movement",
+        "showInCalculator": "Show In Calculator",
+        "bookingModule": "Booking Module"
+    },
+    "links": {},
+    "options": {
+        "status": {
+            "Active": "Active",
+            "Inactive": "Inactive"
+        }
+    },
+    "labels": {
+        "Create CTransportType": "Add Transport Type"
+    },
+    "presetFilters": {
+        "active": "Active"
+    }
+}

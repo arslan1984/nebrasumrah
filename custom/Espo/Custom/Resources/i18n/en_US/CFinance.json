@@ -1,0 +1,45 @@
+{
+    "fields": {
+        "transactionType": "Transaction Type",
+        "amount": "Amount",
+        "amountCurrency": "Amount (Currency)",
+        "amountConverted": "Amount (Converted)",
+        "date": "Date",
+        "category": "Category",
+        "paymentMethod": "Payment Method"
+    },
+    "links": [],
+    "labels": {
+        "Create CFinance": "Create Finance"
+    },
+    "options": {
+        "transactionType": {
+            "Income Expense": "Income Expense",
+            "Income": "Income",
+            "Expense": "Expense"
+        },
+        "category": {
+            "Room Revenue Food & Beverage Laundry Salary Utilities Maintenance Supplies Transport Marketing Other": "Room Revenue Food & Beverage Laundry Salary Utilities Maintenance Supplies Transport Marketing Other",
+            "Room": "Room",
+            "Revenue": "Revenue",
+            "Food & Beverage": "Food & Beverage",
+            "Laundry": "Laundry",
+            "Salary": "Salary",
+            "Utilities": "Utilities",
+            "Maintenance": "Maintenance",
+            "Supplies": "Supplies",
+            "Transport": "Transport",
+            "Marketing": "Marketing",
+            "Other": "Other"
+        },
+        "paymentMethod": {
+            "Cash Bank Transfer Credit Card Debit Card Online Other": "Cash Bank Transfer Credit Card Debit Card Online Other",
+            "Cash": "Cash",
+            "Bank Transfer": "Bank Transfer",
+            "Credit Card": "Credit Card",
+            "Debit Card": "Debit Card",
+            "Online": "Online",
+            "Other": "Other"
+        }
+    }
+}

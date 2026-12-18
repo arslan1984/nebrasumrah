@@ -1,0 +1,11 @@
+{
+    "links": {
+        "bookingsMulti": {
+            "type": "hasMany",
+            "relationName": "cBookingRoomMulti",
+            "foreign": "rooms",
+            "entity": "CBooking",
+            "audited": false
+        }
+    }
+}

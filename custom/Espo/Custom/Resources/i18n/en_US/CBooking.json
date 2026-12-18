@@ -1,0 +1,110 @@
+{
+    "fields": {
+        "checkIn": "Check In",
+        "checkOut": "Check Out",
+        "nights": "Nights",
+        "bookingStatus": "Booking Status",
+        "guestCount": "Guest Count",
+        "notes": "Notes",
+        "guest": "Guest",
+        "hotel": "Hotel",
+        "room": "Room",
+        "totalAmount": "Total Amount",
+        "totalAmountCurrency": "Total Amount (Currency)",
+        "totalAmountConverted": "Total Amount (Converted)",
+        "paymentStatus": "Payment Status",
+        "paymentMethod": "Payment Method",
+        "amountPaid": "Amount Paid",
+        "amountPaidCurrency": "Amount Paid (Currency)",
+        "amountPaidConverted": "Amount Paid (Converted)",
+        "roomRate": "Room Rate",
+        "roomRateCurrency": "Room Rate (Currency)",
+        "roomRateConverted": "Room Rate (Converted)",
+        "balance": "Balance",
+        "balanceCurrency": "Balance (Currency)",
+        "balanceConverted": "Balance (Converted)",
+        "bookingNumber": "Booking No.",
+        "pax": "PAX",
+        "passportRef": "Passport / Ref No.",
+        "contactNumber": "ContactNo.",
+        "sharingType": "Sharing Type",
+        "confirmationNumber": "Add to Confirmation #",
+        "rateSelling": "Rate Selling",
+        "rateSellingCurrency": "Rate Selling (Currency)",
+        "rateSellingConverted": "Rate Selling (Converted)",
+        "rateBuying": "Rate Buying",
+        "rateBuyingCurrency": "Rate Buying (Currency)",
+        "rateBuyingConverted": "Rate Buying (Converted)",
+        "voucherNo": "Voucher No.",
+        "package": "Package",
+        "sector": "Sector",
+        "bedsAssign": "Beds Assign",
+        "checkInTime": "In Time",
+        "checkOutTime": "Out Time",
+        "roomNumbers": "Room No",
+        "portalAgent": "Agent (Imported Voucher)"
+    },
+    "links": {
+        "guest": "Guest",
+        "hotel": "Hotel",
+        "room": "Room"
+    },
+    "labels": {
+        "Create CBooking": "Create Booking"
+    },
+    "options": {
+        "bookingStatus": {
+            "Pending Confirmed Checked In Checked Out Cancelled No Show": "Pending Confirmed Checked In Checked Out Cancelled No Show",
+            "Pending": "Pending",
+            "Confirmed": "Confirmed",
+            "Checked In": "Checked In",
+            "Checked Out": "Checked Out",
+            "Cancelled": "Cancelled",
+            "No Show": "No Show"
+        },
+        "paymentStatus": {
+            "Unpaid Partially Paid Paid Refunded": "Unpaid Partially Paid Paid Refunded",
+            "Unpaid": "Unpaid",
+            "Partially": "Partially",
+            "Paid": "Paid",
+            "Paid Refunded": "Paid Refunded"
+        },
+        "paymentMethod": {
+            "Cash Bank Transfer Credit Card Debit Card Online Other": "Cash Bank Transfer Credit Card Debit Card Online Other",
+            "Cash": "Cash",
+            "Bank Transfer": "Bank Transfer",
+            "Credit Card": "Credit Card",
+            "Debit Card": "Debit Card",
+            "Online": "Online",
+            "Other": "Other"
+        },
+        "sharingType": {
+            "No Sharing": "No Sharing",
+            "Family Sharing": "Family Sharing",
+            "Double Sharing": "Double Sharing",
+            "Triple Sharing": "Triple Sharing",
+            "Quad Sharing": "Quad Sharing",
+            "Male Sharing": "Male Sharing",
+            "Female Sharing": "Female Sharing"
+        }
+    },
+    "presetFilters": {
+        "needsAction": "Needs staff action (no-show / forgotten check-out)",
+        "arrivalsToday": "Check-ins today",
+        "departuresToday": "Check-outs today",
+        "inHouse": "In house (checked in)",
+        "active": "Active bookings",
+        "createdToday": "Created today",
+        "pending": "Waiting confirmation",
+        "balanceDue": "Balance due",
+        "checkInTomorrow": "Check-in tomorrow",
+        "checkInWeek": "Check-in next 7 days",
+        "checkInOverdue": "Check-in overdue (not arrived)",
+        "checkOutTomorrow": "Check-out tomorrow",
+        "checkOutWeek": "Check-out next 7 days",
+        "checkOutOverdue": "Check-out overdue (still in house)",
+        "checkedOut": "Checked out",
+        "tvBookings": "Travel voucher (TV) bookings",
+        "hvBookings": "Walk-in (HV) bookings"
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "fields": {
+        "name": "Payment No",
+        "paymentDate": "Date",
+        "supplier": "Supplier",
+        "amount": "Amount",
+        "currency": "Currency",
+        "method": "Method",
+        "reference": "Reference",
+        "status": "Status"
+    },
+    "links": {},
+    "options": {
+        "method": {
+            "Cash": "Cash",
+            "Bank Transfer": "Bank Transfer",
+            "Cheque": "Cheque",
+            "Online": "Online",
+            "Card": "Card",
+            "Other": "Other"
+        },
+        "status": {
+            "Posted": "Posted",
+            "Voided": "Voided"
+        }
+    },
+    "labels": {
+        "Create CSupplierPayment": "Add Payment to Supplier"
+    },
+    "presetFilters": {}
+}

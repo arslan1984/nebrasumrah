@@ -1,0 +1,30 @@
+[
+    {
+        "name": "hotelName",
+        "width": 20
+    },
+    {
+        "name": "hotelCode",
+        "width": 20
+    },
+    {
+        "name": "hotelType",
+        "width": 20
+    },
+    {
+        "name": "hotelStatus",
+        "width": 20
+    },
+    {
+        "name": "starRating",
+        "width": 20
+    },
+    {
+        "name": "city",
+        "width": 20
+    },
+    {
+        "name": "country",
+        "width": 20
+    }
+]

@@ -1,0 +1,173 @@
+define('custom:views/c-package/live1', ['view'], function (Dep) {
+
+    return Dep.extend({
+
+        templateContent: '<div class="hk-up"></div>',
+
+        setup: function () { this.q = {date: '', text: '', sector: '', airline: '', mk: '', md: ''}; this.cards = []; },
+
+        afterRender: function () { this.css(); this.load(); },
+
+        css: function () {
+            if ($('#hk-up-css').length) { return; }
+            $('head').append('<style id="hk-up-css">' +
+                '.hk-up{padding:4px 2px 40px;color:#1f2937}' +
+                '.hk-up .hero{background:linear-gradient(135deg,#071d42,#0b2a5b 55%,#16438c);border-radius:16px;padding:18px 26px;color:#fff;border-bottom:5px solid #d9b25f;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}' +
+                '.hk-up .hero h2{margin:0;font-size:25px;font-weight:800;color:#f3d98b}.hk-up .hero p{margin:3px 0 0;color:#dbe6fb;font-size:13px}' +
+                '.hk-up .cnt{background:rgba(255,255,255,.1);border:1px solid #d9b25f;border-radius:12px;padding:6px 18px;text-align:center}.hk-up .cnt b{display:block;font-size:22px;color:#f3d98b}.hk-up .cnt small{font-size:11px;letter-spacing:1px}' +
+                '.hk-up .fb{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}' +
+                '.hk-up .fb input,.hk-up .fb select{height:44px;flex:1 1 150px;min-width:140px;border:1px solid #d9dfeb;border-radius:10px;padding:0 12px;background:#fff;font-size:14px;color:#0b2a5b}' +
+                '.hk-up .fb .clr{height:44px;border:0;border-radius:10px;padding:0 26px;font-weight:700;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1px solid #d9b25f;cursor:pointer}' +
+                '.pk-card{display:flex;background:#fff;border-left:6px solid #d9b25f;border-radius:14px;box-shadow:0 4px 18px rgba(11,42,91,.12);margin-bottom:16px;overflow:hidden}' +
+                '.pk-card .lf{width:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;border-right:1px solid #eee6cc;text-align:center}' +
+                '.pk-card .lf img{max-width:130px;max-height:54px;object-fit:contain}.pk-card .lf b{font-size:12.5px;color:#0b2a5b}' +
+                '.pk-card .md{flex:1;padding:14px 22px;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}' +
+                '.pk-leg{display:grid;grid-template-columns:130px 1fr 130px;align-items:center;gap:12px}' +
+                '.pk-leg .pt{font-size:16px;font-weight:800;color:#0b2a5b}.pk-leg .pt .c{display:inline-block;background:#e8eefb;border-radius:14px;padding:1px 10px;font-size:12px;margin-right:6px}.pk-leg .pt.r{text-align:right}.pk-leg small{display:block;color:#64748b;font-size:12px;font-weight:500;margin-top:3px}' +
+                '.pk-leg .ln{text-align:center;font-size:12px;color:#475569}.pk-leg .ln i{display:block;height:2px;background:#cbd5e1;margin:5px 8px;position:relative}.pk-leg .ln i:before,.pk-leg .ln i:after{content:"";position:absolute;top:-4px;width:9px;height:9px;border-radius:50%;border:2px solid #d9a02f;background:#fff}.pk-leg .ln i:before{left:-8px}.pk-leg .ln i:after{right:-8px}' +
+                '.pk-bag{text-align:center;font-size:12px;font-weight:700;color:#0b2a5b}.pk-bag i{color:#d9a02f;margin-right:5px}' +
+                '.pk-card .rt{width:230px;padding:14px 18px;border-left:1px solid #eee6cc;position:relative;display:flex;flex-direction:column;justify-content:center}' +
+                '.pk-card .rt small{color:#64748b;font-size:12px}.pk-card .pr{font-size:25px;font-weight:800;color:#b8862d;margin:2px 0}' +
+                '.pk-card .dy{position:absolute;top:12px;right:14px;background:#e8eefb;color:#0b2a5b;border-radius:14px;padding:2px 12px;font-size:11px;font-weight:700}' +
+                '.pk-card .st{margin:4px 0 10px;font-size:13px;font-weight:700;color:#0b2a5b}.pk-card .st i{color:#d9a02f;margin-right:5px}' +
+                '.pk-card .sd{border:1px solid #d9b25f;border-radius:10px;padding:11px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b}' +
+                '.hk-up .em{text-align:center;color:#64748b;padding:50px}' +
+                '#hk-pd{position:fixed;inset:0;z-index:20000;background:rgba(8,20,48,.62);overflow:auto;padding:30px 16px}' +
+                '#hk-pd .bx{max-width:1100px;margin:0 auto;background:#fff;border-radius:16px;border-left:6px solid #d9b25f;padding:16px 18px 10px;box-shadow:0 25px 70px rgba(0,0,0,.45)}' +
+                '#hk-pd .bar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:8px}#hk-pd .bar button{border:1px solid #d9b25f;border-radius:8px;padding:6px 16px;font-weight:700;cursor:pointer;background:#fff;color:#0b2a5b}#hk-pd .bar .pp{background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b}' +
+                '#hk-pd .pk-card{box-shadow:none;border:1px solid #e6dcc0;border-left:6px solid #d9b25f}#hk-pd .sd{display:none}' +
+                '#hk-pd .ps{display:flex;align-items:center;gap:12px;margin:14px 0 10px}#hk-pd .ps .t{border:1px solid #c9d6ee;border-radius:14px;padding:3px 14px;font-size:12px;color:#0b2a5b;background:#f3f7ff}#hk-pd .ps .ln{flex:1;height:1px;background:#d9b25f}#hk-pd .ps .ch{background:#0b2a5b;color:#f3d98b;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:700}' +
+                '#hk-pd table{width:100%;border-collapse:separate;border-spacing:0 5px}#hk-pd th{font-size:12.5px;padding:10px;text-align:center;background:#0b2a5b;color:#f3d98b}#hk-pd th.h{background:#d9a02f;color:#fff;text-align:left}' +
+                '#hk-pd td{background:#f4f8ff;padding:9px 10px;font-size:12px;font-weight:700;color:#0b2a5b;vertical-align:middle}#hk-pd td.p{text-align:center;font-size:14px;background:#fff;border:1px solid #cbd5e1}' +
+                '#hk-pd td.hn small{display:block;color:#64748b;font-weight:500;margin-top:2px;font-size:11px}#hk-pd td i{color:#0b2a5b;margin-right:8px;font-size:16px}' +
+                '#hk-pd .gen{text-align:right;color:#94a3b8;font-size:10.5px;margin-top:6px}' +
+                '@media(max-width:900px){.pk-card{flex-direction:column}.pk-card .lf,.pk-card .rt{width:auto;border:0}.pk-leg{grid-template-columns:1fr}}' +
+                '@media print{body>*:not(#hk-pd){display:none!important}#hk-pd{position:static;background:#fff;padding:0}#hk-pd .bar{display:none}#hk-pd .bx{box-shadow:none;max-width:none}}' +
+                '</style>');
+        },
+
+        esc: function (s) { return $('<div>').text(s == null ? '' : s).html(); },
+        legs: function (j) { try { return JSON.parse(j || '[]') || []; } catch (e) { return []; } },
+        fd: function (d) { if (!d) { return ''; } var p = d.split('-'), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return p[2] + ' ' + m[+p[1] - 1]; },
+        nf: function (n) { return n ? Number(n).toLocaleString('en-US') : '-'; },
+
+        load: function () {
+            Promise.all([
+                Espo.Ajax.getRequest('CPackage', {maxSize: 200, orderBy: 'departureDate', order: 'asc', where: [{type: 'equals', attribute: 'status', value: 'Opened'}]}),
+                Espo.Ajax.getRequest('CPackageLot', {maxSize: 200}),
+                Espo.Ajax.getRequest('CFlight', {maxSize: 200, select: 'id,logoId,name'})
+            ]).then(function (r) {
+                var self = this, lots = {}, logos = {};
+                (r[1].list || []).forEach(function (l) { (lots[l.packageId] = lots[l.packageId] || []).push(l); });
+                (r[2].list || []).forEach(function (f) { if (f.logoId) { logos[f.id] = f.logoId; } });
+                var groups = {}, order = [];
+                (r[0].list || []).forEach(function (p) {
+                    var L = lots[p.id] || []; if (!L.length) { return; }
+                    var min = function (k) { var v = null; L.forEach(function (l) { var x = parseFloat(l[k]); if (x > 0 && (v === null || x < v)) { v = x; } }); return v; };
+                    var seats = L.reduce(function (a, l) { return a + (parseInt(l.seatsOpened, 10) || 0); }, 0);
+                    var out = self.legs(p.outbound), inn = p.groupType === 'Return/Two way' ? self.legs(p.inbound) : [];
+                    var key = [p.airlineId, out.map(function (l) { return l.flightCode + l.flightNo + l.depDate; }).join(','), inn.map(function (l) { return l.flightCode + l.flightNo + l.depDate; }).join(',')].join('|');
+                    var opt = {id: p.id, mk: p.makkahHotel || '', md: p.madinahHotel || '', mk2: p.makkahHotel2 || '', mkD: p.makkahDistance || '', mdD: p.madinahDistance || '',
+                        mkN: parseInt(p.makkahNights, 10) || 0, mdN: parseInt(p.madinahNights, 10) || 0, mk2N: parseInt(p.makkahNights2, 10) || 0,
+                        S: min('adultSharing'), Q: min('adultQuad'), T: min('adultTriple'), D: min('adultDouble'), cS: min('childSharing'), inf: min('infantPrice'), seats: seats};
+                    if (!groups[key]) { groups[key] = {key: key, p: p, out: out, inn: inn, opts: [], logo: logos[p.airlineId] || '', airline: p.airlineName || ''}; order.push(key); }
+                    groups[key].opts.push(opt);
+                });
+                this.cards = order.map(function (k) {
+                    var g = groups[k], all = [];
+                    g.opts.forEach(function (o) { [o.S, o.Q, o.T, o.D].forEach(function (v) { if (v) { all.push(v); } }); });
+                    g.price = all.length ? Math.min.apply(null, all) : null;
+                    g.seats = g.opts.reduce(function (a, o) { return a + o.seats; }, 0);
+                    var f = g.out[0] || {}, last = g.out[g.out.length - 1] || {}, i0 = g.inn[0] || {};
+                    var nights = Math.max.apply(null, g.opts.map(function (o) { return o.mkN + o.mdN + o.mk2N; }));
+                    var days = nights + 1;
+                    if (g.inn.length && (last.arrDate || last.depDate) && i0.depDate) { days = Math.round((new Date(i0.depDate) - new Date(last.arrDate || last.depDate)) / 86400000) + 1; }
+                    g.days = days;
+                    g.dep = f.depDate || '';
+                    var sec = function (a) { var c = []; a.forEach(function (l) { if (!c.length || c[c.length - 1] !== l.depCode) { c.push(l.depCode); } c.push(l.destCode); }); return c.join('-'); };
+                    g.sector = sec(g.out) + (g.inn.length ? ' / ' + sec(g.inn) : '');
+                    g.child = g.opts.map(function (o) { return o.cS; }).filter(Boolean).sort(function (a, b) { return a - b; })[0] || null;
+                    g.infant = g.opts.map(function (o) { return o.inf; }).filter(Boolean).sort(function (a, b) { return a - b; })[0] || null;
+                    return g;
+                });
+                this.draw();
+            }.bind(this));
+        },
+
+        legBlock: function (legs) {
+            var e = this.esc.bind(this); if (!legs.length) { return ''; }
+            var a = legs[0], z = legs[legs.length - 1], fl = legs.map(function (l) { return (l.flightCode || '') + (l.flightNo || ''); }).join(' + ');
+            return '<div class="pk-leg"><div class="pt"><span class="c">' + e(a.depCode) + '</span>' + e(this.fd(a.depDate)) + '<small>' + e(a.depTime) + '</small></div>' +
+                '<div class="ln">' + e(fl) + '<i></i>' + (legs.length > 1 ? (legs.length - 1) + ' Stop' + (legs.length > 2 ? 's' : '') : 'Non Stop') + '</div>' +
+                '<div class="pt r"><span class="c">' + e(z.destCode) + '</span>' + e(this.fd(z.arrDate || z.depDate)) + '<small>' + e(z.arrTime) + '</small></div></div>';
+        },
+
+        cardHtml: function (g, details) {
+            var e = this.esc.bind(this), bagO = (g.out[0] || {}).baggage, bagI = (g.inn[0] || {}).baggage;
+            var bag = (bagO ? 'Departure ' + e(bagO) + ' KG' : '') + (bagO && bagI ? ' | ' : '') + (bagI ? 'Arrival ' + e(bagI) + ' KG' : '');
+            return '<div class="pk-card"><div class="lf">' + (g.logo ? '<img src="?entryPoint=image&id=' + g.logo + '">' : '') + '<b>' + e(g.airline) + '</b></div>' +
+                '<div class="md">' + this.legBlock(g.out) + this.legBlock(g.inn) + (bag ? '<div class="pk-bag"><i class="fas fa-suitcase"></i>' + bag + '</div>' : '') + '</div>' +
+                '<div class="rt"><span class="dy">' + g.days + ' Days</span><small>Package Price</small><div class="pr">PKR ' + this.nf(g.price) + '</div><small>Per Person</small><div class="st"><i class="fas fa-couch"></i>' + g.seats + ' seat' + (g.seats === 1 ? '' : 's') + '</div>' +
+                '<button class="sd" data-k="' + e(g.key) + '">Show Details</button></div></div>';
+        },
+
+        passes: function (g) {
+            var q = this.q, self = this;
+            if (q.date && g.dep < q.date) { return false; }
+            if (q.airline && g.airline !== q.airline) { return false; }
+            if (q.sector && g.sector !== q.sector) { return false; }
+            if (q.mk && !g.opts.some(function (o) { return o.mk === q.mk; })) { return false; }
+            if (q.md && !g.opts.some(function (o) { return o.md === q.md; })) { return false; }
+            if (q.text) {
+                var hay = (g.airline + ' ' + g.sector + ' ' + g.out.concat(g.inn).map(function (l) { return (l.flightCode || '') + (l.flightNo || ''); }).join(' ') + ' ' + g.opts.map(function (o) { return o.mk + ' ' + o.md; }).join(' ')).toLowerCase();
+                if (hay.indexOf(q.text.toLowerCase()) < 0) { return false; }
+            }
+            return true;
+        },
+
+        draw: function () {
+            var self = this, e = this.esc.bind(this), q = this.q;
+            var uniq = function (f) { var a = []; self.cards.forEach(function (g) { f(g).forEach(function (x) { if (x && a.indexOf(x) < 0) { a.push(x); } }); }); return a.sort(); };
+            var opt = function (list, cur, ph) { return '<option value="">' + ph + '</option>' + list.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + e(x) + '</option>'; }).join(''); };
+            var list = this.cards.filter(function (g) { return self.passes(g); });
+            var h = '<div class="hero"><div><h2>Umrah Packages</h2><p>Live Umrah packages with flights, hotels and seats open right now.</p></div><div class="cnt"><b>' + this.cards.length + '</b><small>LIVE PACKAGES</small></div></div>' +
+                '<div class="fb"><input type="date" data-q="date" title="Departing from" value="' + e(q.date) + '"><input data-q="text" placeholder="Search by Keyword" value="' + e(q.text) + '">' +
+                '<select data-q="sector">' + opt(uniq(function (g) { return [g.sector]; }), q.sector, 'Sector') + '</select>' +
+                '<select data-q="airline">' + opt(uniq(function (g) { return [g.airline]; }), q.airline, 'Airline') + '</select>' +
+                '<select data-q="mk">' + opt(uniq(function (g) { return g.opts.map(function (o) { return o.mk; }); }), q.mk, 'Hotel Makkah') + '</select>' +
+                '<select data-q="md">' + opt(uniq(function (g) { return g.opts.map(function (o) { return o.md; }); }), q.md, 'Hotel Madina') + '</select>' +
+                '<button class="clr" data-act="clear"><i class="fas fa-times-circle"></i> Clear Filters</button></div>' +
+                (list.length ? list.map(function (g) { return self.cardHtml(g); }).join('') : '<div class="em">No packages found.</div>');
+            var $r = this.$el.find('.hk-up').html(h);
+            $r.find('[data-q]').on('change', function () { self.q[$(this).data('q')] = $(this).val(); self.draw(); });
+            $r.find('input[data-q="text"]').off('change').on('keyup', function (ev) { if (ev.key === 'Enter') { self.q.text = $(this).val(); self.draw(); } }).on('change', function () { self.q.text = $(this).val(); self.draw(); });
+            $r.find('[data-act="clear"]').on('click', function () { self.q = {date: '', text: '', sector: '', airline: '', mk: '', md: ''}; self.draw(); });
+            $r.find('.sd').on('click', function () { self.details($(this).data('k')); });
+        },
+
+        details: function (key) {
+            var g = this.cards.filter(function (x) { return x.key === key; })[0]; if (!g) { return; }
+            var e = this.esc.bind(this), self = this, q = this.q;
+            var opts = g.opts.filter(function (o) { return (!q.mk || o.mk === q.mk) && (!q.md || o.md === q.md); });
+            var rows = opts.map(function (o) {
+                var mk = e(o.mk) + (o.mk2 ? ' / ' + e(o.mk2) : '');
+                return '<tr><td class="hn"><i class="fas fa-kaaba"></i>' + mk + '<small>' + e(o.mkD) + ' &nbsp; ' + (o.mkN + o.mk2N) + ' Nights</small></td>' +
+                    '<td class="hn"><i class="fas fa-mosque"></i>' + e(o.md) + '<small>' + e(o.mdD) + ' &nbsp; ' + o.mdN + ' Nights</small></td>' +
+                    '<td class="p">' + self.nf(o.S) + '</td><td class="p">' + self.nf(o.Q) + '</td><td class="p">' + self.nf(o.T) + '</td><td class="p">' + self.nf(o.D) + '</td></tr>';
+            }).join('');
+            var now = new Date(), mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], hh = now.getHours() % 12 || 12;
+            var gen = 'Generated ' + now.getDate() + ' ' + mo[now.getMonth()] + ' ' + now.getFullYear() + ', ' + (hh < 10 ? '0' : '') + hh + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes() + (now.getHours() >= 12 ? ' PM' : ' AM');
+            $('#hk-pd').remove();
+            var $m = $('<div id="hk-pd"><div class="bx"><div class="bar"><button class="pp"><i class="fas fa-print"></i> Print / Save PDF</button><button class="cl"><i class="fas fa-times"></i> Close</button></div>' +
+                this.cardHtml(g) +
+                '<div class="ps"><span class="t">Per Person Price (Includes Visa, Ticket, Accommodation &amp; Transport)</span><span class="ln"></span>' +
+                (g.child ? '<span class="ch">Child Without Bed: ' + this.nf(g.child) + '</span>' : '') + (g.infant ? '<span class="ch">Infant: ' + this.nf(g.infant) + '</span>' : '') + '</div>' +
+                '<table><thead><tr><th class="h">Makkah Hotel</th><th class="h">Madinah Hotel</th><th>Sharing</th><th>Quad</th><th>Triple</th><th>Double</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+                '<div class="gen">' + gen + '</div></div></div>');
+            $m.on('click', '.cl', function () { $m.remove(); });
+            $m.on('click', function (ev) { if (ev.target === $m[0]) { $m.remove(); } });
+            $m.on('click', '.pp', function () { window.print(); });
+            $('body').append($m);
+        },
+    });
+});

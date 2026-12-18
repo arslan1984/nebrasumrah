@@ -1,0 +1,39 @@
+[
+    {
+        "name": "bookingNumber",
+        "link": true
+    },
+    {
+        "name": "voucherNo"
+    },
+    {
+        "name": "guest"
+    },
+    {
+        "name": "hotel"
+    },
+    {
+        "name": "roomNumbers"
+    },
+    {
+        "name": "checkIn"
+    },
+    {
+        "name": "checkInTime"
+    },
+    {
+        "name": "checkOut"
+    },
+    {
+        "name": "checkOutTime"
+    },
+    {
+        "name": "nights"
+    },
+    {
+        "name": "confirmationNumber"
+    },
+    {
+        "name": "bookingStatus"
+    }
+]

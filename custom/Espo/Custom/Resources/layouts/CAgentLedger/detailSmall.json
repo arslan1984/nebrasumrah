@@ -1,0 +1,44 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "entryDate"
+                },
+                {
+                    "name": "entryType"
+                }
+            ],
+            [
+                {
+                    "name": "agent"
+                },
+                {
+                    "name": "voucher"
+                }
+            ],
+            [
+                {
+                    "name": "currency"
+                },
+                {
+                    "name": "payment"
+                }
+            ],
+            [
+                {
+                    "name": "debit"
+                },
+                {
+                    "name": "credit"
+                }
+            ],
+            [
+                {
+                    "name": "narration",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

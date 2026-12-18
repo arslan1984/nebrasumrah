@@ -1,0 +1,52 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "code"
+                }
+            ],
+            [
+                {
+                    "name": "fullTitle"
+                },
+                {
+                    "name": "allowCustomer"
+                }
+            ],
+            [
+                {
+                    "name": "incPaxMovement"
+                },
+                {
+                    "name": "showInCalculator"
+                }
+            ],
+            [
+                {
+                    "name": "bookingModule"
+                },
+                {
+                    "name": "arrivalDescription"
+                }
+            ],
+            [
+                {
+                    "name": "departureDescription"
+                },
+                {
+                    "name": "status"
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

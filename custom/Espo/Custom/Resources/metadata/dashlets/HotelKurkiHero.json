@@ -1,0 +1,26 @@
+{
+    "view": "custom:views/dashlets/hotel-kurki-hero",
+    "aclScope": "CBooking",
+    "options": {
+        "fields": {
+            "title": {
+                "type": "varchar",
+                "required": true
+            }
+        },
+        "defaults": {
+            "title": "Hotel Kurki Overview"
+        },
+        "layout": [
+            {
+                "rows": [
+                    [
+                        {
+                            "name": "title"
+                        }
+                    ]
+                ]
+            }
+        ]
+    }
+}

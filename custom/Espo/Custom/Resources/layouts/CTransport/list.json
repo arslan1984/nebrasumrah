@@ -1,0 +1,39 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "vehicleType",
+        "width": 10
+    },
+    {
+        "name": "serviceType",
+        "width": 14
+    },
+    {
+        "name": "route",
+        "width": 16
+    },
+    {
+        "name": "travelDate",
+        "width": 10
+    },
+    {
+        "name": "pickupTime",
+        "width": 8
+    },
+    {
+        "name": "supplierName"
+    },
+    {
+        "name": "driverName"
+    },
+    {
+        "name": "status",
+        "width": 9
+    },
+    {
+        "name": "voucher"
+    }
+]

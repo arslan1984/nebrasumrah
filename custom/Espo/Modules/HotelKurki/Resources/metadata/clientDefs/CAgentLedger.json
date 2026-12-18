@@ -1,0 +1,9 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-book",
+    "color": "#0a2c55",
+    "filterList": [
+        "invoices",
+        "receipts"
+    ]
+}

@@ -1,0 +1,27 @@
+[
+    {
+        "name": "entryDate",
+        "width": 10
+    },
+    {
+        "name": "name",
+        "link": true,
+        "width": 9
+    },
+    {
+        "name": "accountCode",
+        "width": 6
+    },
+    {
+        "name": "accountName",
+        "width": 16
+    },
+    {
+        "name": "partyName",
+        "width": 14
+    },
+    {
+        "name": "narration",
+        "width": 40
+    }
+]

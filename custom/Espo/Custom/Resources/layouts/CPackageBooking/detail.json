@@ -1,0 +1,70 @@
+[
+  {
+    "rows": [
+      [
+        {
+          "name": "name"
+        },
+        {
+          "name": "status"
+        }
+      ],
+      [
+        {
+          "name": "agent"
+        },
+        {
+          "name": "package"
+        },
+        {
+          "name": "roe"
+        }
+      ],
+      [
+        {
+          "name": "seats"
+        },
+        {
+          "name": "holdExpiry"
+        }
+      ],
+      [
+        {
+          "name": "totalAmount"
+        },
+        {
+          "name": "paidAmount"
+        },
+        {
+          "name": "paymentMethod"
+        }
+      ],
+      [
+        {
+          "name": "paymentStatus"
+        },
+        false
+      ],
+      [
+        {
+          "name": "totalPkr"
+        },
+        {
+          "name": "totalSar"
+        }
+      ],
+      [
+        {
+          "name": "passengers",
+          "fullWidth": true
+        }
+      ],
+      [
+        {
+          "name": "remarks",
+          "fullWidth": true
+        }
+      ]
+    ]
+  }
+]

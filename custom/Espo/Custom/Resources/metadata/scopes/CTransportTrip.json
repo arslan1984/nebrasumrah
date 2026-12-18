@@ -1,0 +1,16 @@
+{
+ "entity": true,
+ "layouts": false,
+ "tab": true,
+ "acl": true,
+ "customizable": false,
+ "importable": true,
+ "stream": false,
+ "notifications": false,
+ "disabled": false,
+ "type": "Base",
+ "module": "Custom",
+ "object": true,
+ "isCustom": true,
+ "iconClass": "fas fa-route"
+}

@@ -1,0 +1,9 @@
+{
+  "fields": {
+    "seatsBooked": "Booked (incl. held)",
+    "seatsHeld": "On Hold",
+    "seatsLeft": "Seats Left",
+    "amountPaid": "Amount Paid",
+    "amountDue": "Amount Due"
+  }
+}

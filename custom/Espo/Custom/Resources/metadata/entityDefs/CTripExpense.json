@@ -1,0 +1,77 @@
+{
+ "fields": {
+  "name": {
+   "type": "varchar",
+   "maxLength": 150
+  },
+  "trip": {
+   "type": "link",
+   "required": true
+  },
+  "expenseType": {
+   "type": "enum",
+   "required": true,
+   "options": [
+    "FUEL",
+    "TYRE PUNCTURE / REPAIR",
+    "VEHICLE REPAIR",
+    "TOLL",
+    "PARKING",
+    "DRIVER ALLOWANCE / FOOD",
+    "WASHING",
+    "FINE",
+    "OTHER"
+   ],
+   "default": "OTHER"
+  },
+  "amount": {
+   "type": "float",
+   "required": true,
+   "min": 0
+  },
+  "expenseDate": {
+   "type": "date"
+  },
+  "note": {
+   "type": "text",
+   "rowsMin": 2
+  },
+  "receipt": {
+   "type": "image",
+   "previewSize": "medium"
+  },
+  "addedFrom": {
+   "type": "varchar",
+   "maxLength": 20,
+   "readOnly": true
+  },
+  "createdAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "createdBy": {
+   "type": "link",
+   "readOnly": true,
+   "view": "views/fields/user"
+  }
+ },
+ "links": {
+  "trip": {
+   "type": "belongsTo",
+   "entity": "CTransportTrip",
+   "foreign": "expenses"
+  },
+  "createdBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  }
+ },
+ "collection": {
+  "orderBy": "createdAt",
+  "order": "desc",
+  "textFilterFields": [
+   "name",
+   "note"
+  ]
+ }
+}

@@ -1,0 +1,149 @@
+{
+    "fields": {
+        "name": {
+            "type": "varchar",
+            "required": true,
+            "maxLength": 255
+        },
+        "description": {
+            "type": "text"
+        },
+        "assignedUser": {
+            "type": "link",
+            "link": "assignedUser",
+            "source": "assignedUser"
+        },
+        "teams": {
+            "type": "linkMultiple",
+            "link": "teams",
+            "source": "teams"
+        },
+        "passportNumber": {
+            "type": "varchar",
+            "maxLength": 255,
+            "isCustom": true
+        },
+        "nationality": {
+            "type": "varchar",
+            "maxLength": 255,
+            "isCustom": true
+        },
+        "phone": {
+            "type": "varchar",
+            "maxLength": 255,
+            "isCustom": true
+        },
+        "email": {
+            "type": "email",
+            "isCustom": true
+        },
+        "address": {
+            "type": "text",
+            "isCustom": true
+        },
+        "serialNo": {
+            "type": "int",
+            "min": 1,
+            "max": 9999,
+            "isCustom": true
+        },
+        "gender": {
+            "type": "enum",
+            "options": [
+                "Male",
+                "Female"
+            ],
+            "style": {
+                "Male": null,
+                "Female": null
+            },
+            "isCustom": true
+        },
+        "paxType": {
+            "type": "enum",
+            "options": [
+                "Adult",
+                "Child",
+                "Infant"
+            ],
+            "style": {
+                "Adult": null,
+                "Child": null,
+                "Infant": null
+            },
+            "isCustom": true
+        },
+        "bed": {
+            "type": "enum",
+            "options": [
+                "Yes",
+                "No"
+            ],
+            "style": {
+                "Yes": null,
+                "No": null
+            },
+            "isCustom": true,
+            "default": "Yes"
+        },
+        "groupNo": {
+            "type": "varchar",
+            "maxLength": 100,
+            "isCustom": true
+        },
+        "visaStatus": {
+            "type": "enum",
+            "options": [
+                "Yes",
+                "No"
+            ],
+            "style": {
+                "Yes": null,
+                "No": null
+            },
+            "isCustom": true
+        },
+        "ticketNumber": {
+            "type": "varchar",
+            "maxLength": 255,
+            "isCustom": true
+        },
+        "pnr": {
+            "type": "varchar",
+            "maxLength": 255,
+            "isCustom": true
+        },
+        "bookings": {
+            "type": "linkMultiple",
+            "relationName": "guestBookings",
+            "foreign": "guest",
+            "foreignEntityType": "CBooking",
+            "entity": "CBooking",
+            "link": "bookings"
+        }
+    },
+    "relationships": {
+        "bookings": {
+            "type": "hasMany",
+            "foreign": "guest",
+            "entity": "CBooking",
+            "foreignEntity": "CBooking"
+        }
+    },
+    "collection": {
+        "orderBy": "voucherNo",
+        "order": "desc",
+        "textFilterFields": [
+            "name",
+            "passportNumber",
+            "voucherNo",
+            "bookingNo",
+            "familyHead",
+            "groupNo",
+            "id"
+        ],
+        "fullTextSearch": false,
+        "countDisabled": false
+    },
+    "optimisticConcurrencyControl": false
+}

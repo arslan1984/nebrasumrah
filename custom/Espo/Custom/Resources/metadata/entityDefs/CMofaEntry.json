@@ -1,0 +1,287 @@
+{
+    "fields": {
+        "name": {
+            "type": "varchar",
+            "maxLength": 200,
+            "required": true,
+            "pattern": "$noBadCharacters"
+        },
+        "givenName": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "fatherName": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "mutamerCode": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "gender": {
+            "type": "enum",
+            "options": [
+                "",
+                "Male",
+                "Female"
+            ],
+            "default": ""
+        },
+        "nationality": {
+            "type": "varchar",
+            "maxLength": 100
+        },
+        "passportNumber": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "passportExpiryDate": {
+            "type": "date"
+        },
+        "agentNumber": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "subAgentCode": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "agentName": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "subAgentName": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "agentCountry": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "groupName": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "groupNumber": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "entryDate": {
+            "type": "date"
+        },
+        "entryTime": {
+            "type": "varchar",
+            "maxLength": 8
+        },
+        "arrivalFlightNumber": {
+            "type": "varchar",
+            "maxLength": 20
+        },
+        "entryPort": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "exitDate": {
+            "type": "date"
+        },
+        "exitTime": {
+            "type": "varchar",
+            "maxLength": 8
+        },
+        "departureFlightNumber": {
+            "type": "varchar",
+            "maxLength": 20
+        },
+        "exitPort": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "numberOfStayDays": {
+            "type": "int",
+            "view": "custom:views/fields/live-stay-days"
+        },
+        "programDuration": {
+            "type": "int"
+        },
+        "borderNumber": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "visaNumber": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "visaIssueDate": {
+            "type": "datetime"
+        },
+        "visaType": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "mofaNumber": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "mutamerStatus": {
+            "type": "varchar",
+            "maxLength": 60
+        },
+        "exitStatus": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "individualUmrahB2c": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "currentlyInKingdom": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "periodOfStay": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "visaExtension": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "umrahPermitIssuance": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "additionalGardenPermitIssuance": {
+            "type": "varchar",
+            "maxLength": 40
+        },
+        "importBatch": {
+            "type": "varchar",
+            "maxLength": 200
+        },
+        "importedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "hotelVoucher": {
+            "type": "link"
+        },
+        "createdAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "modifiedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "createdBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "modifiedBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "groupPackage": {
+            "type": "link"
+        },
+        "importRun": {
+            "type": "varchar",
+            "maxLength": 40,
+            "readOnly": true
+        },
+        "missingFromLatest": {
+            "type": "bool",
+            "default": false,
+            "readOnly": true
+        },
+        "mutamerName": {
+            "type": "varchar",
+            "maxLength": 200,
+            "readOnly": true,
+            "isCustom": true
+        },
+        "shortName": {
+            "type": "varchar",
+            "maxLength": 200,
+            "pattern": "$noBadCharacters"
+        },
+        "nameCheck": {
+            "type": "bool",
+            "default": false,
+            "readOnly": true
+        },
+        "age": {
+            "type": "int",
+            "min": 0,
+            "max": 120
+        }
+    },
+    "links": {
+        "hotelVoucher": {
+            "type": "belongsTo",
+            "entity": "CHotelVoucher",
+            "foreign": "mofaEntries"
+        },
+        "createdBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "modifiedBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "groupPackage": {
+            "type": "belongsTo",
+            "entity": "CGroupPackage",
+            "foreign": "mofaEntries"
+        }
+    },
+    "collection": {
+        "orderBy": "entryDate",
+        "order": "desc",
+        "textFilterFields": [
+            "mutamerName",
+            "name",
+            "mutamerCode",
+            "passportNumber",
+            "visaNumber",
+            "mofaNumber",
+            "groupNumber",
+            "groupName",
+            "borderNumber",
+            "agentName",
+            "subAgentName"
+        ]
+    },
+    "indexes": {
+        "mutamerCode": {
+            "columns": [
+                "mutamerCode",
+                "deleted"
+            ]
+        },
+        "groupNumber": {
+            "columns": [
+                "groupNumber",
+                "deleted"
+            ]
+        },
+        "passportNumber": {
+            "columns": [
+                "passportNumber"
+            ]
+        },
+        "visaNumber": {
+            "columns": [
+                "visaNumber"
+            ]
+        },
+        "mofaNumber": {
+            "columns": [
+                "mofaNumber"
+            ]
+        }
+    }
+}

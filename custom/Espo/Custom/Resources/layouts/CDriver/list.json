@@ -1,0 +1,17 @@
+[
+ {
+  "name": "name"
+ },
+ {
+  "name": "phone"
+ },
+ {
+  "name": "vehicle"
+ },
+ {
+  "name": "vendor"
+ },
+ {
+  "name": "isActive"
+ }
+]

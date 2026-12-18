@@ -1,0 +1,187 @@
+
+/* HKB32 - Package Bookings: red NEW number under Manage Packages, AGENT / DC tag on every booking, filter chips, and "seen" when opened */
+(function () {
+    'use strict';
+    var count = 0, busy = false, rows = null, rowsAt = 0, loading = false, seen = {}, mode = 'all', wo = null, woAt = 0, woLoading = false, wid = null, widAt = 0, widLoading = false;
+
+    function css() {
+        if (document.getElementById('hk-bn-css')) { return; }
+        var s = document.createElement('style');
+        s.id = 'hk-bn-css';
+        s.textContent = '.hk-bn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e11d2e;color:#fff;font:700 11px/18px "Segoe UI",Inter,system-ui,Arial,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.25);vertical-align:middle}.hk-bn[hidden]{display:none}.hk-bn-g{position:absolute!important;right:30px;top:50%;margin:-9px 0 0 0!important}' +
+            '.hk-src{display:inline-block;border-radius:99px;padding:1px 9px;margin-right:6px;font:800 10px/16px "Segoe UI",Arial,sans-serif;letter-spacing:.05em;vertical-align:middle}.hk-src.ag{background:#0a2c55;color:#f3d98b}.hk-src.dc{background:#fff0c9;color:#7a5a12;border:1px solid #d9b25f}' +
+            '.hk-newtag{display:inline-block;background:#e11d2e;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;font:800 10px/16px "Segoe UI",Arial,sans-serif;vertical-align:middle}tr.hk-newrow>td{background:#fdecea!important}tr.hk-newrow>td:first-child{box-shadow:inset 4px 0 0 #e11d2e}' +
+            '#hk-wo{background:#fff;border:1px solid #d9b25f;border-radius:10px;margin:0 0 12px;overflow:hidden}#hk-wo .h{background:#0a2c55;color:#f3d98b;padding:7px 12px;font:800 11px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.06em}#hk-wo table{width:100%;border-collapse:collapse;font-size:13px}#hk-wo td{padding:7px 12px;border-bottom:1px solid #eee}#hk-wo th{background:#0a2c55;color:#f3d98b;text-align:left;padding:8px 12px;font:800 12px/1 Arial,sans-serif;letter-spacing:.04em;border-top:1px solid #1d4478}#hk-wo tr.n td{background:#fdecea}#hk-wo tr.n td:first-child{box-shadow:inset 4px 0 0 #e11d2e}#hk-wo a{font-weight:700;color:#0a2c55}#hk-leadnote{background:#fff8e8;border:1px solid #efe3c3;border-radius:8px;padding:7px 12px;margin:0 0 10px;color:#7a5a12;font-size:12px;font-weight:600}#hk-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}#hk-chips button{border:1px solid #d9b25f;background:#fff;color:#0a2c55;border-radius:99px;padding:5px 14px;font-weight:700;font-size:12px;cursor:pointer}#hk-chips button.on{background:linear-gradient(135deg,#f6e0a0,#d2a948);border-color:#d2a948}';
+        document.head.appendChild(s);
+    }
+
+    function tagOf(n) {
+        n = String(n || '').toUpperCase();
+        if (/^WEBSITE\b/.test(n)) { return ['DC · WEBSITE', 'dc', 'dc']; }
+        if (n === 'DIRECT CUSTOMERS') { return ['DC', 'dc', 'dc']; }
+        return ['AGENT', 'ag', 'agent'];
+    }
+
+    function navLinks() { return document.querySelectorAll('#navbar a[href="#CPackageBooking"], .navbar a[href="#CPackageBooking"]'); }
+
+    function paint() {
+        css();
+        navLinks().forEach(function (a) {
+            var b = a.querySelector('.hk-bn');
+            if (!b) { b = document.createElement('span'); b.className = 'hk-bn'; b.title = 'New package bookings nobody has opened yet'; a.appendChild(b); }
+            b.textContent = count > 99 ? '99+' : String(count);
+            b.hidden = count < 1;
+        });
+        var hdr = null;
+        document.querySelectorAll('#navbar button, #navbar a, .navbar button, .navbar a').forEach(function (el) {
+            if (!hdr && el.getAttribute('href') !== '#CPackageBooking' && /^\s*Manage Packages\s*$/i.test(el.textContent.replace(/\d+\s*$/, ''))) { hdr = el; }
+        });
+        document.querySelectorAll('.hk-bn-g').forEach(function (x) { if (!hdr || !hdr.contains(x)) { x.remove(); } });
+        if (hdr) {
+            var g = hdr.querySelector('.hk-bn-g');
+            if (!g) {
+                g = document.createElement('span'); g.className = 'hk-bn hk-bn-g'; g.title = 'New package bookings nobody has opened yet';
+                if (getComputedStyle(hdr).position === 'static') { hdr.style.position = 'relative'; }
+                hdr.appendChild(g);
+            }
+            g.textContent = count > 99 ? '99+' : String(count);
+            g.hidden = count < 1;
+        }
+    }
+
+    function refresh() {
+        if (busy || document.hidden || !window.Espo || !Espo.Ajax || !navLinks().length) { return; }
+        busy = true;
+        var a = Espo.Ajax.getRequest('CPackageBooking', {maxSize: 1, select: 'id', where: [{type: 'isNull', attribute: 'seenAt'}]}).then(function (r) { return (r && +r.total) || 0; }, function () { return 0; });
+        var b = Espo.Ajax.getRequest('Lead', {maxSize: 1, select: 'id', where: [{type: 'isNull', attribute: 'seenAt'}, {type: 'startsWith', attribute: 'description', value: 'WEBSITE '}]}).then(function (r) { return (r && +r.total) || 0; }, function () { return 0; });
+        Promise.all([a, b]).then(function (v) { count = v[0] + v[1]; paint(); }).then(function () { busy = false; });
+    }
+
+    function chips() {
+        var host = document.querySelector('.list-container');
+        if (!host || document.getElementById('hk-chips')) { return; }
+        var d = document.createElement('div');
+        d.id = 'hk-chips';
+        [['all', 'ALL'], ['agent', 'FROM AGENTS'], ['dc', 'FROM DC (WEBSITE)'], ['new', 'NEW ONLY']].forEach(function (c) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = c[1]; b.setAttribute('data-m', c[0]);
+            if (c[0] === mode) { b.className = 'on'; }
+            b.addEventListener('click', function () {
+                mode = c[0];
+                d.querySelectorAll('button').forEach(function (x) { x.className = x.getAttribute('data-m') === mode ? 'on' : ''; });
+                apply();
+            });
+            d.appendChild(b);
+        });
+        host.parentNode.insertBefore(d, host);
+    }
+
+    function money(v) { return 'PKR ' + Math.round(+v || 0).toLocaleString('en-US'); }
+    function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+
+    /* website orders (kept as Leads until the seats are held): shown here, tagged DC */
+    function woPanel() {
+        var host = document.querySelector('.list-container');
+        if (!host) { return; }
+        var p = document.getElementById('hk-wo');
+        if (!wo || !wo.length) { if (p) { p.remove(); } return; }
+        var sig = wo.map(function (x) { return x.id + (x.seenAt ? 's' : 'n'); }).join(',') + '|' + mode;
+        if (p && p.getAttribute('data-sig') === sig) { return; }
+        if (!p) { p = document.createElement('div'); p.id = 'hk-wo'; host.parentNode.insertBefore(p, document.getElementById('hk-chips') ? document.getElementById('hk-chips').nextSibling : host); }
+        p.setAttribute('data-sig', sig);
+        var list = wo.filter(function (x) { return mode === 'all' || mode === 'dc' || (mode === 'new' && !x.seenAt); });
+        p.style.display = (mode === 'agent' || !list.length) ? 'none' : '';
+        p.innerHTML = '<div class="h">WEBSITE ORDERS &middot; DIRECT CUSTOMERS &middot; SEATS NOT HELD YET</div><table style="table-layout:fixed"><colgroup><col style="width:17%"><col style="width:24%"><col style="width:25%"><col style="width:14%"><col style="width:12%"><col style="width:8%"></colgroup><thead><tr><th>FROM</th><th>CUSTOMER</th><th>PACKAGE</th><th>AMOUNT</th><th>DATE</th><th></th></tr></thead><tbody>' + list.map(function (x) {
+            var pk = x.cMktPackage || '';
+            return '<tr class="' + (x.seenAt ? '' : 'n') + '"><td><span class="hk-src dc">DC · WEBSITE</span>' + (x.seenAt ? '' : '<span class="hk-newtag">NEW</span>') + '</td><td><b>' + esc(x.name) + '</b><br><small>' + esc(x.phoneNumber || x.cMktPhone || '') + '</small></td><td>' + esc(pk) + '</td><td>' + (x.cMktValue ? money(x.cMktValue) : '') + '</td><td>' + esc((x.createdAt || '').slice(0, 10)) + '</td><td><a href="#Lead/view/' + esc(x.id) + '">OPEN</a></td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    /* the Leads list ("Agent Applications") keeps only real sign-ups: website orders are hidden there */
+    function leadList() {
+        if (!/^#Lead(\/list.*)?$/.test(location.hash)) { return; }
+        var trs = document.querySelectorAll('tr.list-row[data-id]');
+        if (!trs.length) { return; }
+        css();
+        if ((!wid || Date.now() - widAt > 15000) && !widLoading) {
+            widLoading = true;
+            Espo.Ajax.getRequest('Lead', {maxSize: 200, select: 'id', where: [{type: 'or', value: [{type: 'startsWith', attribute: 'description', value: 'WEBSITE '}, {type: 'startsWith', attribute: 'description', value: 'UNFINISHED WEBSITE'}]}]}).then(function (r) {
+                wid = {}; (r.list || []).forEach(function (x) { wid[x.id] = 1; }); widAt = Date.now(); widLoading = false;
+            }).catch(function () { widLoading = false; widAt = Date.now(); });
+        }
+        var hidden = 0;
+        trs.forEach(function (tr) { if (wid && wid[tr.getAttribute('data-id')]) { tr.style.display = 'none'; hidden++; } });
+        var host = document.querySelector('.list-container');
+        if (host && hidden && !document.getElementById('hk-leadnote')) {
+            var n = document.createElement('div'); n.id = 'hk-leadnote';
+            n.textContent = 'Website orders are not listed here. They are under Manage Packages → Package Bookings, tagged DC · WEBSITE.';
+            host.parentNode.insertBefore(n, host);
+        }
+    }
+
+    function apply() {
+        document.querySelectorAll('tr.list-row[data-id]').forEach(function (tr) {
+            var s = tr.getAttribute('data-hk-src'), n = tr.classList.contains('hk-newrow');
+            var show = mode === 'all' || (mode === 'agent' && s === 'agent') || (mode === 'dc' && s === 'dc') || (mode === 'new' && n);
+            tr.style.display = show ? '' : 'none';
+        });
+        var pp = document.getElementById('hk-wo'); if (pp) { pp.removeAttribute('data-sig'); woPanel(); }
+    }
+
+    function paintRows() {
+        document.querySelectorAll('tr.list-row[data-id]').forEach(function (tr) {
+            var x = rows && rows[tr.getAttribute('data-id')];
+            if (!x) { return; }
+            var sig = (x.seenAt ? 's' : 'n') + '|' + (x.agentName || '');
+            if (tr.getAttribute('data-hkb') === sig) { return; }
+            tr.setAttribute('data-hkb', sig);
+            var cell = tr.querySelector('td.cell[data-name="name"]') || tr.querySelector('td.cell');
+            if (!cell) { return; }
+            cell.querySelectorAll('.hk-src,.hk-newtag').forEach(function (e) { e.remove(); });
+            var t = tagOf(x.agentName);
+            cell.insertAdjacentHTML('afterbegin', '<span class="hk-src ' + t[1] + '">' + t[0] + '</span>');
+            if (!x.seenAt) { cell.insertAdjacentHTML('beforeend', '<span class="hk-newtag">NEW</span>'); }
+            tr.classList.toggle('hk-newrow', !x.seenAt);
+            tr.setAttribute('data-hk-src', t[2]);
+        });
+        apply();
+    }
+
+    function deco() {
+        if (!window.Espo || !Espo.Ajax) { return; }
+        leadList();
+        var ml = location.hash.match(/^#Lead\/view\/([^\/?]+)/);
+        if (ml && !seen['L' + ml[1]]) {
+            seen['L' + ml[1]] = 1;
+            Espo.Ajax.postRequest('HkSeen/Lead/' + ml[1]).then(function () { wo = null; woAt = 0; refresh(); }).catch(function (x) { if (x) { x.errorIsHandled = true; } });
+        }
+        var m = location.hash.match(/^#CPackageBooking\/view\/([^\/?]+)/);
+        if (m && !seen[m[1]]) {
+            seen[m[1]] = 1;
+            Espo.Ajax.postRequest('HkSeen/' + m[1]).then(function () { if (rows && rows[m[1]]) { rows[m[1]].seenAt = 'now'; } refresh(); }).catch(function (x) { if (x) { x.errorIsHandled = true; } });
+        }
+        if (!/^#CPackageBooking(\/list.*)?$/.test(location.hash)) { return; }
+        if (!document.querySelector('tr.list-row[data-id]')) { return; }
+        css(); chips();
+        if ((!rows || Date.now() - rowsAt > 15000) && !loading) {
+            loading = true;
+            Espo.Ajax.getRequest('CPackageBooking', {maxSize: 200, orderBy: 'createdAt', order: 'desc', select: 'agentName,seenAt'}).then(function (r) {
+                rows = {}; (r.list || []).forEach(function (x) { rows[x.id] = x; }); rowsAt = Date.now(); loading = false; paintRows();
+            }).catch(function () { loading = false; rowsAt = Date.now(); });
+        }
+        if ((!wo || Date.now() - woAt > 15000) && !woLoading) {
+            woLoading = true;
+            Espo.Ajax.getRequest('Lead', {maxSize: 30, orderBy: 'createdAt', order: 'desc', select: 'name,phoneNumber,cMktPhone,cMktPackage,cMktValue,seenAt,createdAt', where: [{type: 'startsWith', attribute: 'description', value: 'WEBSITE '}]}).then(function (r) {
+                wo = r.list || []; woAt = Date.now(); woLoading = false; woPanel();
+            }).catch(function () { woLoading = false; woAt = Date.now(); });
+        }
+        paintRows(); woPanel();
+    }
+
+    setInterval(deco, 700);
+    setInterval(refresh, 60000);
+    window.addEventListener('hashchange', function () { setTimeout(refresh, 800); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { refresh(); } });
+    setTimeout(refresh, 3000);
+    new MutationObserver(function () { if (navLinks().length && !document.querySelector('.hk-bn')) { paint(); refresh(); } }).observe(document.documentElement, {childList: true, subtree: true});
+}());

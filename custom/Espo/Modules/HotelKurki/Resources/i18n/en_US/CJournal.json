@@ -1,0 +1,20 @@
+{
+    "fields": {
+        "name": "Journal No",
+        "entryDate": "Date",
+        "accountCode": "Account Code",
+        "accountName": "Account",
+        "partyType": "Party Type",
+        "partyName": "Party",
+        "currency": "Currency",
+        "debit": "Debit",
+        "credit": "Credit",
+        "narration": "Narration",
+        "postingKey": "Posting Key",
+        "voucherName": "Voucher"
+    },
+    "links": {},
+    "options": {},
+    "labels": {},
+    "presetFilters": {}
+}

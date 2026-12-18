@@ -1,0 +1,40 @@
+{
+    "fields": {
+        "agentCode": "Agent Code",
+        "companyName": "Company Name",
+        "contactPerson": "Contact Person",
+        "phone": "Phone",
+        "email": "Email",
+        "commission": "Commission",
+        "commissionCurrency": "Commission (Currency)",
+        "commissionConverted": "Commission (Converted)",
+        "agentStatus": "Agent Status",
+        "notes": "Notes",
+        "portalGroups": "Live Groups",
+        "portalPackages": "Umrah Packages",
+        "portalVouchers": "Travel Vouchers",
+        "portalBooking": "Can Book",
+        "portalUser": "Portal Login",
+        "account": "Company Account",
+        "portalVoucherPending": "Vouchers can be sent as Pending"
+    },
+    "links": [],
+    "labels": {
+        "Create CTravelAgent": "Create Travel Agent"
+    },
+    "options": {
+        "agentStatus": {
+            "Active Inactive Suspended": "Active Inactive Suspended",
+            "Active": "Active",
+            "Inactive": "Inactive",
+            "Suspended": "Suspended"
+        }
+    },
+    "tooltips": {
+        "portalGroups": "Agent sees Live Groups and their group bookings in the portal.",
+        "portalPackages": "Agent sees Live Umrah Packages and their package bookings.",
+        "portalVouchers": "Agent can make and cancel (until approved) their own travel vouchers.",
+        "portalBooking": "Agent can book seats. Off = view only.",
+        "portalVoucherPending": "Off: the agent can only save vouchers as Draft. On: the agent may also set Pending. Approving is always done by the office."
+    }
+}

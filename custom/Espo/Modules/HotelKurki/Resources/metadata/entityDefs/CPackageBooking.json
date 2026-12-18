@@ -1,0 +1,77 @@
+{
+    "fields": {
+        "stage": {
+            "type": "enum",
+            "options": [
+                "UR",
+                "UB",
+                "TV"
+            ],
+            "default": "UR",
+            "readOnly": true
+        },
+        "flowStatus": {
+            "type": "enum",
+            "options": [
+                "Reserved",
+                "Awaiting Passenger Details",
+                "Pending Review",
+                "Final Draft",
+                "Pending Financial Clearance",
+                "Visa Processing",
+                "Awaiting Corrections",
+                "Confirmed for Travel",
+                "Travel Voucher Issued",
+                "Expired",
+                "Cancelled"
+            ],
+            "default": "Reserved",
+            "readOnly": true,
+            "style": {
+                "Reserved": "primary",
+                "Awaiting Passenger Details": "warning",
+                "Pending Review": "danger",
+                "Final Draft": "warning",
+                "Pending Financial Clearance": "danger",
+                "Visa Processing": "danger",
+                "Awaiting Corrections": "warning",
+                "Confirmed for Travel": "success",
+                "Travel Voucher Issued": "success",
+                "Expired": "default",
+                "Cancelled": "danger"
+            }
+        },
+        "submittedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "reviewNote": {
+            "type": "text",
+            "readOnly": true,
+            "layoutAvailabilityList": [],
+            "massUpdateDisabled": true,
+            "importDisabled": true
+        },
+        "departments": {
+            "type": "text",
+            "readOnly": true,
+            "layoutAvailabilityList": [],
+            "massUpdateDisabled": true,
+            "importDisabled": true
+        },
+        "reviewLog": {
+            "type": "text",
+            "readOnly": true,
+            "layoutAvailabilityList": [],
+            "massUpdateDisabled": true,
+            "importDisabled": true
+        },
+        "spaceHold": {
+            "type": "text",
+            "readOnly": true,
+            "layoutAvailabilityList": [],
+            "massUpdateDisabled": true,
+            "importDisabled": true
+        }
+    }
+}

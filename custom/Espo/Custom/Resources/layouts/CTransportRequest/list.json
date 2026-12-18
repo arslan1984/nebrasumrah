@@ -1,0 +1,23 @@
+[
+ {
+  "name": "name"
+ },
+ {
+  "name": "pax"
+ },
+ {
+  "name": "route"
+ },
+ {
+  "name": "travelDate"
+ },
+ {
+  "name": "travelTime"
+ },
+ {
+  "name": "status"
+ },
+ {
+  "name": "trip"
+ }
+]

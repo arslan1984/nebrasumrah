@@ -1,0 +1,19 @@
+{
+    "fields": {
+        "roomNumbers": "Room Numbers",
+        "rooms": "Rooms",
+        "departureFlight": "Departure Flight",
+        "returnFlight": "Return Flight",
+        "transporterType": "Transporter Type",
+        "transportDescription": "Transport Description",
+        "transporterName": "Transporter Name",
+        "guests": "Guests",
+        "searchKeys": "Search Text",
+        "hotelVoucher": "Travel Voucher"
+    },
+    "links": {
+        "rooms": "Rooms",
+        "guests": "Guests",
+        "hotelVoucher": "Travel Voucher"
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "fields": {
+        "cCanConfirmTravel": {
+            "type": "bool",
+            "default": false,
+            "massUpdateDisabled": true,
+            "importDisabled": true
+        }
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "fields": {
+        "iata": "IATA",
+        "creditLimit": "Credit Limit",
+        "creditDays": "Credit Days",
+        "openingBalancePkr": "Opening Balance PKR (+ agent owes / − we owe)",
+        "openingBalanceSar": "Opening Balance SAR (+ agent owes / − we owe)",
+        "openingDate": "Opening Balance Date",
+        "balancePkr": "Balance PKR (receivable)",
+        "balanceSar": "Balance SAR (receivable)",
+        "commissionRate": "Commission % (on hotel selling)"
+    }
+}

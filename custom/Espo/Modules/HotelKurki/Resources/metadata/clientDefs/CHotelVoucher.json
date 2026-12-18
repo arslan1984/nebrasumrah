@@ -1,0 +1,35 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-file-invoice",
+    "color": "#d9b25f",
+    "views": {
+        "detail": "custom:views/c-hotel-voucher/detail2",
+        "edit": "custom:views/c-hotel-voucher/edit"
+    },
+    "relationshipPanels": {
+        "transports": {
+            "layout": "listSmall",
+            "view": "views/record/panels/relationship",
+            "orderBy": "travelDate",
+            "orderDirection": "asc",
+            "createButton": true,
+            "selectButton": false
+        }
+    },
+    "sidePanels": {
+        "detail": [
+            {
+                "name": "priceBreakdown",
+                "label": "Price Breakdown",
+                "view": "custom:views/c-hotel-voucher/panels/price-breakdown"
+            }
+        ],
+        "edit": [
+            {
+                "name": "priceBreakdown",
+                "label": "Price Breakdown",
+                "view": "custom:views/c-hotel-voucher/panels/price-breakdown"
+            }
+        ]
+    }
+}

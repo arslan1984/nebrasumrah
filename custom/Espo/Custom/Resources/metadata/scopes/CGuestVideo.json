@@ -1,0 +1,16 @@
+{
+ "entity": true,
+ "layouts": false,
+ "tab": false,
+ "acl": true,
+ "customizable": false,
+ "importable": false,
+ "stream": false,
+ "notifications": false,
+ "disabled": false,
+ "type": "Base",
+ "module": "Custom",
+ "object": true,
+ "isCustom": true,
+ "iconClass": "fas fa-video"
+}

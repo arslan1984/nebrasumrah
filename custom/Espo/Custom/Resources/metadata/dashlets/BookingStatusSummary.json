@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/booking-status-summary",
+    "name": "Booking Status Summary",
+    "description": "Shows current booking status counts.",
+    "iconClass": "fas fa-chart-pie"
+}

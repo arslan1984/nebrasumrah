@@ -1,0 +1,206 @@
+[
+    {
+        "customLabel": "Booking",
+        "rows": [
+            [
+                {
+                    "name": "bookingNumber"
+                },
+                {
+                    "name": "bookingStatus"
+                }
+            ],
+            [
+                {
+                    "name": "guest"
+                },
+                {
+                    "name": "hotel"
+                }
+            ],
+            [
+                {
+                    "name": "voucherNo"
+                },
+                {
+                    "name": "confirmationNumber"
+                }
+            ],
+            [
+                {
+                    "name": "guests",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    },
+    {
+        "customLabel": "Stay",
+        "rows": [
+            [
+                {
+                    "name": "checkIn"
+                },
+                {
+                    "name": "checkInTime"
+                }
+            ],
+            [
+                {
+                    "name": "checkOut"
+                },
+                {
+                    "name": "checkOutTime"
+                }
+            ],
+            [
+                {
+                    "name": "nights"
+                },
+                {
+                    "name": "pax"
+                }
+            ],
+            [
+                {
+                    "name": "room"
+                },
+                {
+                    "name": "roomNumbers"
+                }
+            ],
+            [
+                {
+                    "name": "rooms",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "bedsAssign"
+                },
+                {
+                    "name": "guestCount"
+                }
+            ],
+            [
+                {
+                    "name": "sharingType"
+                },
+                false
+            ]
+        ]
+    },
+    {
+        "customLabel": "Rates & Payment",
+        "rows": [
+            [
+                {
+                    "name": "roomRate"
+                },
+                {
+                    "name": "totalAmount"
+                }
+            ],
+            [
+                {
+                    "name": "amountPaid"
+                },
+                {
+                    "name": "balance"
+                }
+            ],
+            [
+                {
+                    "name": "paymentStatus"
+                },
+                {
+                    "name": "paymentMethod"
+                }
+            ],
+            [
+                {
+                    "name": "rateBuying"
+                },
+                {
+                    "name": "rateSelling"
+                }
+            ]
+        ]
+    },
+    {
+        "customLabel": "Flights",
+        "rows": [
+            [
+                {
+                    "name": "sector"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "departureFlight",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "returnFlight",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    },
+    {
+        "customLabel": "Transport / Services",
+        "rows": [
+            [
+                {
+                    "name": "transporterName"
+                },
+                {
+                    "name": "transporterType"
+                }
+            ],
+            [
+                {
+                    "name": "transportDescription",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    },
+    {
+        "customLabel": "Voucher Details",
+        "rows": [
+            [
+                {
+                    "name": "package"
+                },
+                {
+                    "name": "sector"
+                }
+            ],
+            [
+                {
+                    "name": "passportRef"
+                },
+                {
+                    "name": "contactNumber"
+                }
+            ],
+            [
+                {
+                    "name": "notes",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

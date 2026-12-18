@@ -1,0 +1,14 @@
+{
+  "controller": "custom:controllers/c-package-booking2",
+  "iconClass": "fas fa-ticket-alt",
+  "color": "#d9b25f",
+  "views": {
+    "detail": "custom:views/c-package-booking/detail4"
+  },
+  "filterList": [
+    "onHold"
+  ],
+  "recordViews": {
+    "list": "custom:views/c-package-booking/list-record1"
+  }
+}

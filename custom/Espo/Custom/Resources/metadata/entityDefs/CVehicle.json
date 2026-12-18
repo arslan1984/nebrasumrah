@@ -1,0 +1,71 @@
+{
+ "fields": {
+  "name": {
+   "type": "varchar",
+   "required": true,
+   "maxLength": 100
+  },
+  "plateNo": {
+   "type": "varchar",
+   "maxLength": 30
+  },
+  "vehicleType": {
+   "type": "enum",
+   "options": [
+    "BUS 49 SEATS",
+    "BUS 35 SEATS",
+    "COASTER",
+    "HIACE",
+    "GMC",
+    "CAR"
+   ],
+   "default": "BUS 49 SEATS"
+  },
+  "seats": {
+   "type": "int",
+   "min": 1,
+   "default": 49
+  },
+  "owner": {
+   "type": "enum",
+   "options": [
+    "OWN",
+    "VENDOR"
+   ],
+   "default": "OWN"
+  },
+  "vendor": {
+   "type": "link"
+  },
+  "isActive": {
+   "type": "bool",
+   "default": true
+  },
+  "createdAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "createdBy": {
+   "type": "link",
+   "readOnly": true,
+   "view": "views/fields/user"
+  }
+ },
+ "links": {
+  "vendor": {
+   "type": "belongsTo",
+   "entity": "CTransportVendor"
+  },
+  "createdBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  }
+ },
+ "collection": {
+  "orderBy": "createdAt",
+  "order": "desc",
+  "textFilterFields": [
+   "name"
+  ]
+ }
+}

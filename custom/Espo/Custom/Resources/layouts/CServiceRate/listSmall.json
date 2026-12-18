@@ -1,0 +1,23 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 24
+    },
+    {
+        "name": "chargeType",
+        "width": 9
+    },
+    {
+        "name": "sellRate",
+        "width": 9
+    },
+    {
+        "name": "sellCurrency",
+        "width": 6
+    },
+    {
+        "name": "costRate",
+        "width": 9
+    }
+]

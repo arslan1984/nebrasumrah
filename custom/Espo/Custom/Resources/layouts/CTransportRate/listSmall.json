@@ -1,0 +1,38 @@
+[
+ {
+  "name": "route",
+  "width": 24
+ },
+ {
+  "name": "vehicleType",
+  "width": 16
+ },
+ {
+  "name": "seats",
+  "width": 5
+ },
+ {
+  "name": "sellRate",
+  "width": 9
+ },
+ {
+  "name": "sellPerPerson",
+  "width": 9
+ },
+ {
+  "name": "sellCurrency",
+  "width": 5
+ },
+ {
+  "name": "costRate",
+  "width": 9
+ },
+ {
+  "name": "costPerPerson",
+  "width": 9
+ },
+ {
+  "name": "active",
+  "width": 5
+ }
+]

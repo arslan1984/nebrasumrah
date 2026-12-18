@@ -1,0 +1,27 @@
+{
+  "fields": {
+    "name": "Booking ID",
+    "agent": "Agent",
+    "group": "Group",
+    "seats": "Seats",
+    "passengers": "Passengers",
+    "status": "Status",
+    "holdExpiry": "Hold Expiry",
+    "totalAmount": "Total Amount",
+    "paidAmount": "Paid Amount",
+    "confirmedAt": "Confirmed At",
+    "remarks": "Remarks",
+    "paymentStatus": "Payment"
+  },
+  "options": {
+    "paymentStatus": {
+      "Unpaid": "Unpaid",
+      "Part Paid": "Part Paid",
+      "Paid": "Paid",
+      "On Account": "On Account"
+    }
+  },
+  "presetFilters": {
+    "onHold": "Awaiting Payment"
+  }
+}

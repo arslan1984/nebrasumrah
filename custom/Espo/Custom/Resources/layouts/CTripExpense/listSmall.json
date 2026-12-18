@@ -1,0 +1,18 @@
+[
+ {
+  "name": "expenseDate",
+  "link": true
+ },
+ {
+  "name": "expenseType"
+ },
+ {
+  "name": "amount"
+ },
+ {
+  "name": "note"
+ },
+ {
+  "name": "receipt"
+ }
+]

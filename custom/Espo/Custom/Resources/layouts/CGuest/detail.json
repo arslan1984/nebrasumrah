@@ -1,0 +1,98 @@
+[
+    {
+        "label": "Belongs To",
+        "style": "default",
+        "rows": [
+            [
+                {
+                    "name": "hotelVoucher"
+                },
+                {
+                    "name": "bookingNo"
+                }
+            ],
+            [
+                {
+                    "name": "familyHead"
+                },
+                {
+                    "name": "agentName"
+                }
+            ],
+            [
+                {
+                    "name": "groupNo"
+                },
+                {
+                    "name": "isHead"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Guest",
+        "style": "default",
+        "rows": [
+            [
+                {
+                    "name": "serialNo"
+                },
+                {
+                    "name": "name"
+                }
+            ],
+            [
+                {
+                    "name": "passportNumber"
+                },
+                {
+                    "name": "nationality"
+                }
+            ],
+            [
+                {
+                    "name": "gender"
+                },
+                {
+                    "name": "paxType"
+                }
+            ],
+            [
+                {
+                    "name": "bed"
+                },
+                {
+                    "name": "visaStatus"
+                }
+            ],
+            [
+                {
+                    "name": "phone"
+                },
+                {
+                    "name": "email"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Travel",
+        "style": "default",
+        "rows": [
+            [
+                {
+                    "name": "pnr"
+                },
+                {
+                    "name": "ticketNumber"
+                }
+            ],
+            [
+                {
+                    "name": "description"
+                },
+                false
+            ]
+        ]
+    }
+]

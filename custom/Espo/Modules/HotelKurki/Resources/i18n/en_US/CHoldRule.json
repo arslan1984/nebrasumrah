@@ -1,0 +1,4 @@
+{
+  "fields": {"name": "Rule Name", "bands": "On Hold Settings", "status": "Status", "description": "Description"},
+  "labels": {"Create CHoldRule": "Add Rule"}
+}

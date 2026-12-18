@@ -1,0 +1,44 @@
+<?php
+
+namespace Espo\Modules\Booking\Hooks\CBooking;
+
+use Espo\ORM\Entity;
+use Espo\ORM\EntityManager;
+
+class RoomStatus{
+    public function __construct(
+        private EntityManager $entityManager
+    ) {}
+
+    public function afterSave(Entity $entity, array $options): void
+    {
+        $roomId = $entity->get('roomId');
+
+        if (!$roomId) {
+            return;
+        }
+
+        $room = $this->entityManager->getEntityById('Room', $roomId);
+
+        if (!$room) {
+            return;
+        }
+
+        $bookingStatus = $entity->get('bookingStatus');
+
+        if ($bookingStatus === 'Confirmed') {
+            $room->set('roomStatus', 'Reserved');
+        } elseif ($bookingStatus === 'Checked In') {
+            $room->set('roomStatus', 'Occupied');
+        } elseif (
+            $bookingStatus === 'Checked Out' ||
+            $bookingStatus === 'Cancelled'
+        ) {
+            $room->set('roomStatus', 'Available');
+        } else {
+            return;
+        }
+
+        $this->entityManager->saveEntity($room);
+    }
+}

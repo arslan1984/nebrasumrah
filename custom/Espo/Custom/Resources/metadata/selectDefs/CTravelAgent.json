@@ -1,0 +1,6 @@
+{
+    "accessControlFilterClassNameMap": {
+        "portalOnlyAccount": "Espo\\Custom\\Classes\\HotelKurki\\Select\\PortalAccount",
+        "mandatory": "Espo\\Custom\\Classes\\HotelKurki\\Select\\SubAdminScope"
+    }
+}

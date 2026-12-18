@@ -1,0 +1,38 @@
+[
+    {
+        "name": "entryDate",
+        "width": 9
+    },
+    {
+        "name": "name",
+        "link": true,
+        "width": 9
+    },
+    {
+        "name": "agent",
+        "width": 17
+    },
+    {
+        "name": "entryType",
+        "width": 11
+    },
+    {
+        "name": "voucher",
+        "width": 10
+    },
+    {
+        "name": "narration"
+    },
+    {
+        "name": "currency",
+        "width": 6
+    },
+    {
+        "name": "debit",
+        "width": 10
+    },
+    {
+        "name": "credit",
+        "width": 10
+    }
+]

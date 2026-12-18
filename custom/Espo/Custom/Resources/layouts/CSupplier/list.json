@@ -1,0 +1,31 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 26
+    },
+    {
+        "name": "supplierType",
+        "width": 12
+    },
+    {
+        "name": "contactPerson",
+        "width": 14
+    },
+    {
+        "name": "phone",
+        "width": 12
+    },
+    {
+        "name": "balancePkr",
+        "width": 10
+    },
+    {
+        "name": "balanceSar",
+        "width": 10
+    },
+    {
+        "name": "status",
+        "width": 8
+    }
+]

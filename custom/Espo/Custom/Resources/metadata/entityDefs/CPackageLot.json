@@ -1,0 +1,140 @@
+{
+ "fields": {
+  "name": {
+   "type": "varchar",
+   "maxLength": 150
+  },
+  "seatsOpened": {
+   "type": "int",
+   "min": 1,
+   "required": true
+  },
+  "infantPrice": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "isFlashSale": {
+   "type": "bool",
+   "default": false
+  },
+  "frontImage": {
+   "type": "image"
+  },
+  "minAdultSeat": {
+   "type": "int",
+   "min": 0
+  },
+  "policyNote": {
+   "type": "varchar",
+   "maxLength": 255
+  },
+  "createdAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "modifiedAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "createdBy": {
+   "type": "link",
+   "readOnly": true
+  },
+  "modifiedBy": {
+   "type": "link",
+   "readOnly": true
+  },
+  "assignedUser": {
+   "type": "link"
+  },
+  "teams": {
+   "type": "linkMultiple"
+  },
+  "package": {
+   "type": "link",
+   "required": true
+  },
+  "adultSharing": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "adultQuad": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "adultTriple": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "adultDouble": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "childSharing": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "childQuad": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "childTriple": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "childDouble": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "adultQuint": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "childQuint": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  }
+ },
+ "links": {
+  "createdBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  },
+  "modifiedBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  },
+  "assignedUser": {
+   "type": "belongsTo",
+   "entity": "User"
+  },
+  "teams": {
+   "type": "hasMany",
+   "entity": "Team",
+   "relationName": "entityTeam",
+   "layoutRelationshipsDisabled": true
+  },
+  "package": {
+   "type": "belongsTo",
+   "entity": "CPackage"
+  }
+ },
+ "collection": {
+  "orderBy": "createdAt",
+  "order": "asc",
+  "textFilterFields": [
+   "name"
+  ]
+ }
+}

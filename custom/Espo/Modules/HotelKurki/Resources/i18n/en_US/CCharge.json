@@ -1,0 +1,39 @@
+{
+    "fields": {
+        "name": "Charge No",
+        "chargeDate": "Date",
+        "voucher": "Travel Voucher",
+        "agentName": "Agent",
+        "chargeType": "Service",
+        "detail": "Details",
+        "qty": "Quantity (e.g. visas)",
+        "sellRate": "Sell Rate (each)",
+        "sellCurrency": "Sell Currency",
+        "costRate": "Cost Rate (each)",
+        "costCurrency": "Cost Currency",
+        "supplier": "Supplier",
+        "totalSell": "Total Sell",
+        "totalCost": "Total Cost",
+        "status": "Status",
+        "auto": "Automatic"
+    },
+    "links": {},
+    "options": {
+        "chargeType": {
+            "Visa": "Visa",
+            "Insurance": "Insurance",
+            "Ziarat": "Ziarat",
+            "Meals": "Meals",
+            "Transport": "Transport",
+            "Other": "Other"
+        },
+        "status": {
+            "Active": "Active",
+            "Cancelled": "Cancelled"
+        }
+    },
+    "labels": {
+        "Create CCharge": "Add Service Charge"
+    },
+    "presetFilters": {}
+}

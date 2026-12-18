@@ -1,0 +1,38 @@
+{
+    "fields": {
+        "employeeID": "Employee ID",
+        "department": "Department",
+        "phone": "Phone",
+        "joiningDate": "Joining Date",
+        "salary": "Salary",
+        "salaryCurrency": "Salary (Currency)",
+        "salaryConverted": "Salary (Converted)",
+        "staffStatus": "Staff Status",
+        "notes": "Notes",
+        "jobTitle": "Job Title"
+    },
+    "links": [],
+    "labels": {
+        "Create CStaff": "Create Staff"
+    },
+    "options": {
+        "department": {
+            "Reception Housekeeping Management Maintenance Kitchen Security Accounts Other": "Reception Housekeeping Management Maintenance Kitchen Security Accounts Other",
+            "Reception": "Reception",
+            "Housekeeping": "Housekeeping",
+            "Management": "Management",
+            "Maintenance Kitchen": "Maintenance Kitchen",
+            "Security": "Security",
+            "Accounts": "Accounts",
+            "Other": "Other"
+        },
+        "staffStatus": {
+            "Active Inactive On Leave Terminated 8. Notes": "Active Inactive On Leave Terminated 8. Notes",
+            "Active": "Active",
+            "Inactive": "Inactive",
+            "On Leave": "On Leave",
+            "Terminated": "Terminated",
+            "Notes": "Notes"
+        }
+    }
+}

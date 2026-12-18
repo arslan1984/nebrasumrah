@@ -1,0 +1,48 @@
+/* HOTEL KURKI - DASHBOARD SCROLL FIX */
+
+.dashlet-container {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+.dashlet-container .dashlet-content {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+.dashlet-container .panel-body {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+.dashlet-container .list-container {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+.dashlet-container .record-list {
+    overflow: visible !important;
+    max-height: none !important;
+/* HOTEL KURKI - REMAINING DASHLET SCROLL FIX */
+
+.dashlet-container iframe,
+.dashlet-container .list,
+.dashlet-container .list-group,
+.dashlet-container .table-responsive,
+.dashlet-container .data-list,
+.dashlet-container .record-list,
+.dashlet-container .records,
+.dashlet-container .list-container {
+    overflow-y: visible !important;
+    max-height: none !important;
+}
+
+/* Prevent horizontal scrolling */
+.dashlet-container {
+    overflow-x: hidden !important;
+}
+}

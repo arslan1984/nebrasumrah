@@ -1,0 +1,24 @@
+{
+    "fields": {
+        "cCanConfirmTravel": {
+            "type": "bool",
+            "default": false,
+            "massUpdateDisabled": true,
+            "importDisabled": true
+        },
+        "cDepartments": {
+            "type": "multiEnum",
+            "options": [
+                "fin",
+                "visa",
+                "docs",
+                "hotel",
+                "flight",
+                "transport",
+                "ops"
+            ],
+            "massUpdateDisabled": true,
+            "importDisabled": true
+        }
+    }
+}

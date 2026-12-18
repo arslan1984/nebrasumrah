@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/revenue-summary",
+    "name": "Revenue Summary",
+    "description": "Shows booking revenue for today, this week, this month and total.",
+    "iconClass": "fas fa-money-bill-wave"
+}

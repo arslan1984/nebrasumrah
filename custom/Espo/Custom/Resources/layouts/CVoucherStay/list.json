@@ -1,0 +1,38 @@
+[
+    {
+        "name": "city",
+        "width": 10
+    },
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "roomType",
+        "width": 12
+    },
+    {
+        "name": "rooms",
+        "width": 6
+    },
+    {
+        "name": "meal",
+        "width": 6
+    },
+    {
+        "name": "checkIn",
+        "width": 10
+    },
+    {
+        "name": "checkOut",
+        "width": 10
+    },
+    {
+        "name": "nights",
+        "width": 6
+    },
+    {
+        "name": "amountSelling",
+        "width": 12
+    }
+]

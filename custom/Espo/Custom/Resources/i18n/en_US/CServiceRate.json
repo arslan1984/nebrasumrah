@@ -1,0 +1,38 @@
+{
+    "fields": {
+        "visaKind": "Visa Price Type",
+        "paxGroup": "Guest Group",
+        "nightsFrom": "Hotel Nights From",
+        "nightsTo": "Hotel Nights To",
+        "routeName": "Package Route(s)",
+        "vehicleName": "Package Vehicle(s)",
+        "paxFrom": "Guests From",
+        "paxTo": "Guests To",
+        "name": "Name",
+        "chargeType": "Service Type",
+        "customer": "Customer (optional)",
+        "perPerson": "Per Person",
+        "sellRate": "Selling Rate",
+        "sellCurrency": "Selling Currency",
+        "costRate": "Cost Rate",
+        "costCurrency": "Cost Currency",
+        "supplier": "Supplier",
+        "effectiveFrom": "Effective From",
+        "effectiveTo": "Effective To",
+        "autoApply": "Auto Apply",
+        "active": "Active",
+        "packageOnly": "Only For Visa + Transport + Accommodation Package"
+    },
+    "options": {
+        "visaKind": {
+            "": "Normal service",
+            "Visa Only": "Visa Only (by hotel nights)",
+            "Visa + Transport": "Visa + Transport package"
+        }
+    },
+    "tooltips": {
+        "visaKind": "Visa Only: picked by the total hotel nights. Visa + Transport: used when the voucher Package is Visa + Transport + Accommodation and the voucher has the Package Route and Vehicle. Leave Auto Apply off for these rows.",
+        "routeName": "Comma separated route names, e.g. JED-MAK-MED-MAK-JED",
+        "vehicleName": "Comma separated vehicle names, e.g. ECONOMY BY BUS, ECONOMY BUS"
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "view": "custom:views/dashlets/occupancy-summary",
+    "aclScope": "CRoom",
+    "options": {
+        "fields": {
+            "title": {
+                "type": "varchar",
+                "default": "OCCUPANCY SUMMARY"
+            }
+        },
+        "layout": [
+            {
+                "rows": [
+                    [
+                        {
+                            "name": "title"
+                        }
+                    ]
+                ]
+            }
+        ]
+    }
+}

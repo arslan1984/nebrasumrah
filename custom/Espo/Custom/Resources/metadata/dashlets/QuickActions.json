@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/quick-actions",
+    "name": "Quick Actions",
+    "description": "Quick access to common hotel operations.",
+    "iconClass": "fas fa-bolt"
+}

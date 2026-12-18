@@ -1,0 +1,8 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-plane",
+    "color": "#d9b25f",
+    "filterList": [
+        "active"
+    ]
+}

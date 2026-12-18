@@ -1,0 +1,1006 @@
+/* =====================================================================
+   HOTEL KURKI - DARK BLUE PREMIUM THEME   (loaded after hotel-kurki.css)
+   Change the colours in the :root block to re-colour the whole CRM.
+   Dashboard cards are LOCKED by default. The round button at the bottom
+   right of the dashboard unlocks them so you can move / resize cards.
+   ===================================================================== */
+
+:root {
+    --hk-navy-950: #061835;
+    --hk-navy-900: #071d44;
+    --hk-navy-800: #0b2a5b;
+    --hk-navy-700: #16438c;
+    --hk-blue-600: #0b2a5b;
+    --hk-blue-500: #e7c873;
+    --hk-blue-300: #9fb3d6;
+    --hk-gold: #e7c873;
+    --hk-gold-soft: #f6e0a0;
+    --hk-ink: #0b2a5b;
+    --hk-muted: #3b4f78;
+    --hk-line: #e2c87f;
+    --hk-surface: #ffffff;
+    --hk-page: #f4ecd8;
+    --hk-radius: 16px;
+    --hk-shadow: 0 6px 22px rgba(11,42,91, 0.08);
+}
+
+/* ---------------------------------------------------------------------
+   1. PAGE + TOP BAR
+   --------------------------------------------------------------------- */
+
+body {
+    background: var(--hk-page) !important;
+    color: var(--hk-ink) !important;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, Roboto, Arial, sans-serif !important;
+}
+
+body #header,
+body #header .navbar {
+    background: #ffffff !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--hk-line) !important;
+    box-shadow: 0 1px 10px rgba(11,42,91, 0.05) !important;
+}
+
+body #header .navbar-right a,
+body #header .navbar-form a { color: var(--hk-navy-700) !important; }
+
+body #header input.form-control {
+    border: 1px solid var(--hk-line) !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: var(--hk-ink) !important;
+}
+
+/* ---------------------------------------------------------------------
+   2. SIDE NAVIGATION  (dark navy, readable)
+   --------------------------------------------------------------------- */
+
+html body[data-navbar="side"] #navbar,
+html body[data-navbar="side"] #navbar > .navbar {
+    background:
+        radial-gradient(circle at 0% 0%, rgba(231,200,115, 0.22), transparent 40%),
+        linear-gradient(180deg, var(--hk-navy-950) 0%, var(--hk-navy-900) 46%, var(--hk-navy-800) 100%) !important;
+    background-color: var(--hk-navy-900) !important;
+    border-right: 1px solid rgba(231,200,115, 0.18) !important;
+    box-shadow: 4px 0 26px rgba(3, 15, 32, 0.30) !important;
+}
+
+html body[data-navbar="side"] #navbar .navbar-header,
+html body[data-navbar="side"] #navbar .navbar-collapse,
+html body[data-navbar="side"] #navbar ul.tabs,
+html body[data-navbar="side"] #navbar ul.tabs > li {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* logo: a white plate that sits fully above the menu */
+html body[data-navbar="side"] #navbar .navbar-header {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+html body[data-navbar="side"] #navbar a.navbar-brand.nav-link {
+    position: relative !important;
+    float: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 0 14px !important;
+    padding: 14px 12px 12px !important;
+    line-height: normal !important;
+    background: linear-gradient(180deg, #ffffff 0%, #fff8e8 100%) !important;
+    border: 0 !important;
+    border-bottom: 3px solid #e7c873 !important;
+    border-radius: 0 !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22) !important;
+}
+
+html body[data-navbar="side"] #navbar a.navbar-brand.nav-link img.logo {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 104px !important;
+    margin: 0 auto !important;
+    object-fit: contain !important;
+    filter: none !important;
+}
+
+html body[data-navbar="side"] #navbar ul.tabs { margin-top: 4px !important; padding-top: 0 !important; }
+
+/* menu items */
+html body[data-navbar="side"] #navbar ul.tabs > li > a,
+html body[data-navbar="side"] #navbar a.nav-link:not(.navbar-brand) {
+    position: relative;
+    margin: 2px 10px !important;
+    padding: 6px 12px !important;
+    height: 40px !important;
+    border-radius: 11px !important;
+    background: transparent !important;
+    color: #ffffff !important;
+    transition: background 0.18s ease, transform 0.18s ease !important;
+}
+
+html body[data-navbar="side"] #navbar a.nav-link .full-label,
+html body[data-navbar="side"] #navbar a.nav-link .full-label * {
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2px;
+    opacity: 1 !important;
+}
+
+html body[data-navbar="side"] #navbar ul.tabs > li > a:hover {
+    background: rgba(255, 255, 255, 0.10) !important;
+    transform: translateX(2px) !important;
+}
+
+html body[data-navbar="side"] #navbar ul.tabs > li.active > a,
+html body[data-navbar="side"] #navbar ul.tabs > li.active > a:hover {
+    background: linear-gradient(90deg, rgba(231,200,115, 0.42), rgba(231,200,115, 0.10)) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+html body[data-navbar="side"] #navbar ul.tabs > li.active > a::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 9px;
+    bottom: 9px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--hk-gold);
+}
+
+/* icons: soft blue, gold when active (beats the old rainbow colours) */
+html body[data-navbar="side"] #navbar:not(#hk-x) ul.tabs li a.nav-link .short-label span,
+html body[data-navbar="side"] #navbar:not(#hk-x) ul.tabs li a.nav-link .short-label .fas,
+html body[data-navbar="side"] #navbar:not(#hk-x) ul.tabs li a.nav-link .short-label .far {
+    color: var(--hk-blue-300) !important;
+    opacity: 1 !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) ul.tabs li.active a.nav-link .short-label span {
+    color: var(--hk-gold-soft) !important;
+}
+
+/* section headings: small gold label with a fine line */
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .nav-divider-text,
+html body[data-navbar="side"] #navbar:not(#hk-x) li.tab-divider .nav-divider-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    margin: 16px 16px 4px !important;
+    padding: 0 0 7px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(231,200,115, 0.32) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .nav-divider-text::before,
+html body[data-navbar="side"] #navbar:not(#hk-x) li.tab-divider .nav-divider-text::before {
+    content: "" !important;
+    display: inline-block !important;
+    width: 6px !important;
+    height: 6px !important;
+    margin: 0 9px 0 0 !important;
+    border-radius: 50% !important;
+    background: var(--hk-gold) !important;
+    font-size: 0 !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .nav-divider-text::after,
+html body[data-navbar="side"] #navbar:not(#hk-x) li.tab-divider .nav-divider-text::after { display: none !important; }
+
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .label-text,
+html body[data-navbar="side"] #navbar:not(#hk-x) li.tab-divider .label-text,
+html body[data-navbar="side"] #navbar:not(#hk-x) li[data-name^="divider"] .nav-divider-text span {
+    color: var(--hk-gold) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.7px !important;
+    text-transform: uppercase !important;
+}
+
+/* "More" menu */
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu,
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu.show {
+    background: var(--hk-navy-900) !important;
+    border: 1px solid rgba(231,200,115, 0.30) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 42px rgba(2, 10, 24, 0.55) !important;
+    padding: 8px !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu li,
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu li a {
+    background: transparent !important;
+    color: #ffffff !important;
+    border-radius: 9px !important;
+}
+
+html body[data-navbar="side"] #navbar:not(#hk-x) .dropdown-menu li a:hover {
+    background: rgba(231,200,115, 0.28) !important;
+}
+
+html body[data-navbar="side"] #navbar,
+html body[data-navbar="side"] #navbar * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(156, 195, 245, 0.45) transparent;
+}
+
+/* ---------------------------------------------------------------------
+   3. DASHBOARD  -  cards only, no frame, no dark strip, no 3 dots
+   --------------------------------------------------------------------- */
+
+body .dashlet {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    overflow: visible !important;
+    min-height: 0 !important;
+}
+
+body .dashlet:hover { transform: none !important; box-shadow: none !important; }
+
+body .dashlet .dashlet-body,
+body .dashlet .panel-body {
+    background: transparent !important;
+    background-image: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden;
+}
+
+body .dashlet .dashlet-body::after,
+body .dashlet .dashlet-body::before { display: none !important; }
+
+/* every card stays inside its own box (the box grows to fit, see hotel-kurki-layout.js) */
+body .dashlet,
+body .dashlet * { box-sizing: border-box; }
+
+body .dashlet .dashlet-body * { overflow-wrap: anywhere; }
+
+body .dashlet img,
+body .dashlet svg { max-width: 100%; }
+
+body .dashlet table { max-width: 100%; }
+
+@media (max-width: 768px) {
+    body .dashlet table { display: block; overflow-x: auto; }
+    body .dashlet .dashlet-body { padding: 0 !important; }
+    body .grid-stack-item-content { overflow: visible; }
+    body #main { overflow-x: hidden; }
+}
+
+/* Data Center: no scrollbar (the box grows to fit its content, see hotel-kurki-layout.js) */
+body .dashlet:has(.hotel-kurki-data-center) .dashlet-body,
+body .dashlet:has(.hotel-kurki-data-center) .panel-body {
+    padding: 0 4px 6px !important;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+}
+
+body .dashlet:has(.hotel-kurki-data-center) .dashlet-body::-webkit-scrollbar,
+body .dashlet:has(.hotel-kurki-data-center) .panel-body::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+}
+
+/* LOCKED (default): no header strip, no 3 dots, no resize handles, no move cursor */
+body:not(.hk-unlocked) .dashlet .panel-heading,
+body:not(.hk-unlocked) .dashlet .dashlet-header,
+body:not(.hk-unlocked) .dashlet .panel-title,
+body:not(.hk-unlocked) .dashlet .ui-resizable-handle,
+body:not(.hk-unlocked) .grid-stack-item > .ui-resizable-handle {
+    display: none !important;
+}
+
+body:not(.hk-unlocked) .grid-stack-item,
+body:not(.hk-unlocked) .grid-stack-item * { cursor: auto; }
+
+body:not(.hk-unlocked) .grid-stack-item a,
+body:not(.hk-unlocked) .grid-stack-item button { cursor: pointer; }
+
+/* the dashboard-level 3 dots (edit dashboard / add dashlet) */
+body:not(.hk-unlocked).hk-home #main .page-header .btn-group,
+body:not(.hk-unlocked).hk-home #main .page-header .dropdown-toggle { display: none !important; }
+
+/* NOT LOCKED (default): a slim navy bar to drag, the dots and the resize corners */
+body.hk-unlocked .dashlet .panel-heading,
+body.hk-unlocked .dashlet .dashlet-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    margin-bottom: 6px !important;
+    background: linear-gradient(90deg, var(--hk-navy-900), var(--hk-navy-700)) !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    cursor: move !important;
+}
+
+body.hk-unlocked .dashlet .panel-heading::before,
+body.hk-unlocked .dashlet .dashlet-header::before {
+    content: "Drag here to move  \00b7  drag a corner to resize";
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+    color: var(--hk-gold-soft);
+}
+
+body.hk-unlocked .dashlet .panel-heading .panel-title,
+body.hk-unlocked .dashlet .panel-heading .dashlet-title,
+body.hk-unlocked .dashlet .dashlet-header .dashlet-title,
+body.hk-unlocked .dashlet .dashlet-header .panel-title { display: none !important; }
+
+body.hk-unlocked .dashlet .panel-heading a,
+body.hk-unlocked .dashlet .panel-heading .btn,
+body.hk-unlocked .dashlet .dashlet-header a,
+body.hk-unlocked .dashlet .dashlet-header .btn { color: #ffffff !important; }
+
+body.hk-unlocked .grid-stack-item > .grid-stack-item-content { outline: 2px dashed rgba(231,200,115, 0.55); outline-offset: 2px; border-radius: 14px; }
+
+/* "Remove" button on the bar of a card (hotel-kurki-layout.js) */
+.hk-remove {
+    margin-left: 10px;
+    padding: 3px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    background: rgba(214, 69, 69, 0.9);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.hk-remove:hover { background: #d64545; }
+
+/* lock / unlock button (created by hotel-kurki-layout.js) */
+#hk-layout-toggle {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid rgba(231,200,115, 0.7);
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--hk-navy-950), var(--hk-navy-700));
+    color: var(--hk-gold-soft);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 8px 22px rgba(4, 21, 40, 0.35);
+    cursor: pointer;
+}
+
+#hk-layout-toggle:hover { filter: brightness(1.12); }
+#hk-layout-toggle.hk-editing { background: linear-gradient(135deg, #e7c873, #f6e0a0); color: #061835; border-color: #a8793a; }
+
+/* ---------------------------------------------------------------------
+   4. RECENT BOOKINGS  -  clean card with soft rows
+   --------------------------------------------------------------------- */
+
+[data-name="RecentBookings"] {
+    background: var(--hk-surface) !important;
+    border: 1px solid var(--hk-line) !important;
+    border-radius: var(--hk-radius) !important;
+    box-shadow: var(--hk-shadow) !important;
+    padding: 18px 20px 16px !important;
+    margin: 0 !important;
+    overflow: hidden;
+}
+
+[data-name="RecentBookings"] h1,
+[data-name="RecentBookings"] h2,
+[data-name="RecentBookings"] h3,
+[data-name="RecentBookings"] h4,
+[data-name="RecentBookings"] .title {
+    margin: 0 0 12px !important;
+    padding: 0 0 0 12px !important;
+    border: 0 !important;
+    border-left: 4px solid var(--hk-gold) !important;
+    color: var(--hk-navy-800) !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.2px !important;
+    text-transform: uppercase !important;
+}
+
+[data-name="RecentBookings"] table {
+    width: 100% !important;
+    border: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 6px !important;
+}
+
+[data-name="RecentBookings"] table th {
+    padding: 4px 12px !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #9fb3d6 !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.9px !important;
+    text-transform: uppercase !important;
+    text-align: left !important;
+}
+
+[data-name="RecentBookings"] table td {
+    padding: 11px 12px !important;
+    background: #fff8e8 !important;
+    border: 0 !important;
+    color: var(--hk-ink) !important;
+    font-size: 12.5px !important;
+    text-align: left !important;
+}
+
+[data-name="RecentBookings"] table td:first-child { border-radius: 12px 0 0 12px !important; }
+[data-name="RecentBookings"] table td:last-child { border-radius: 0 12px 12px 0 !important; }
+[data-name="RecentBookings"] table tbody tr:hover td { background: #f4ecd8 !important; }
+
+[data-name="RecentBookings"] table a {
+    color: var(--hk-navy-700) !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+}
+
+[data-name="RecentBookings"] table a:hover { color: var(--hk-blue-600) !important; text-decoration: underline !important; }
+
+/* status pills (coloured by hotel-kurki-layout.js) */
+[data-name="RecentBookings"] td span.hk-st {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #f4ecd8;
+    color: #3b4f78;
+}
+
+[data-name="RecentBookings"] td span.hk-st-confirmed { background: #dff5e8; color: #17703f; }
+[data-name="RecentBookings"] td span.hk-st-pending { background: #fff1d6; color: #9a6400; }
+[data-name="RecentBookings"] td span.hk-st-in { background: #dcebff; color: #0e4a99; }
+[data-name="RecentBookings"] td span.hk-st-out { background: #efe3c3; color: #3b4f78; }
+[data-name="RecentBookings"] td span.hk-st-cancelled { background: #fde2e2; color: #a12727; }
+[data-name="RecentBookings"] td span.hk-st-noshow { background: #f3dcdc; color: #7c1d1d; }
+
+/* "View all bookings": gold button, readable text */
+[data-name="RecentBookings"] button,
+[data-name="RecentBookings"] a.btn,
+[data-name="RecentBookings"] .btn {
+    display: block !important;
+    margin: 10px auto 0 !important;
+    padding: 9px 26px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #e7c873, #f6e0a0) !important;
+    color: #061835 !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+    box-shadow: 0 4px 12px rgba(231,200,115, 0.40) !important;
+}
+
+[data-name="RecentBookings"] button:hover,
+[data-name="RecentBookings"] .btn:hover { filter: brightness(1.06); }
+
+/* ---------------------------------------------------------------------
+   5. BUTTONS, LISTS, FORMS (the whole CRM)
+   --------------------------------------------------------------------- */
+
+body .btn { border-radius: 10px !important; font-weight: 600; }
+
+body .btn-primary,
+body .btn-primary:focus {
+    background: linear-gradient(135deg, var(--hk-navy-700), var(--hk-blue-600)) !important;
+    border-color: var(--hk-navy-700) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(14, 61, 115, 0.25) !important;
+}
+
+body .btn-primary:hover { filter: brightness(1.08); }
+
+body .btn-default {
+    background: #ffffff !important;
+    border: 1px solid var(--hk-line) !important;
+    color: var(--hk-navy-700) !important;
+}
+
+body .btn-default:hover { background: #fff8e8 !important; border-color: #e2c87f !important; }
+
+body .page-header h3,
+body .page-header .header-title { color: var(--hk-navy-800) !important; font-weight: 700; }
+
+body .list-container .table > thead > tr > th,
+body .table > thead > tr > th {
+    background: #fff8e8 !important;
+    color: #3b4f78 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--hk-line) !important;
+}
+
+body .list-container .table > tbody > tr:hover > td { background: #fdf3d3 !important; }
+
+body .list-container .panel,
+body .record .panel,
+body .panel.panel-default:not(.dashlet) {
+    border: 1px solid var(--hk-line) !important;
+    border-radius: var(--hk-radius) !important;
+    box-shadow: var(--hk-shadow) !important;
+    overflow: hidden;
+}
+
+/* navy panel headers on forms only (not on dashlets) */
+body .panel-default:not(.dashlet) > .panel-heading {
+    background: linear-gradient(135deg, var(--hk-navy-800), var(--hk-navy-700)) !important;
+    color: #ffffff !important;
+    border: 0 !important;
+}
+
+body .panel-default:not(.dashlet) > .panel-heading .panel-title,
+body .panel-default:not(.dashlet) > .panel-heading a { color: #ffffff !important; }
+
+body .form-control,
+body select.form-control { border-radius: 10px !important; border: 1px solid var(--hk-line) !important; }
+
+body .form-control:focus {
+    border-color: var(--hk-blue-500) !important;
+    box-shadow: 0 0 0 3px rgba(231,200,115, 0.15) !important;
+}
+
+body .label { border-radius: 999px !important; padding: 3px 9px !important; font-weight: 700; }
+
+/* Hotel Voucher form: dropdowns must open over the panel below instead of being cut off */
+body .record .panel:has([data-name="accommodation"]),
+body .record .panel:has([data-name="packageName"]),
+body .record .panel:has([data-name="transportRows"]),
+body .detail[data-scope="CHotelVoucher"] .panel,
+body .edit[data-scope="CHotelVoucher"] .panel,
+body [data-scope="CHotelVoucher"] .panel,
+body [data-scope="CHotelVoucher"] .panel-body {
+    overflow: visible !important;
+}
+
+body [data-scope="CHotelVoucher"] .panel-body .selectize-dropdown,
+body [data-scope="CHotelVoucher"] .selectize-dropdown {
+    z-index: 1100 !important;
+}
+
+/* open dropdown: its panel is lifted above the panels below it, and nothing around it clips it */
+body .record .panel:focus-within,
+body .record .panel:has(.selectize-control.dropdown-active),
+body .record .panel:has(.selectize-dropdown:not([style*="display: none"])) {
+    position: relative !important;
+    z-index: 60 !important;
+    overflow: visible !important;
+}
+
+body .record .middle,
+body .record .middle > .panel,
+body .record .panel > .panel-body,
+body .record .panel > .panel-body .row,
+body .record .panel > .panel-body .cell,
+body .record .panel > .panel-body .field {
+    overflow: visible !important;
+}
+
+body .record .panel:focus-within > .panel-body,
+body .record .panel:focus-within > .panel-heading {
+    overflow: visible !important;
+}
+
+
+/* wider forms and no sideways scrollbar */
+body > .container.content, #content.container.content, .container.content { max-width: 98% !important; width: 98% !important; }
+html, body { overflow-x: hidden !important; }
+#main .record, #main .record-container, #main .panel-body, #main .detail-container, #main .edit-container { overflow-x: visible; max-width: 100%; }
+#main .hk-acc, #main .hk-tr, #main .hk-mut { max-width: 100%; overflow-x: visible; }
+
+/* ledger / journal lists: long narrations wrap inside their own column instead of running over the next one */
+.list-container table.table td[data-name="narration"],
+.list-container table.table td[data-name="name"],
+.list-container table.table td[data-name="agent"] {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: 320px;
+}
+.list-container table.table td { vertical-align: top; }
+.list-container table.table td[data-name="currency"],
+.list-container table.table td[data-name="debit"],
+.list-container table.table td[data-name="credit"] { white-space: nowrap; }
+
+/* ===== Nebras professional polish (style A: navy & gold) ===== */
+body { font-family: "Segoe UI","Inter",system-ui,-apple-system,Arial,sans-serif; color: var(--hk-ink); background: var(--hk-page); -webkit-font-smoothing: antialiased; }
+#navbar .navbar-header, #navbar .navbar { background: #0b2a5b !important; }
+#navbar .navbar-nav > li > a, #navbar .tab-group > a, #navbar a.nav-link { color: #dfe8f8 !important; border-radius: 8px; transition: background .15s, color .15s; }
+#navbar .navbar-nav > li > a:hover, #navbar .nav-link:hover { background: rgba(231,200,115,.14) !important; color: #fff !important; }
+#navbar .navbar-nav > li.active > a, #navbar .nav-link.active, #navbar li.active > a { background: #e7c873 !important; color: #0b2a5b !important; font-weight: 700; }
+#navbar .tab-icon, #navbar .fas, #navbar .far { color: #e7c873; }
+#navbar .active .tab-icon, #navbar .active .fas { color: #0b2a5b; }
+#navbar .divider-text, #navbar .tab-divider { color: #9fb3d6; text-transform: uppercase; letter-spacing: .08em; font-size: 10px; }
+.navbar-form .form-control { border-radius: 20px; }
+
+/* page header */
+.page-header h3, .page-header .header-title { font-weight: 700; color: #0b2a5b; letter-spacing: -.01em; }
+.page-header { padding-bottom: 6px; }
+
+/* panels & cards */
+.panel, .record .panel-default, .dashlet { border: 0 !important; border-radius: var(--hk-radius) !important; box-shadow: var(--hk-shadow); background: #fff; }
+.panel > .panel-heading { background: #fff; border-bottom: 1px solid var(--hk-line); border-top: 3px solid var(--hk-gold); border-radius: var(--hk-radius) var(--hk-radius) 0 0; }
+.panel-title, .panel-heading .panel-title { font-weight: 700; color: #0b2a5b; }
+
+/* buttons */
+.btn { border-radius: 8px; font-weight: 600; transition: box-shadow .15s, transform .05s; }
+.btn:active { transform: translateY(1px); }
+.btn-primary, .btn-primary:focus { background: #0b2a5b; border-color: #0b2a5b; color: #fff; }
+.btn-primary:hover { background: #16438c; border-color: #16438c; box-shadow: 0 4px 12px rgba(13,39,72,.25); }
+.btn-default { background: #fff; border: 1px solid var(--hk-line); color: #0b2a5b; }
+.btn-default:hover { border-color: var(--hk-gold); background: #fff8e8; }
+.btn-success { background: #1a7f45; border-color: #1a7f45; }
+.btn-danger { background: #c0392b; border-color: #c0392b; }
+
+/* forms */
+.form-control, .selectize-input, .select2-selection { border-radius: 8px !important; border: 1px solid #e2c87f; box-shadow: none; min-height: 36px; }
+.form-control:focus, .selectize-input.focus { border-color: #e7c873; box-shadow: 0 0 0 3px rgba(231,200,115,.25); }
+.control-label, .label-text { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--hk-muted); }
+.cell .field { color: var(--hk-ink); }
+
+/* lists / tables */
+.list-container table.table { border-collapse: separate; border-spacing: 0; }
+.list-container table.table > thead > tr > th { background: #fff8e8; color: var(--hk-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; border-bottom: 2px solid var(--hk-line); }
+.list-container table.table > tbody > tr > td { border-top: 1px solid #efe3c3; padding-top: 10px; padding-bottom: 10px; }
+.list-container table.table > tbody > tr:nth-child(even) { background: #ffffff; }
+.list-container table.table > tbody > tr:hover { background: #fdf3d3; }
+body .list-container .table > tbody > tr > td { background: #ffffff; }
+/* selected rows: clear gold highlight with a gold bar on the left, so you always see what you picked */
+body .list-container .table > tbody > tr.active > td,
+body .list-container .table > tbody > tr:has(input[type="checkbox"]:checked) > td { background: #f6e0a0 !important; }
+body .list-container .table > tbody > tr.active > td:first-child,
+body .list-container .table > tbody > tr:has(input[type="checkbox"]:checked) > td:first-child { box-shadow: inset 5px 0 0 #d2a948; }
+.list-container table.table a { color: #16438c; font-weight: 600; }
+
+/* status badges (enum labels) */
+.label, .badge { border-radius: 20px; padding: 3px 9px; font-weight: 700; letter-spacing: .02em; }
+.label-success { background: #e6f6ec; color: #1a7f45; }
+.label-danger { background: #fdeaea; color: #b3261e; }
+.label-warning { background: #fff3d6; color: #8a5a00; }
+.label-info, .label-primary { background: #e5efff; color: #1f4fa3; }
+.label-default { background: #efe3c3; color: #3b4f78; }
+
+/* modals, dropdowns, scrollbars */
+.modal-content { border: 0; border-radius: var(--hk-radius); box-shadow: 0 20px 60px rgba(11,42,91,.3); }
+.modal-header { border-bottom: 1px solid var(--hk-line); }
+.dropdown-menu { border: 1px solid var(--hk-line); border-radius: 10px; box-shadow: 0 10px 30px rgba(11,42,91,.15); }
+.dropdown-menu > li > a:hover { background: #fff8e8; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #e2c87f; border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #9fb3d6; background-clip: padding-box; border: 2px solid transparent; }
+
+/* print: hide chrome */
+@media print { #navbar, .page-header .btn-group, .side { display: none !important; } .panel { box-shadow: none; } }
+
+/* ===== Forms: voucher / booking detail & edit ===== */
+.record .detail-button-container, .detail-button-container { position: sticky; top: 0; z-index: 50; background: rgba(244,236,216,.96); backdrop-filter: blur(4px); padding: 10px 0; margin-bottom: 6px; border-bottom: 1px solid var(--hk-line); }
+.record .middle .panel { margin-bottom: 18px; overflow: hidden; }
+.record .middle .panel > .panel-heading { padding: 12px 18px; display: flex; align-items: center; }
+.record .middle .panel > .panel-heading .panel-title { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; display: flex; align-items: center; gap: 8px; }
+.record .middle .panel > .panel-heading .panel-title::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: linear-gradient(#e7c873,#a8793a); flex: none; }
+.record .middle .panel > .panel-body { padding: 18px 20px 8px; }
+.record .middle .panel .row { margin-bottom: 4px; }
+.record .cell { padding-bottom: 14px; }
+.record .cell > .control-label { margin-bottom: 4px; display: block; }
+.record .cell .field { min-height: 36px; display: flex; align-items: center; }
+.record .cell .field[data-name] .form-control, .record .cell .field input, .record .cell .field select { height: 38px; }
+.record .cell .field textarea.form-control { height: auto; min-height: 80px; }
+.record .cell .field .link-container, .record .cell .field > a { font-weight: 600; color: #16438c; }
+/* read-only values look like data, not inputs */
+.detail .cell .field { font-weight: 600; color: #0b2a5b; border-bottom: 1px dashed #efe3c3; padding-bottom: 4px; width: 100%; }
+.detail .cell .field a { color: #16438c; }
+/* status enum in forms */
+.record .field[data-name="status"] .label, .record .field[data-name="bookingStatus"] .label, .record .field[data-name="paymentStatus"] .label { font-size: 12px; padding: 5px 12px; }
+/* money fields */
+.record .field[data-name="totalSelling"], .record .field[data-name="balance"], .record .field[data-name="amountPaid"], .record .field[data-name="totalAmount"] { font-variant-numeric: tabular-nums; font-size: 15px; }
+/* side column */
+.record .side .panel-heading { border-top-color: #0b2a5b; }
+.record .side .panel { margin-bottom: 14px; }
+/* tables inside voucher forms (accommodation, transport, guests) */
+.record table.table.table-bordered, .record .hk-table { border: 1px solid var(--hk-line); border-radius: 10px; overflow: hidden; }
+.record table.table.table-bordered > thead > tr > th { background: #fff8e8; color: var(--hk-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; border-color: var(--hk-line); }
+.record table.table.table-bordered td { border-color: #efe3c3; vertical-align: middle; }
+@media (max-width: 768px) { .record .middle .panel > .panel-body { padding: 14px 12px 4px; } }
+
+/* ===== One type scale for the whole CRM (same font and size on every tab / screen) ===== */
+:root { --hk-font: "Segoe UI","Inter",system-ui,-apple-system,Arial,sans-serif; --hk-fs: 14px; --hk-fs-sm: 12px; --hk-fs-h: 20px; }
+html, body, button, input, select, textarea, table, .btn, .form-control, .selectize-input, .selectize-dropdown, .dropdown-menu, .modal, .panel, .popover, .tooltip {
+    font-family: var(--hk-font) !important;
+}
+body, .record, .list-container, .panel-body, .cell .field, .table td, .form-control, .btn, .dropdown-menu > li > a { font-size: var(--hk-fs) !important; line-height: 1.45; }
+/* menu: every item identical, groups and sub-items alike */
+#navbar .navbar-nav > li > a, #navbar .nav-link, #navbar a.tab, #navbar .tab-group > a, #navbar .nav-group-item > a, #navbar ul.dropdown-menu > li > a, #navbar .tab-label, #navbar .label-text {
+    font-size: 13.5px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+#navbar .divider-text, #navbar .tab-divider { font-size: 10.5px !important; font-weight: 700 !important; }
+#navbar .tab-icon, #navbar .fas { font-size: 14px !important; width: 20px; text-align: center; }
+/* page titles */
+.page-header h3, .page-header .header-title, .page-header .page-title, .page-header .header-breadcrumbs { font-size: var(--hk-fs-h) !important; font-weight: 700 !important; }
+/* headings inside forms and panels */
+.panel-title, .panel-heading .panel-title { font-size: 13px !important; }
+/* labels and column heads */
+.control-label, .label-text, .list-container table.table > thead > tr > th { font-size: 11px !important; }
+/* badges */
+.label, .badge { font-size: 11.5px !important; }
+/* small helper text */
+.text-muted, .small, small, .meta-text { font-size: var(--hk-fs-sm) !important; }
+/* numbers line up */
+td, .field { font-variant-numeric: tabular-nums; }
+
+/* list tables: same size on every list (vouchers, bookings, guests and all others) */
+.list-container table.table > tbody > tr > td, .list-container table.table > tbody > tr > td a, .list-container table.table > tbody > tr > td .field { font-size: 13px !important; }
+.list-container table.table > thead > tr > th, [class*="hk-"][class*="-list"] table.table > thead > tr > th { font-size: 11px !important; letter-spacing: .06em !important; font-weight: 700 !important; }
+
+/* locked dashboard: hide every 3-dot / edit control at page level and inside the cards */
+body:not(.hk-unlocked).hk-home #main .page-header .btn-group,
+body:not(.hk-unlocked).hk-home #main .page-header .dropdown-toggle,
+body:not(.hk-unlocked).hk-home #main .page-header .header-buttons,
+body:not(.hk-unlocked).hk-home #main .page-header .btn:has(.fa-ellipsis-h),
+body:not(.hk-unlocked).hk-home #main .page-header .btn:has(.fa-ellipsis-v),
+body:not(.hk-unlocked).hk-home #main .page-header [data-action="editTabs"],
+body:not(.hk-unlocked).hk-home #main .page-header [data-action="addDashlet"],
+body:not(.hk-unlocked).hk-home #main .page-header [data-action="selectTab"].dropdown-toggle,
+body:not(.hk-unlocked) .dashlet .dropdown-toggle,
+body:not(.hk-unlocked) .dashlet .fa-ellipsis-h,
+body:not(.hk-unlocked) .dashlet .fa-ellipsis-v,
+body:not(.hk-unlocked) .dashlet .dashlet-action,
+body:not(.hk-unlocked) .dashlet .btn-group,
+body:not(.hk-unlocked) .hk-remove { display: none !important; }
+
+/* the lock button is admin-only (the script hides it for everybody else) and almost invisible while locked */
+#hk-layout-toggle[data-state="locked"] {
+    padding: 8px 9px; gap: 0; right: 14px; bottom: 14px; opacity: .28; font-size: 11px;
+    transition: opacity .2s, padding .2s;
+}
+#hk-layout-toggle[data-state="locked"] .hk-lt-text { display: none; }
+#hk-layout-toggle[data-state="locked"]:hover { opacity: 1; padding: 8px 14px; gap: 6px; }
+#hk-layout-toggle[data-state="locked"]:hover .hk-lt-text { display: inline; }
+
+/* lock button: visible pill (the script shows it only to admins, or while the layout is unlocked) */
+#hk-layout-toggle[data-state="locked"] { opacity: .9 !important; padding: 8px 16px !important; gap: 6px !important; right: 18px; bottom: 18px; box-shadow: 0 4px 14px rgba(11,42,91,.3); }
+#hk-layout-toggle[data-state="locked"] .hk-lt-text { display: inline !important; }
+
+/* navbar: keep the group arrow clear of the heading */
+#navbar a:has(.group-caret) .full-label { display: block; max-width: 100%; box-sizing: border-box; padding-right: 14px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#navbar .group-caret { right: 6px !important; font-size: 10px; opacity: .75; }
+
+/* page footer: readable */
+footer p.credit, footer p.credit * { font-size: 13px !important; font-weight: 600; color: #3b4f78 !important; opacity: 1 !important; }
+
+/* logo band spans the whole sidebar width */
+html body[data-navbar="side"] #navbar .navbar-logo-container { width: 100% !important; display: block !important; }
+html body[data-navbar="side"] #navbar .navbar-logo-container a.navbar-brand.nav-link { width: 100% !important; max-width: none !important; min-width: 100% !important; box-sizing: border-box !important; }
+
+/* dashboard: no empty band above the banner, and the cards use the full width */
+body.hk-home.hk-locked .home-content > .page-header,
+body.hk-home.hk-locked .home-content .page-header.dashboard-header { display: none !important; }
+body.hk-home #content { padding-top: 0 !important; padding-right: 4px !important; padding-left: 240px !important; }
+body.hk-home.hk-locked .dashlets { margin-top: 0 !important; }
+
+/* every clickable thing shows the hand cursor */
+a, a *, button, button *, select, summary, label[for], [role="button"], [role="button"] *,
+.btn, .btn *, .action, .action *, [data-action], [data-action] *, [data-name] .field a,
+.dropdown-toggle, .dropdown-menu a, .nav-link, .nav-link *, .list-row, .list-row td,
+[data-go], [data-go] *, [data-url], [data-url] *, [data-act], [data-act] *, [data-hk-go], [data-hk-go] *,
+.hkd-alert, .hkd-alert *, .hkd-btn, .hkd-btn *, .hkd-tile[data-go], .hkd-op[data-go], .hkd-op[data-go] *,
+.pagination a, .pagination li, .panel-heading[data-action], .checkbox-inline, .form-checkbox, input[type="checkbox"], input[type="radio"], input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer !important;
+}
+button[disabled], .btn.disabled, a.disabled, [disabled] { cursor: not-allowed !important; }
+
+/* voucher tables (guests, accommodation, transport) fill the whole box, no empty space on the right */
+.record .hk-mut-host, .record .hk-acc-host, .record .hk-tr-host,
+.record .hk-mut, .record .hk-acc, .record .hk-tr { display: block !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
+.record .hk-mut table, .record .hk-acc table, .record .hk-tr table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+.record .hk-mut-host + *, .record .hk-acc-host + * { max-width: 100%; }
+/* the cell / field box that holds those tables must also be full width (otherwise the table only fills a shrunken box) */
+.record .cell:has(.hk-mut-host), .record .cell:has(.hk-acc-host), .record .cell:has(.hk-tr-host) { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
+.record .field:has(.hk-mut-host), .record .field:has(.hk-acc-host), .record .field:has(.hk-tr-host) { display: block !important; width: 100% !important; max-width: 100% !important; }
+.record .hk-mut table { table-layout: auto; }
+.record .hk-mut table th, .record .hk-acc table th { white-space: nowrap; }
+
+/* fancy Create button (list page header) */
+.page-header .btn[data-action="create"], .header-buttons .btn[data-action="create"] {
+    background: linear-gradient(135deg, #0b2a5b 0%, #0b2a5b 100%) !important;
+    color: #fff !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    padding: 9px 22px !important;
+    font-weight: 700 !important;
+    letter-spacing: .3px;
+    box-shadow: 0 4px 12px rgba(231,200,115, .35), inset 0 -2px 0 #e7c873 !important;
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.page-header .btn[data-action="create"] .fas, .header-buttons .btn[data-action="create"] .fas { color: #f6e0a0 !important; margin-right: 7px; }
+.page-header .btn[data-action="create"]:hover, .header-buttons .btn[data-action="create"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(231,200,115, .45), inset 0 -2px 0 #e7c873 !important;
+    filter: brightness(1.08);
+}
+.page-header .btn[data-action="create"]:active, .header-buttons .btn[data-action="create"]:active { transform: translateY(0); box-shadow: 0 2px 6px rgba(231,200,115, .35), inset 0 -2px 0 #e7c873 !important; }
+
+/* Booking form: plain professional look (no tinted cells, no coloured edges) */
+body [data-scope="CBooking"] .cell,
+body [data-scope="CBooking"] .cell .field,
+body [data-scope="CBooking"] .cell .field-value,
+body [data-scope="CBooking"] .cell .form-group {
+  background: transparent !important;
+  background-image: none !important;
+  border-left: 0 !important;
+  box-shadow: none !important;
+}
+body [data-scope="CBooking"] .cell .label,
+body [data-scope="CBooking"] .cell .control-label { color: #0b2a5b !important; }
+body [data-scope="CBooking"] .cell input.form-control,
+body [data-scope="CBooking"] .cell select.form-control,
+body [data-scope="CBooking"] .cell textarea.form-control,
+body [data-scope="CBooking"] .cell .input-group { background-color: #fff !important; border-color: #e2c87f !important; box-shadow: none !important; }
+body [data-scope="CBooking"] .cell .input-group { border-left: 0 !important; }
+body [data-scope="CBooking"] .cell .control-label,
+body [data-scope="CBooking"] .cell label,
+body [data-scope="CBooking"] .cell .label-text { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+body [data-scope="CBooking"] .cell::before, body [data-scope="CBooking"] .cell::after,
+body [data-scope="CBooking"] .cell .control-label::before, body [data-scope="CBooking"] .cell .control-label::after,
+body [data-scope="CBooking"] .cell .field::before, body [data-scope="CBooking"] .cell .field::after { content: none !important; display: none !important; }
+body [data-scope="CBooking"] .cell { border: 0 !important; border-radius: 0 !important; margin-bottom: 8px; }
+body [data-scope="CBooking"] .cell .field, body [data-scope="CBooking"] .cell .control-label { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; }
+body [data-scope="CBooking"] .cell { padding-top: 6px !important; padding-bottom: 6px !important; }
+/* Booking: no tinted/edged guest & hotel anywhere (list headers, cells, detail) */
+body [data-scope="CBooking"] [data-name="guest"],
+body [data-scope="CBooking"] [data-name="hotel"],
+body [data-scope="CBooking"] th[data-name],
+body [data-scope="CBooking"] td[data-name] { background: transparent !important; border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+body [data-scope="CBooking"] th[data-name]::before, body [data-scope="CBooking"] th[data-name]::after { content: none !important; }
+/* Lists: column headings fully visible (wrap instead of "...") */
+body .list-container table.table > thead > tr > th {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  line-height: 1.25 !important; vertical-align: middle !important; padding-left: 6px !important; padding-right: 6px !important;
+  letter-spacing: 0 !important; word-break: normal; overflow-wrap: anywhere;
+}
+body .list-container table.table > thead > tr > th a, body .list-container table.table > thead > tr > th span {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+}
+body .list-container table.table > thead > tr > th { overflow-wrap: normal !important; word-break: keep-all !important; hyphens: none; font-size: 10px !important; }
+body .list-container table.table > thead > tr > th[data-name="bookingNumber"] { min-width: 86px; }
+body .list-container table.table > thead > tr > th[data-name="confirmationNumber"] { min-width: 92px; }
+body .list-container table.table > thead > tr > th { height: auto !important; padding-top: 10px !important; padding-bottom: 10px !important; }
+body .list-container table.table > thead > tr > th * { overflow: visible !important; }
+body .list-container table.table > thead > tr > th a.sort, body .list-container table.table > thead > tr > th a { background: transparent !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; display: inline !important; }
+
+/* Search bar (all lists): modern pill with soft shadow, navy search button */
+body .search-container .input-group {
+  display: flex; align-items: stretch; background: #fff; border: 1px solid #e2c87f; border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(16,36,63,.07); overflow: hidden; transition: box-shadow .2s, border-color .2s;
+}
+body .search-container .input-group:focus-within { border-color: #e7c873; box-shadow: 0 0 0 3px rgba(231,200,115,.22), 0 4px 14px rgba(16,36,63,.10); }
+body .search-container .input-group > * { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+body .search-container .input-group .text-filter { flex: 1; height: 42px; padding: 0 14px; font-size: 14px; color: #0b2a5b; }
+body .search-container .input-group .text-filter::placeholder { color: #9fb3d6; }
+body .search-container .input-group-btn.left-dropdown .btn { height: 42px; padding: 0 14px; font-weight: 700; color: #0b2a5b; background: #fff8e8 !important; border-right: 1px solid #efe3c3 !important; }
+body .search-container .input-group-btn .btn[data-action="search"], body .search-container .input-group-btn .btn.search {
+  height: 42px; padding: 0 20px; background: linear-gradient(135deg,#0b2a5b,#16438c) !important; color: #fff !important;
+}
+body .search-container .input-group-btn .btn[data-action="search"] .fas, body .search-container .input-group-btn .btn.search .fas { color: #fff !important; }
+body .search-container .input-group-btn .btn[data-action="search"]:hover { filter: brightness(1.12); }
+body .search-container .input-group-btn:last-child .btn:not([data-action="search"]) { height: 42px; color: #3b4f78; }
+body .search-container .input-group-btn:last-child .btn:not([data-action="search"]):hover { color: #0b2a5b; background: #fff8e8 !important; }
+body .search-container .input-group .input-group-btn { flex: 0 0 auto !important; width: auto !important; display: flex !important; align-items: stretch; white-space: nowrap; position: static; }
+body .search-container .input-group .input-group-btn > .btn { display: inline-flex !important; align-items: center; justify-content: center; width: auto; }
+body .search-container .input-group { overflow: visible !important; }
+body .search-container .input-group .input-group-btn.left-dropdown > .btn { border-radius: 11px 0 0 11px !important; }
+body .search-container .input-group .input-group-btn > .btn[data-action="search"] { border-radius: 0 !important; min-width: 64px; }
+
+/* Related-record panels (Receipts, Ledger entries, ...): no overlapping, readable columns */
+body .record .panel .list table.table { table-layout: auto !important; width: 100% !important; }
+body .record .panel .list table.table > thead > tr > th,
+body .record .panel .list table.table > tbody > tr > td {
+  white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+  padding: 10px 12px !important; width: auto !important; vertical-align: middle !important;
+}
+body .record .panel .list table.table > thead > tr > th:first-child,
+body .record .panel .list table.table > tbody > tr > td:first-child { min-width: 110px; }
+body .record .panel .list table.table > thead > tr > th:last-child,
+body .record .panel .list table.table > tbody > tr > td:last-child { width: 30px !important; min-width: 30px; padding-left: 4px !important; padding-right: 4px !important; }
+body .record .panel .list table.table td .field, body .record .panel .list table.table td a { white-space: nowrap !important; }
+body .record .panel .list { overflow-x: auto; }
+body .record .panel .list table.table > tbody > tr > td[data-name="narration"],
+body .record .panel .list table.table > tbody > tr > td[data-name="description"],
+body .record .panel .list table.table > tbody > tr > td[data-name="detail"],
+body .record .panel .list table.table > thead > tr > th[data-name="narration"] { white-space: normal !important; min-width: 280px; line-height: 1.4; }
+body .record .panel .list table.table td[data-name="narration"] .field, body .record .panel .list table.table td[data-name="narration"] * { white-space: normal !important; }
+body .record .panel .list table.table > thead > tr > th { line-height: 1.25; }
+body .record .panel .list-container, body .record .panel .list-container > .list { width: 100% !important; max-width: 100% !important; margin-right: 0 !important; margin-left: 0 !important; }
+body .record .panel .list table.table { min-width: 100% !important; }
+
+/* ===== multi-select link fields (Portals / Roles / Accounts / Teams): tidy chips, no cramped wrapping ===== */
+.field .link-multiple-container, .field .link-container,
+.field .link-multiple-container.link-multiple-container-wide { display:flex; flex-wrap:wrap; gap:6px; width:100%; margin-bottom:6px; }
+.field .link-container > .list-group-item, .field .link-multiple-container > .link-multiple-item,
+.field .link-multiple-container .link-multiple-item {
+    display:inline-flex !important; align-items:center; gap:8px; width:auto !important; max-width:100%;
+    white-space:nowrap; padding:5px 10px; margin:0 !important;
+    background:#f4ecd8; border:1px solid #e2c87f; border-radius:8px; color:#0b2a5b; font-weight:600; line-height:1.3;
+}
+.field .link-multiple-container .link-multiple-item .link-item-name,
+.field .link-multiple-container .link-multiple-item a { white-space:nowrap; word-break:normal; overflow-wrap:normal; }
+.field .link-multiple-container .link-multiple-item .btn-link,
+.field .link-multiple-container .link-multiple-item [data-action="clearLink"] { padding:0 2px; line-height:1; }
+.field .link-multiple-container .link-multiple-item .btn-link { color:#a8793a; }
+/* the select row under the chips spans the full column and aligns with other inputs */
+.field .link-multiple-container + .input-group,
+.field .link-multiple-container ~ .input-group { width:100%; }
+.field .link-multiple-container ~ .input-group .form-control { min-width:0; }
+.field .link-container.list-group { display:flex; flex-wrap:wrap; gap:6px; }
+.field .link-container.list-group > .list-group-item { display:inline-flex !important; align-items:center; gap:8px; width:auto !important; white-space:nowrap; border-radius:8px !important; padding:5px 10px; margin:0 !important; }
+/* link-multiple: chips on their own row, input below, no grey strip */
+body .field .link-container.list-group { background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important; width:100% !important; }
+body .field .link-container.list-group > .list-group-item > a.pull-right { float:none !important; order:2; margin-left:4px; color:#a8793a; }
+body .field .link-container.list-group > .list-group-item > .text { order:1; }
+body .field .link-container + .input-group { display:flex !important; width:100% !important; }
+body .field .link-container:empty { display:none !important; margin:0 !important; }
+body .field:has(> .link-container) { flex-direction:column !important; align-items:stretch !important; }
+body .field:has(> .link-container) > .link-container { width:100% !important; }
+body .field:has(> .link-container) > .input-group { width:100% !important; }
+body .field:has(> .link-container) > .input-group .form-control { flex:1 1 auto; width:auto; min-width:0; }
+body .field:has(> .link-container) > .input-group { display:flex !important; flex-wrap:nowrap; align-items:stretch; max-width:100%; }
+body .field:has(> .link-container) > .input-group > input.form-control { flex:1 1 0 !important; width:1% !important; min-width:0 !important; }
+body .field:has(> .link-container) > .input-group > .input-group-btn { flex:0 0 auto; width:auto !important; display:flex; margin-left:6px; }
+
+/* ===== checkboxes: standard, compact, clear ===== */
+body input[type="checkbox"].form-checkbox {
+    -webkit-appearance:none !important; appearance:none !important;
+    display:inline-block !important; width:20px !important; height:20px !important; min-width:20px; margin:9px 0 !important; padding:0 !important;
+    background:#fff !important; border:1.5px solid #9fb3d6 !important; border-radius:5px !important; box-shadow:none !important;
+    position:relative; vertical-align:middle; transition:background .12s, border-color .12s;
+}
+body input[type="checkbox"].form-checkbox:hover { border-color:#16438c !important; }
+body input[type="checkbox"].form-checkbox:checked {
+    background:#16438c url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23e3b95a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/14px 14px no-repeat !important;
+    border-color:#16438c !important;
+}
+body input[type="checkbox"].form-checkbox:disabled { opacity:.55; }
+body input[type="checkbox"].form-checkbox::before, body input[type="checkbox"].form-checkbox::after { display:none !important; content:none !important; }
+body .field:has(> input.form-checkbox) { align-items:center; }
+
+/* ===== single link fields (Contact, Agent, Account...): full-width input, buttons aligned ===== */
+body .field > .input-group:has(> .input-group-btn [data-action="selectLink"]) { display:flex !important; flex-wrap:nowrap; align-items:stretch; width:100% !important; max-width:100%; }
+body .field > .input-group:has(> .input-group-btn [data-action="selectLink"]) > input.form-control { flex:1 1 0 !important; width:1% !important; min-width:0 !important; }
+body .field > .input-group:has(> .input-group-btn [data-action="selectLink"]) > .input-group-btn { flex:0 0 auto; width:auto !important; display:flex; gap:6px; margin-left:6px; }
+
+/* ===== equal label height so side-by-side fields line up ===== */
+body .cell > label.control-label, body .cell > .control-label { min-height:21px !important; line-height:21px !important; }
+body .cell > label.control-label .fa-info-circle, body .cell > label.control-label .fas, body .cell > label.control-label .far { margin-left:4px; }
+
+/* HK-NOBLUR: opening a menu group must not dim or blur the page behind it */
+body[data-navbar=side] .side-menu-backdrop,body[data-navbar=side].minimized>.side-menu-backdrop,body[data-navbar=side] #navbar .navbar .side-menu-backdrop{background:transparent!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

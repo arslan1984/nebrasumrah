@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "showInGroups": "Show in Groups",
+    "sortOrder": "Sort Order",
+    "airlineNumber": "Airline Number",
+    "baggage": "Baggage",
+    "logo": "Airline Logo",
+    "eticketLogo": "E-Ticket Logo",
+    "code": "Airline Code",
+    "name": "Airline Title"
+  },
+  "tooltips": {
+    "showInGroups": "Tick to list this airline in the Select Airline cells of Manage Groups."
+  }
+}

@@ -1,0 +1,42 @@
+{
+ "fields": {
+  "name": "Guest / Group",
+  "pax": "Passengers",
+  "route": "Route",
+  "travelDate": "Travel Date",
+  "travelTime": "Time",
+  "flightNo": "Flight No",
+  "phone": "Phone",
+  "pickup": "Pick-up",
+  "dropoff": "Drop-off",
+  "status": "Status",
+  "trip": "Trip",
+  "voucher": "Travel Voucher",
+  "notes": "Notes",
+  "createdAt": "Created"
+ },
+ "options": {
+  "route": {
+   "JEDDAH AIRPORT - MAKKAH": "JEDDAH AIRPORT - MAKKAH",
+   "JEDDAH AIRPORT - MADINAH": "JEDDAH AIRPORT - MADINAH",
+   "MAKKAH - MADINAH": "MAKKAH - MADINAH",
+   "MADINAH - MAKKAH": "MADINAH - MAKKAH",
+   "MADINAH AIRPORT - MADINAH": "MADINAH AIRPORT - MADINAH",
+   "MADINAH - MADINAH AIRPORT": "MADINAH - MADINAH AIRPORT",
+   "MAKKAH - JEDDAH AIRPORT": "MAKKAH - JEDDAH AIRPORT",
+   "MADINAH - JEDDAH AIRPORT": "MADINAH - JEDDAH AIRPORT",
+   "ZIYARAT MAKKAH": "ZIYARAT MAKKAH",
+   "ZIYARAT MADINAH": "ZIYARAT MADINAH",
+   "OTHER": "OTHER"
+  },
+  "status": {
+   "WAITING": "WAITING",
+   "ASSIGNED": "ASSIGNED",
+   "DONE": "DONE",
+   "CANCELLED": "CANCELLED"
+  }
+ },
+ "labels": {
+  "Create CTransportRequest": "Add Transport Request"
+ }
+}

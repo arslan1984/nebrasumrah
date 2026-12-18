@@ -1,0 +1,31 @@
+{
+    "presetFilters": {
+        "draft": "Draft",
+        "pending": "Pending approval",
+        "approved": "Approved",
+        "cancelled": "Cancelled",
+        "byHand": "Book hotel by hand",
+        "unpaid": "Unpaid / part paid",
+        "travelSoon": "Travelling in 7 days",
+        "createdToday": "Created today"
+    },
+    "links": {
+        "mofaEntries": "MOFA Mutamers"
+    },
+    "fields": {
+        "departureFlight": "Departure Flight",
+        "departureFlightNo": "Departure Flight No",
+        "departureSector": "Departure Sector",
+        "depDepartureAt": "Departs Pakistan",
+        "depArrivalAt": "Arrives KSA",
+        "returnFlight": "Return Flight",
+        "returnFlightNo": "Return Flight No",
+        "returnSector": "Return Sector",
+        "retDepartureAt": "Departs KSA",
+        "retArrivalAt": "Arrives Pakistan",
+        "longStayVisa": "Long Stay Visa"
+    },
+    "tooltips": {
+        "longStayVisa": "Tick when the guests hold a long stay visa. It is priced at the long stay rate whatever the hotel nights, and the visa + transport package does not apply."
+    }
+}

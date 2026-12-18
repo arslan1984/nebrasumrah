@@ -1,0 +1,24 @@
+[
+ {
+  "name": "expenseDate",
+  "link": true
+ },
+ {
+  "name": "trip"
+ },
+ {
+  "name": "expenseType"
+ },
+ {
+  "name": "amount"
+ },
+ {
+  "name": "note"
+ },
+ {
+  "name": "receipt"
+ },
+ {
+  "name": "createdBy"
+ }
+]

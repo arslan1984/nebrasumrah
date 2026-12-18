@@ -1,0 +1,12 @@
+{
+ "fields": {
+  "name": "Vendor Name",
+  "phone": "Phone",
+  "notes": "Notes",
+  "createdAt": "Created"
+ },
+ "options": {},
+ "labels": {
+  "Create CTransportVendor": "Add Transport Vendor"
+ }
+}

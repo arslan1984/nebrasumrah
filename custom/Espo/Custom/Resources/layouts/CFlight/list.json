@@ -1,0 +1,31 @@
+[
+  {
+    "name": "name",
+    "link": true,
+    "width": 20
+  },
+  {
+    "name": "code",
+    "width": 9
+  },
+  {
+    "name": "airlineNumber",
+    "width": 11
+  },
+  {
+    "name": "baggage",
+    "width": 14
+  },
+  {
+    "name": "logo",
+    "width": 16
+  },
+  {
+    "name": "eticketLogo",
+    "width": 16
+  },
+  {
+    "name": "status",
+    "width": 9
+  }
+]

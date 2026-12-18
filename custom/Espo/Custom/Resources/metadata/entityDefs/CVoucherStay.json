@@ -1,0 +1,13 @@
+{
+  "fields": {
+    "sharing": {
+      "type": "varchar",
+      "maxLength": 40,
+      "isCustom": true
+    },
+    "beds": {
+      "type": "int",
+      "min": 0
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+ "fields": {
+  "name": {"type": "varchar", "required": true, "maxLength": 120},
+  "hotel": {
+   "type": "enum",
+   "options": ["", "LAND PREMIUM", "WHITE LION", "MASARAT GOLDEN", "MASARAT KHALIL", "NADA AL HIJRA", "WEDAM SIX", "HAMOUDA AL MASI", "HAMOUDA NEBRAS 1 & 2", "QADAT AL DIYAFAH"],
+   "default": "",
+   "isSorted": false
+  },
+  "city": {"type": "enum", "options": ["", "MAKKAH", "MADINAH"], "default": ""},
+  "guestName": {"type": "varchar", "maxLength": 80},
+  "guestCity": {"type": "varchar", "maxLength": 60},
+  "video": {"type": "file", "accept": ["video/mp4", "video/webm", "video/quicktime"], "maxFileSize": 100},
+  "poster": {"type": "image"},
+  "videoPath": {"type": "varchar", "maxLength": 150, "tooltip": true},
+  "showOnSite": {"type": "bool", "default": true},
+  "sortOrder": {"type": "int", "default": 100, "min": 0},
+  "createdAt": {"type": "datetime", "readOnly": true},
+  "createdBy": {"type": "link", "readOnly": true, "view": "views/fields/user"}
+ },
+ "links": {
+  "createdBy": {"type": "belongsTo", "entity": "User"}
+ },
+ "collection": {
+  "orderBy": "sortOrder",
+  "order": "asc",
+  "textFilterFields": ["name", "hotel", "guestName"]
+ }
+}

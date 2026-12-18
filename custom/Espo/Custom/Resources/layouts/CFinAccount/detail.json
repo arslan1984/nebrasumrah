@@ -1,0 +1,38 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                }
+            ],
+            [
+                {
+                    "name": "accountType"
+                }
+            ],
+            [
+                {
+                    "name": "accountCurrency"
+                }
+            ],
+            [
+                {
+                    "name": "accountNumber"
+                }
+            ],
+            [
+                {
+                    "name": "openingBalance"
+                }
+            ],
+            [
+                {
+                    "name": "isActive"
+                }
+            ]
+        ],
+        "style": "default",
+        "label": "Overview"
+    }
+]

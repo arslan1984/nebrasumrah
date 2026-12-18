@@ -1,0 +1,5 @@
+{"fields":{
+"seats":{"type":"int","readOnly":true,"notStorable":false},
+"sellPerPerson":{"type":"float","readOnly":true,"decimalPlaces":2},
+"costPerPerson":{"type":"float","readOnly":true,"decimalPlaces":2}
+}}

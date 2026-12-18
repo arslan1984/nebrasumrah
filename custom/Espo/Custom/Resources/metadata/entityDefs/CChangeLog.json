@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "name": {"type": "varchar", "maxLength": 255, "required": true},
+    "actor": {"type": "varchar", "maxLength": 120},
+    "actorId": {"type": "varchar", "maxLength": 30},
+    "level": {"type": "enum", "options": ["Super Admin", "Sub Admin", "Agent", "Sub Agent"]},
+    "action": {"type": "enum", "options": ["Created", "Updated", "Deleted"], "style": {"Created": "success", "Updated": "info", "Deleted": "danger"}},
+    "targetType": {"type": "varchar", "maxLength": 80},
+    "targetId": {"type": "varchar", "maxLength": 30},
+    "targetName": {"type": "varchar", "maxLength": 255},
+    "details": {"type": "text", "readOnly": true},
+    "changes": {"type": "text", "readOnly": true, "layoutDetailDisabled": true, "layoutListDisabled": true},
+    "createdAt": {"type": "datetime", "readOnly": true},
+    "createdBy": {"type": "link", "readOnly": true}
+  },
+  "links": {
+    "createdBy": {"type": "belongsTo", "entity": "User"}
+  },
+  "collection": {"orderBy": "createdAt", "order": "desc", "textFilterFields": ["name", "actor", "targetName", "details"]},
+  "indexes": {"createdAt": {"columns": ["createdAt", "deleted"]}, "actor": {"columns": ["actorId", "deleted"]}}
+}

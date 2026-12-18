@@ -1,0 +1,109 @@
+/* HKAH1 - Agents, Sub Agents and Sub Admins: first page after login = the two big cards (#Welcome); "Home" in the menu is renamed "Dashboard" and opens the dashboard. */
+(function () {
+    'use strict';
+    var UT = '', ST = 0, tries = 0; // UT: who is signed in (HKAH55); ST: 0 unknown, 2 loading, 1 yes, -1 no
+
+    function canRead(acl, scope) {
+        var t = acl && acl.table && acl.table[scope];
+        if (!t) { return false; }
+        if (t === true) { return true; }
+        if (typeof t === 'object') { return !!t.read && t.read !== 'no'; }
+        return false;
+    }
+
+    function load() {
+        if (ST !== 0 || !window.Espo || !Espo.Ajax) { return; }
+        try { if (!localStorage.getItem('espo-user-auth')) { return; } } catch (e) { return; } /* not signed in yet (HKAH43: no wait for the menu) */
+        ST = 2;
+        Espo.Ajax.getRequest('App/user').then(function (r) {
+            var u = r && r.user || {};
+            UT = u.type || ''; /* HKAH55 */
+            if (u.type === 'admin') { ST = -1; return; }
+            if (!canRead(r.acl, 'CAirGroup') && !canRead(r.acl, 'CPackage')) { ST = -1; return; }
+            ST = 1; check();
+        }, function (x) { ST = 0; if (x) { x.errorIsHandled = true; } });
+    }
+
+    function onHome() {
+        var h = window.location.hash || '';
+        return h === '' || h === '#' || h === '#Home';
+    }
+
+    /* one landing per login: remember which login already saw the cards page */
+    function sig() {
+        var a = '';
+        try { a = String(localStorage.getItem('espo-user-auth') || ''); } catch (e) {}
+        var n = 0, i;
+        for (i = 0; i < a.length; i++) { n = (n * 31 + a.charCodeAt(i)) >>> 0; }
+        return 's' + n;
+    }
+
+    function check() {
+        if (ST !== 1 || !onHome()) { return; }
+        if (!document.querySelector('.navbar .nav-link, #navbar .nav-link')) { return; } /* HKAH44: the page router is not ready until the menu is drawn */
+        var s = sig(), seen = '';
+        try { seen = sessionStorage.getItem('hkWelcome') || ''; } catch (e) {}
+        if (seen === s) { return; }
+        if (++tries > 40) { return; }
+        window.location.hash = '#Welcome'; /* the flag is set by the cards page itself once it has been shown */
+    }
+
+    function tidy() {
+        if (ST !== 1) { return; }
+        var onDash = onHome();
+        document.querySelectorAll('.navbar a[data-name="Home"], .navbar a[href="#Home"], .navbar a[href="#"], #navbar a[data-name="Home"], #navbar a[href="#Home"], #navbar a[href="#"]').forEach(function (a) {
+            if (!/^\s*(home|dashboard)\s*$/i.test(a.textContent)) { return; }
+            a.querySelectorAll('.full-label, .nav-link-text, .item-text').forEach(function (lab) {
+                if (lab.children.length === 0 && /^\s*home\s*$/i.test(lab.textContent)) { lab.textContent = 'Dashboard'; }
+            });
+            var sl = a.querySelector('.short-label');
+            if (sl && /^\s*home\s*$/i.test(sl.getAttribute('title') || '')) { sl.setAttribute('title', 'Dashboard'); }
+            var li = a.closest('li') || a;
+            li.classList.toggle('active', onDash);
+            a.classList.toggle('active', onDash);
+        });
+    }
+
+    /* no flash of the dashboard: while this login has not yet been shown the cards page, keep the main area hidden on Home */
+    var pendStart = 0;
+    (function () {
+        var st = document.createElement('style');
+        st.textContent = 'body.hk-wl-pend #main{visibility:hidden!important}';
+        (document.head || document.documentElement).appendChild(st);
+    }());
+    function pending() {
+        if (ST === -1 || !(onHome() || (window.location.hash || '') === '#Welcome')) { return false; } /* HKAH43: stay hidden until the cards are shown */
+        var a = '', seen = '';
+        try { a = localStorage.getItem('espo-user-auth') || ''; seen = sessionStorage.getItem('hkWelcome') || ''; } catch (e) {}
+        if (!a || seen === sig()) { return false; }
+        if (!pendStart) { pendStart = Date.now(); }
+        return Date.now() - pendStart < 5000; /* never hide longer than 5 seconds */
+    }
+    function pend() {
+        if (!document.body) { return; }
+        var p = pending();
+        document.body.classList.toggle('hk-wl-pend', p);
+        if (!p && ST !== 1) { /* nothing to wait for */ }
+    }
+    setInterval(pend, 40);
+    setInterval(function () { if (ST === 0) { load(); } }, 40); /* HKAH43: ask who is signed in at once */
+
+    var lastSig = sig();
+    setInterval(function () {
+        var g = sig();
+        if (g !== lastSig) { lastSig = g; ST = 0; tries = 0; pendStart = 0; } /* signed in (or out, or another user) without a page reload */
+        if (ST === 0) { load(); } else { tidy(); check(); }
+    }, 400);
+    /* HKAH47: the address bar is no longer rewritten in the page (it stopped the page router after a login); the server now sends a signed-in agent from /agent-login to /portal/ */
+    /* HKAH49 - signed in on the /agent-login address: that page is the public website, whose menu links open the website and drop the session. Move to the real portal page once, with a full page load. */
+    var movedP = false;
+    setInterval(function () {
+        if (movedP || !/\/agent-login\/?$/.test(window.location.pathname)) { return; }
+        if (UT !== 'portal') { return; } /* HKAH55: only a signed-in AGENT goes to the portal page; admin and sub admin must never be sent there (their login is not valid in the portal and the page logs them out) */
+        if (!document.querySelector('.navbar .nav-link, #navbar .nav-link')) { return; }
+        try { if (!localStorage.getItem('espo-user-auth')) { return; } } catch (e) { return; }
+        movedP = true;
+        window.location.replace('/portal/' + (window.location.hash || ''));
+    }, 150);
+    window.addEventListener('hashchange', function () { setTimeout(check, 60); });
+}());

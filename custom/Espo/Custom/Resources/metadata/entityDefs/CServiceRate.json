@@ -1,0 +1,8 @@
+{
+    "fields": {
+        "packageOnly": {
+            "type": "bool",
+            "default": false
+        }
+    }
+}

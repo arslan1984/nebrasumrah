@@ -1,0 +1,27 @@
+{
+    "view": "custom:views/dashlets/payment-overview",
+    "aclScope": "CBooking",
+    "options": {
+        "fields": {
+            "title": {
+                "type": "varchar",
+                "default": "Payment Overview"
+            },
+            "autorefreshInterval": {
+                "type": "enumFloat",
+                "options": [
+                    0,
+                    0.5,
+                    1,
+                    2,
+                    5,
+                    10
+                ]
+            }
+        },
+        "defaults": {
+            "title": "Payment Overview",
+            "autorefreshInterval": 0
+        }
+    }
+}

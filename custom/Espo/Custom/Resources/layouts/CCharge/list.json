@@ -1,0 +1,55 @@
+[
+    {
+        "name": "chargeDate",
+        "width": 8
+    },
+    {
+        "name": "name",
+        "link": true,
+        "width": 9
+    },
+    {
+        "name": "voucher",
+        "width": 10
+    },
+    {
+        "name": "agentName",
+        "width": 14
+    },
+    {
+        "name": "chargeType",
+        "width": 8
+    },
+    {
+        "name": "detail",
+        "width": 14
+    },
+    {
+        "name": "qty",
+        "width": 5
+    },
+    {
+        "name": "totalSell",
+        "width": 9
+    },
+    {
+        "name": "sellCurrency",
+        "width": 5
+    },
+    {
+        "name": "totalCost",
+        "width": 9
+    },
+    {
+        "name": "costCurrency",
+        "width": 5
+    },
+    {
+        "name": "supplier",
+        "width": 12
+    },
+    {
+        "name": "status",
+        "width": 7
+    }
+]

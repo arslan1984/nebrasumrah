@@ -1,0 +1,12 @@
+{
+    "fields": {
+        "stage": "Stage",
+        "flowStatus": "Status",
+        "submittedAt": "Submitted"
+    },
+    "options": {
+        "flowStatus": {
+            "Reserved": "On Hold"
+        }
+    }
+}

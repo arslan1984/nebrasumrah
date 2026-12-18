@@ -1,0 +1,32 @@
+{
+    "fields": {
+        "name": "Price List Line (e.g. Umrah Visa)",
+        "chargeType": "Service",
+        "customer": "Only for agent (blank = all agents)",
+        "perPerson": "Per guest (otherwise once per voucher)",
+        "sellRate": "Sell Rate",
+        "sellCurrency": "Sell Currency",
+        "costRate": "Cost Rate",
+        "costCurrency": "Cost Currency",
+        "supplier": "Supplier",
+        "effectiveFrom": "Applies to vouchers dated from",
+        "effectiveTo": "Applies to vouchers dated until",
+        "autoApply": "Charge automatically on approved vouchers",
+        "active": "Active"
+    },
+    "links": {},
+    "options": {
+        "chargeType": {
+            "Visa": "Visa",
+            "Insurance": "Insurance",
+            "Ziarat": "Ziarat",
+            "Meals": "Meals",
+            "Transport": "Transport",
+            "Other": "Other"
+        }
+    },
+    "labels": {
+        "Create CServiceRate": "Add Price List Line"
+    },
+    "presetFilters": {}
+}

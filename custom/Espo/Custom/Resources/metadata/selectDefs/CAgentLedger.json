@@ -1,0 +1,10 @@
+{
+    "primaryFilterClassNameMap": {
+        "invoices": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CAgentLedgerInvoicesFilter",
+        "receipts": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CAgentLedgerReceiptsFilter"
+    },
+    "accessControlFilterClassNameMap": {
+        "portalOnlyAccount": "Espo\\Custom\\Classes\\HotelKurki\\Select\\PortalAccount",
+        "mandatory": "Espo\\Custom\\Classes\\HotelKurki\\Select\\SubAdminScope"
+    }
+}

@@ -1,0 +1,63 @@
+{
+    "fields": {
+        "iata": {
+            "type": "varchar",
+            "maxLength": 120,
+            "view": "custom:views/fields/iata-select"
+        },
+        "creditLimit": {
+            "type": "float",
+            "min": 0,
+            "decimalPlaces": 0
+        },
+        "creditDays": {
+            "type": "int",
+            "min": 0,
+            "default": 30
+        },
+        "openingBalancePkr": {
+            "type": "float",
+            "decimalPlaces": 2,
+            "default": 0
+        },
+        "openingBalanceSar": {
+            "type": "float",
+            "decimalPlaces": 2,
+            "default": 0
+        },
+        "openingDate": {
+            "type": "date"
+        },
+        "balancePkr": {
+            "type": "float",
+            "readOnly": true,
+            "decimalPlaces": 2,
+            "default": 0
+        },
+        "balanceSar": {
+            "type": "float",
+            "readOnly": true,
+            "decimalPlaces": 2,
+            "default": 0
+        },
+        "commissionRate": {
+            "type": "float",
+            "min": 0,
+            "max": 100,
+            "decimalPlaces": 2,
+            "default": 0
+        }
+    },
+    "links": {
+        "payments": {
+            "type": "hasMany",
+            "entity": "CPayment",
+            "foreign": "agent"
+        },
+        "ledgerEntries": {
+            "type": "hasMany",
+            "entity": "CAgentLedger",
+            "foreign": "agent"
+        }
+    }
+}

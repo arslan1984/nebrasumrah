@@ -1,0 +1,23 @@
+[
+ {
+  "name": "name"
+ },
+ {
+  "name": "plateNo"
+ },
+ {
+  "name": "vehicleType"
+ },
+ {
+  "name": "seats"
+ },
+ {
+  "name": "owner"
+ },
+ {
+  "name": "vendor"
+ },
+ {
+  "name": "isActive"
+ }
+]

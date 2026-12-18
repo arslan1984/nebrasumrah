@@ -1,0 +1,51 @@
+[
+    {
+        "name": "name",
+        "link": true,
+        "width": 24
+    },
+    {
+        "name": "chargeType",
+        "width": 9
+    },
+    {
+        "name": "visaKind",
+        "width": 9
+    },
+    {
+        "name": "nightsFrom",
+        "width": 5
+    },
+    {
+        "name": "nightsTo",
+        "width": 5
+    },
+    {
+        "name": "sellRate",
+        "width": 9
+    },
+    {
+        "name": "sellCurrency",
+        "width": 6
+    },
+    {
+        "name": "costRate",
+        "width": 9
+    },
+    {
+        "name": "costCurrency",
+        "width": 6
+    },
+    {
+        "name": "supplier",
+        "width": 14
+    },
+    {
+        "name": "customer",
+        "width": 14
+    },
+    {
+        "name": "active",
+        "width": 6
+    }
+]

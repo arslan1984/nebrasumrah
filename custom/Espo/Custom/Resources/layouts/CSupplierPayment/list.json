@@ -1,0 +1,35 @@
+[
+    {
+        "name": "paymentDate",
+        "width": 9
+    },
+    {
+        "name": "name",
+        "link": true,
+        "width": 10
+    },
+    {
+        "name": "supplier",
+        "width": 22
+    },
+    {
+        "name": "amount",
+        "width": 10
+    },
+    {
+        "name": "currency",
+        "width": 6
+    },
+    {
+        "name": "method",
+        "width": 12
+    },
+    {
+        "name": "reference",
+        "width": 16
+    },
+    {
+        "name": "status",
+        "width": 8
+    }
+]

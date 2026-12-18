@@ -1,0 +1,6 @@
+{
+    "primaryFilterClassNameMap": {
+        "makkah": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelMakkahFilter",
+        "madinah": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelMadinahFilter"
+    }
+}

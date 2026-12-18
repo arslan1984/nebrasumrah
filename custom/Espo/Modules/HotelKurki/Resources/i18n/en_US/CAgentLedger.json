@@ -1,0 +1,33 @@
+{
+    "fields": {
+        "name": "Entry No",
+        "entryDate": "Date",
+        "entryType": "Type",
+        "agent": "Agent",
+        "voucher": "Travel Voucher",
+        "payment": "Receipt",
+        "currency": "Currency",
+        "debit": "Debit (agent owes)",
+        "credit": "Credit (agent paid)",
+        "narration": "Narration",
+        "postingKey": "Posting Key"
+    },
+    "links": {},
+    "options": {
+        "entryType": {
+            "Opening Balance": "Opening Balance",
+            "Invoice": "Invoice",
+            "Credit Note": "Credit Note",
+            "Receipt": "Receipt",
+            "Receipt Reversal": "Receipt Reversal",
+            "Refund": "Refund",
+            "Adjustment": "Adjustment",
+            "Commission": "Commission"
+        }
+    },
+    "labels": {},
+    "presetFilters": {
+        "invoices": "Invoices",
+        "receipts": "Receipts"
+    }
+}

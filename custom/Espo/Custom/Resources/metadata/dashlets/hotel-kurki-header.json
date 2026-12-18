@@ -1,0 +1,5 @@
+{
+    "view": "custom:views/dashlets/hotel-kurki-header",
+    "label": "Hotel Kurki Header",
+    "name": "HotelKurkiHeader"
+}

@@ -1,0 +1,196 @@
+[
+ {
+  "label": "Mutamer",
+  "rows": [
+   [
+    {
+     "name": "mutamerName"
+    },
+    {
+     "name": "shortName"
+    }
+   ],
+   [
+    {
+     "name": "name"
+    },
+    {
+     "name": "mutamerCode"
+    }
+   ],
+   [
+    {
+     "name": "givenName"
+    },
+    {
+     "name": "fatherName"
+    }
+   ],
+   [
+    {
+     "name": "gender"
+    },
+    {
+     "name": "nationality"
+    }
+   ],
+   [
+    {
+     "name": "passportNumber"
+    },
+    {
+     "name": "passportExpiryDate"
+    }
+   ]
+  ]
+ },
+ {
+  "label": "Visa and MoFA",
+  "rows": [
+   [
+    {
+     "name": "visaNumber"
+    },
+    {
+     "name": "mofaNumber"
+    }
+   ],
+   [
+    {
+     "name": "visaType"
+    },
+    {
+     "name": "visaIssueDate"
+    }
+   ],
+   [
+    {
+     "name": "borderNumber"
+    },
+    {
+     "name": "mutamerStatus"
+    }
+   ],
+   [
+    {
+     "name": "exitStatus"
+    },
+    {
+     "name": "currentlyInKingdom"
+    }
+   ],
+   [
+    {
+     "name": "visaExtension"
+    },
+    {
+     "name": "periodOfStay"
+    }
+   ],
+   [
+    {
+     "name": "umrahPermitIssuance"
+    },
+    {
+     "name": "additionalGardenPermitIssuance"
+    }
+   ],
+   [
+    {
+     "name": "individualUmrahB2c"
+    },
+    false
+   ]
+  ]
+ },
+ {
+  "label": "Arrival and Departure",
+  "rows": [
+   [
+    {
+     "name": "entryDate"
+    },
+    {
+     "name": "entryTime"
+    }
+   ],
+   [
+    {
+     "name": "arrivalFlightNumber"
+    },
+    {
+     "name": "entryPort"
+    }
+   ],
+   [
+    {
+     "name": "exitDate"
+    },
+    {
+     "name": "exitTime"
+    }
+   ],
+   [
+    {
+     "name": "departureFlightNumber"
+    },
+    {
+     "name": "exitPort"
+    }
+   ],
+   [
+    {
+     "name": "numberOfStayDays"
+    },
+    {
+     "name": "programDuration"
+    }
+   ]
+  ]
+ },
+ {
+  "label": "Group and Agent",
+  "rows": [
+   [
+    {
+     "name": "groupNumber"
+    },
+    {
+     "name": "groupName"
+    }
+   ],
+   [
+    {
+     "name": "agentNumber"
+    },
+    {
+     "name": "agentName"
+    }
+   ],
+   [
+    {
+     "name": "subAgentCode"
+    },
+    {
+     "name": "subAgentName"
+    }
+   ],
+   [
+    {
+     "name": "agentCountry"
+    },
+    {
+     "name": "hotelVoucher"
+    }
+   ],
+   [
+    {
+     "name": "importBatch"
+    },
+    {
+     "name": "importedAt"
+    }
+   ]
+  ]
+ }
+]

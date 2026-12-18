@@ -1,0 +1,36 @@
+{
+    "fields": {
+        "name": "Supplier",
+        "supplierType": "Type",
+        "contactPerson": "Contact Person",
+        "phone": "Phone",
+        "email": "Email",
+        "creditDays": "Credit Days",
+        "openingBalancePkr": "Opening Balance PKR (+ we owe / − they owe us)",
+        "openingBalanceSar": "Opening Balance SAR (+ we owe / − they owe us)",
+        "openingDate": "Opening Balance Date",
+        "balancePkr": "We owe PKR",
+        "balanceSar": "We owe SAR",
+        "status": "Status",
+        "payments": "Payments Made",
+        "charges": "Charges"
+    },
+    "links": {},
+    "options": {
+        "supplierType": {
+            "Visa Agent": "Visa Agent",
+            "Transporter": "Transporter",
+            "Insurance": "Insurance",
+            "Hotel": "Hotel",
+            "Other": "Other"
+        },
+        "status": {
+            "Active": "Active",
+            "Inactive": "Inactive"
+        }
+    },
+    "labels": {
+        "Create CSupplier": "Add Supplier"
+    },
+    "presetFilters": {}
+}

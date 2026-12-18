@@ -1,0 +1,101 @@
+[
+    {
+        "label": "Service",
+        "rows": [
+            [
+                {
+                    "name": "vehicleType"
+                },
+                {
+                    "name": "serviceType"
+                }
+            ],
+            [
+                {
+                    "name": "route"
+                },
+                {
+                    "name": "confirmed"
+                }
+            ],
+            [
+                {
+                    "name": "pickupLocation"
+                },
+                {
+                    "name": "dropoffLocation"
+                }
+            ],
+            [
+                {
+                    "name": "travelDate"
+                },
+                {
+                    "name": "pickupTime"
+                }
+            ],
+            [
+                {
+                    "name": "passengers"
+                },
+                {
+                    "name": "status"
+                }
+            ],
+            [
+                {
+                    "name": "voucher"
+                },
+                {
+                    "name": "booking"
+                }
+            ],
+            [
+                {
+                    "name": "name"
+                },
+                false
+            ]
+        ]
+    },
+    {
+        "label": "Transporter",
+        "rows": [
+            [
+                {
+                    "name": "supplierName"
+                },
+                {
+                    "name": "vehicleNumber"
+                }
+            ],
+            [
+                {
+                    "name": "driverName"
+                },
+                {
+                    "name": "driverPhone"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Accounts",
+        "rows": [
+            [
+                {
+                    "name": "priceSelling"
+                },
+                {
+                    "name": "costBuying"
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

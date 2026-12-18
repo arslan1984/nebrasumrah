@@ -1,0 +1,21 @@
+{
+    "fields": {
+        "name": "Name",
+        "route": "Transport Route",
+        "vehicleType": "Transport Type",
+        "customer": "Only for agent (blank = all agents)",
+        "sellRate": "Sell Price (per trip)",
+        "sellCurrency": "Sell Currency",
+        "costRate": "Cost (per trip)",
+        "costCurrency": "Cost Currency",
+        "effectiveFrom": "From date",
+        "effectiveTo": "Until date",
+        "active": "Active"
+    },
+    "links": {},
+    "options": {},
+    "labels": {
+        "Create CTransportRate": "Add Transport Rate"
+    },
+    "presetFilters": {}
+}

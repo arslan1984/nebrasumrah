@@ -1,0 +1,50 @@
+{
+    "fields": {
+        "transactionDate": "Transaction Date",
+        "transactionType": "Transaction Type",
+        "amount": "Amount",
+        "amountCurrency": "Amount (Currency)",
+        "amountConverted": "Amount (Converted)",
+        "transactionCurrency": "Currency",
+        "financialAccount": "Financial Account",
+        "paymentMethod": "Payment Method",
+        "referenceNumber": "Reference Number",
+        "partyName": "Party Name",
+        "partyType": "Party Type",
+        "isReconciled": "Reconciled"
+    },
+    "links": {
+        "financialAccount": "Financial Account"
+    },
+    "labels": {
+        "Create CLedger": "Create Ledger Entry"
+    },
+    "options": {
+        "transactionType": {
+            "Income": "Income",
+            "Expense": "Expense",
+            "Transfer": "Transfer",
+            "Refund": "Refund"
+        },
+        "transactionCurrency": {
+            "SAR": "SAR",
+            "PKR": "PKR"
+        },
+        "paymentMethod": {
+            "Cash": "Cash",
+            "Bank Transfer": "Bank Transfer",
+            "Credit Card": "Credit Card",
+            "Debit Card": "Debit Card",
+            "Online": "Online",
+            "Other": "Other"
+        },
+        "partyType": {
+            "Guest": "Guest",
+            "Travel Agent": "Travel Agent",
+            "Supplier": "Supplier",
+            "Staff": "Staff",
+            "Hotel": "Hotel",
+            "Other": "Other"
+        }
+    }
+}

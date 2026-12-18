@@ -1,0 +1,39 @@
+{
+  "controller": "custom:controllers/c-air-group",
+  "iconClass": "fas fa-plane-departure",
+  "color": "#d9b25f",
+  "views": {
+    "edit": "custom:views/c-air-group/edit16",
+    "list": "custom:views/c-air-group/list3"
+  },
+  "filterList": [
+    "opened",
+    "unopened",
+    "sold",
+    "api"
+  ],
+  "dynamicLogic": {
+    "panels": {
+      "panelInbound": {
+        "visible": {
+          "conditionGroup": [
+            {
+              "type": "equals",
+              "attribute": "groupType",
+              "value": "Return/Two way"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "sidePanels": {
+    "detail": [
+      {
+        "name": "sales",
+        "label": "Bookings & Payments",
+        "view": "custom:views/c-package/panels/sales1"
+      }
+    ]
+  }
+}

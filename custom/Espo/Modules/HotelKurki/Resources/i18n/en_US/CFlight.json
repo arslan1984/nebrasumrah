@@ -1,0 +1,21 @@
+{
+    "fields": {
+        "name": "Airline Name",
+        "code": "Airline Code",
+        "status": "Status",
+        "description": "Notes"
+    },
+    "links": {},
+    "options": {
+        "status": {
+            "Active": "Active",
+            "Inactive": "Inactive"
+        }
+    },
+    "labels": {
+        "Create CFlight": "Add Flight"
+    },
+    "presetFilters": {
+        "active": "Active"
+    }
+}

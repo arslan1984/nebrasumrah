@@ -1,0 +1,60 @@
+[
+ {
+  "label": "Overview",
+  "rows": [
+   [
+    {
+     "name": "name"
+    },
+    {
+     "name": "pax"
+    }
+   ],
+   [
+    {
+     "name": "route"
+    },
+    {
+     "name": "status"
+    }
+   ],
+   [
+    {
+     "name": "travelDate"
+    },
+    {
+     "name": "travelTime"
+    }
+   ],
+   [
+    {
+     "name": "flightNo"
+    },
+    {
+     "name": "phone"
+    }
+   ],
+   [
+    {
+     "name": "pickup"
+    },
+    {
+     "name": "dropoff"
+    }
+   ],
+   [
+    {
+     "name": "trip"
+    },
+    {
+     "name": "voucher"
+    }
+   ],
+   [
+    {
+     "name": "notes"
+    }
+   ]
+  ]
+ }
+]

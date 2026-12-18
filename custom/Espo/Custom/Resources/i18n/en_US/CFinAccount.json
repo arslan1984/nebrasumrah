@@ -1,0 +1,38 @@
+{
+    "fields": {
+        "accountType": "Account Type",
+        "accountCurrency": "Currency",
+        "openingBalance": "Opening Balance",
+        "openingBalanceCurrency": "Opening Balance (Currency)",
+        "openingBalanceConverted": "Opening Balance (Converted)",
+        "accountNumber": "Account Number",
+        "isActive": "Active",
+        "ledgers": "Ledgers",
+        "currentBalance": "Current Balance",
+        "currentBalanceCurrency": "Current Balance (Currency)",
+        "currentBalanceConverted": "Current Balance (Converted)"
+    },
+    "links": {
+        "ledgers": "Ledgers"
+    },
+    "labels": {
+        "Create CFinAccount": "Create Financial Account"
+    },
+    "options": {
+        "accountType": {
+            "Cash": "Cash",
+            "Bank": "Bank",
+            "Guest Receivable": "Guest Receivable",
+            "Travel Agent": "Travel Agent",
+            "Supplier": "Supplier",
+            "Staff": "Staff",
+            "Income": "Income",
+            "Expense": "Expense",
+            "Other": "Other"
+        },
+        "accountCurrency": {
+            "SAR": "SAR",
+            "PKR": "PKR"
+        }
+    }
+}

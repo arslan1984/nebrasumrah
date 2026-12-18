@@ -1,0 +1,58 @@
+[
+  {
+    "rows": [
+      [
+        {
+          "name": "status"
+        },
+        {
+          "name": "createdAt"
+        }
+      ],
+      [
+        {
+          "name": "requester"
+        },
+        {
+          "name": "level"
+        }
+      ],
+      [
+        {
+          "name": "action"
+        },
+        {
+          "name": "targetLabel"
+        }
+      ],
+      [
+        {
+          "name": "targetName"
+        },
+        {
+          "name": "reason"
+        }
+      ],
+      [
+        {
+          "name": "details",
+          "fullWidth": true
+        }
+      ],
+      [
+        {
+          "name": "note",
+          "fullWidth": true
+        }
+      ],
+      [
+        {
+          "name": "decidedBy"
+        },
+        {
+          "name": "decidedAt"
+        }
+      ]
+    ]
+  }
+]

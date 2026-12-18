@@ -1,0 +1,12 @@
+[
+ {
+  "label": "Overview",
+  "rows": [
+   [{"name": "name"}, {"name": "hotel"}],
+   [{"name": "city"}, {"name": "showOnSite"}],
+   [{"name": "guestName"}, {"name": "guestCity"}],
+   [{"name": "video"}, {"name": "poster"}],
+   [{"name": "videoPath"}, {"name": "sortOrder"}]
+  ]
+ }
+]

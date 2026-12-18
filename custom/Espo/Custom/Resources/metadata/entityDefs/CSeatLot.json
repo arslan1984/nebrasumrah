@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "name": {"type": "varchar", "maxLength": 150},
+    "group": {"type": "link", "required": true},
+    "seatsOpened": {"type": "int", "min": 1, "required": true},
+    "adultPrice": {"type": "float", "min": 0, "decimalPlaces": 0},
+    "childPrice": {"type": "float", "min": 0, "decimalPlaces": 0},
+    "infantPrice": {"type": "float", "min": 0, "decimalPlaces": 0},
+    "isFlashSale": {"type": "bool", "default": false},
+    "frontImage": {"type": "image"},
+    "minAdultSeat": {"type": "int", "min": 0},
+    "policyNote": {"type": "varchar", "maxLength": 255},
+    "createdAt": {"type": "datetime", "readOnly": true},
+    "modifiedAt": {"type": "datetime", "readOnly": true},
+    "createdBy": {"type": "link", "readOnly": true},
+    "modifiedBy": {"type": "link", "readOnly": true},
+    "assignedUser": {"type": "link"},
+    "teams": {"type": "linkMultiple"}
+  },
+  "links": {
+    "group": {"type": "belongsTo", "entity": "CAirGroup"},
+    "createdBy": {"type": "belongsTo", "entity": "User"},
+    "modifiedBy": {"type": "belongsTo", "entity": "User"},
+    "assignedUser": {"type": "belongsTo", "entity": "User"},
+    "teams": {"type": "hasMany", "entity": "Team", "relationName": "entityTeam", "layoutRelationshipsDisabled": true}
+  },
+  "collection": {"orderBy": "createdAt", "order": "asc", "textFilterFields": ["name"]}
+}

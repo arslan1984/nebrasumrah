@@ -1,0 +1,51 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "entryDate"
+                },
+                {
+                    "name": "name"
+                }
+            ],
+            [
+                {
+                    "name": "accountCode"
+                },
+                {
+                    "name": "accountName"
+                }
+            ],
+            [
+                {
+                    "name": "partyName"
+                },
+                {
+                    "name": "voucherName"
+                }
+            ],
+            [
+                {
+                    "name": "currency"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "debit"
+                },
+                {
+                    "name": "credit"
+                }
+            ],
+            [
+                {
+                    "name": "narration",
+                    "fullWidth": true
+                },
+                false
+            ]
+        ]
+    }
+]

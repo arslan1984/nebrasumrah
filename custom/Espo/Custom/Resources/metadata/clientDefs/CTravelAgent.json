@@ -1,0 +1,13 @@
+{
+    "controller": "controllers/record",
+    "boolFilterList": [
+        "onlyMy"
+    ],
+    "iconClass": "fas fa-handshake",
+    "kanbanViewMode": false,
+    "color": null,
+    "views": {
+        "detail": "custom:views/c-travel-agent/detail"
+    },
+    "convertCurrencyDisabled": true
+}

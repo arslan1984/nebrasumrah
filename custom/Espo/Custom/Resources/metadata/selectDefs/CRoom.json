@@ -1,0 +1,11 @@
+{
+    "primaryFilterClassNameMap": {
+        "makkah": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRoomMakkahFilter",
+        "madinah": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRoomMadinahFilter",
+        "available": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRoomAvailableFilter",
+        "occupied": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRoomOccupiedFilter",
+        "reserved": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRoomReservedFilter",
+        "cleaning": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRoomCleaningFilter",
+        "blocked": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CRoomBlockedFilter"
+    }
+}

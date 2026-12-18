@@ -1,0 +1,53 @@
+{
+ "fields": {
+  "name": {
+   "type": "varchar",
+   "required": true,
+   "maxLength": 100
+  },
+  "phone": {
+   "type": "varchar",
+   "maxLength": 40
+  },
+  "vehicle": {
+   "type": "link"
+  },
+  "vendor": {
+   "type": "link"
+  },
+  "isActive": {
+   "type": "bool",
+   "default": true
+  },
+  "createdAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "createdBy": {
+   "type": "link",
+   "readOnly": true,
+   "view": "views/fields/user"
+  }
+ },
+ "links": {
+  "vehicle": {
+   "type": "belongsTo",
+   "entity": "CVehicle"
+  },
+  "vendor": {
+   "type": "belongsTo",
+   "entity": "CTransportVendor"
+  },
+  "createdBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  }
+ },
+ "collection": {
+  "orderBy": "createdAt",
+  "order": "desc",
+  "textFilterFields": [
+   "name"
+  ]
+ }
+}

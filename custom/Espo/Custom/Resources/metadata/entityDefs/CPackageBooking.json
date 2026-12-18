@@ -1,0 +1,184 @@
+{
+ "fields": {
+  "name": {
+   "type": "varchar",
+   "maxLength": 40
+  },
+  "agent": {
+   "type": "link",
+   "required": true
+  },
+  "package": {
+   "type": "link",
+   "required": true
+  },
+  "seats": {
+   "type": "int",
+   "min": 0
+  },
+  "passengers": {
+   "type": "text",
+   "view": "custom:views/c-package-booking/fields/pax1"
+  },
+  "status": {
+   "type": "enum",
+   "options": [
+    "On Hold",
+    "Confirmed",
+    "Expired",
+    "Cancelled"
+   ],
+   "default": "On Hold",
+   "style": {
+    "On Hold": "warning",
+    "Confirmed": "success",
+    "Expired": "default",
+    "Cancelled": "danger"
+   }
+  },
+  "holdExpiry": {
+   "type": "datetime"
+  },
+  "totalAmount": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0
+  },
+  "paidAmount": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 0,
+   "default": 0
+  },
+  "confirmedAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "remarks": {
+   "type": "text"
+  },
+  "createdAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "modifiedAt": {
+   "type": "datetime",
+   "readOnly": true
+  },
+  "createdBy": {
+   "type": "link",
+   "readOnly": true
+  },
+  "modifiedBy": {
+   "type": "link",
+   "readOnly": true
+  },
+  "assignedUser": {
+   "type": "link"
+  },
+  "teams": {
+   "type": "linkMultiple"
+  },
+  "paymentMethod": {
+   "type": "enum",
+   "options": [
+    "Cash",
+    "Bank Transfer",
+    "Cheque",
+    "Online",
+    "Card",
+    "Other",
+    "On Account"
+   ],
+   "default": "Cash"
+  },
+  "agentName": {
+   "type": "varchar",
+   "maxLength": 150
+  },
+  "packageName": {
+   "type": "varchar",
+   "maxLength": 150
+  },
+  "roe": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 2,
+   "readOnly": true
+  },
+  "totalPkr": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 2,
+   "readOnly": true
+  },
+  "totalSar": {
+   "type": "float",
+   "min": 0,
+   "decimalPlaces": 2,
+   "readOnly": true
+  },
+  "account": {
+   "type": "link",
+   "readOnly": true,
+   "layoutListDisabled": true,
+   "layoutDetailDisabled": true,
+   "layoutMassUpdateDisabled": true,
+   "layoutFiltersDisabled": true,
+   "exportDisabled": true,
+   "importDisabled": true
+  },
+  "voucherNo": {
+   "type": "varchar",
+   "maxLength": 40,
+   "readOnly": true
+  },
+  "seenAt": {
+   "type": "datetime",
+   "readOnly": true,
+   "layoutListDisabled": true,
+   "layoutDetailDisabled": true,
+   "layoutMassUpdateDisabled": true
+  }
+ },
+ "links": {
+  "agent": {
+   "type": "belongsTo",
+   "entity": "CTravelAgent"
+  },
+  "package": {
+   "type": "belongsTo",
+   "entity": "CPackage"
+  },
+  "createdBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  },
+  "modifiedBy": {
+   "type": "belongsTo",
+   "entity": "User"
+  },
+  "assignedUser": {
+   "type": "belongsTo",
+   "entity": "User"
+  },
+  "teams": {
+   "type": "hasMany",
+   "entity": "Team",
+   "relationName": "entityTeam",
+   "layoutRelationshipsDisabled": true
+  },
+  "account": {
+   "type": "belongsTo",
+   "entity": "Account",
+   "layoutRelationshipsDisabled": true
+  }
+ },
+ "collection": {
+  "orderBy": "createdAt",
+  "order": "desc",
+  "textFilterFields": [
+   "name"
+  ]
+ }
+}

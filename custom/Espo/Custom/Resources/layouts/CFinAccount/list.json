@@ -1,0 +1,26 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "accountType",
+        "width": 16
+    },
+    {
+        "name": "accountCurrency",
+        "width": 16
+    },
+    {
+        "name": "accountNumber",
+        "width": 16
+    },
+    {
+        "name": "openingBalance",
+        "width": 16
+    },
+    {
+        "name": "isActive",
+        "width": 16
+    }
+]

@@ -1,0 +1,60 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "chargeType"
+                }
+            ],
+            [
+                {
+                    "name": "sellRate"
+                },
+                {
+                    "name": "sellCurrency"
+                }
+            ],
+            [
+                {
+                    "name": "costRate"
+                },
+                {
+                    "name": "costCurrency"
+                }
+            ],
+            [
+                {
+                    "name": "supplier"
+                },
+                {
+                    "name": "customer"
+                }
+            ],
+            [
+                {
+                    "name": "perPerson"
+                },
+                {
+                    "name": "autoApply"
+                }
+            ],
+            [
+                {
+                    "name": "effectiveFrom"
+                },
+                {
+                    "name": "effectiveTo"
+                }
+            ],
+            [
+                {
+                    "name": "active"
+                },
+                false
+            ]
+        ]
+    }
+]

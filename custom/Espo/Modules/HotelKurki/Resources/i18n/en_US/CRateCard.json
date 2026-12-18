@@ -1,0 +1,61 @@
+{
+    "fields": {
+        "name": "Rate",
+        "hotel": "Hotel",
+        "kind": "Rate Type",
+        "basis": "Basis",
+        "packageName": "Package",
+        "customerType": "Customer Type",
+        "customer": "Customer (optional)",
+        "meal": "Meal",
+        "currency": "Currency",
+        "effectiveFrom": "Effective Date",
+        "effectiveTo": "Cease Date",
+        "sharingRate": "Sharing",
+        "doubleRate": "Double Bed",
+        "tripleRate": "Triple Bed",
+        "quadRate": "Quad Bed",
+        "quintRate": "Quint Bed",
+        "sixRate": "Six Bed",
+        "separateRate": "Separate",
+        "changeNote": "Reason / Note",
+        "changeLog": "Change History",
+        "stays": "Voucher Hotel Lines using this rate"
+    },
+    "links": {},
+    "options": {
+        "kind": {
+            "Selling": "Hotel Rates (what the agent pays)",
+            "Cost": "Hotel Cost (what the hotel gets)"
+        },
+        "basis": {
+            "Per Person": "PP (per person per night)",
+            "Room Basis": "RB (per room per night)"
+        },
+        "customerType": {
+            "All": "All",
+            "Sale Agent": "Sale Agent",
+            "Direct": "Direct"
+        },
+        "meal": {
+            "": "Any meal",
+            "RO": "RO",
+            "BB": "BB",
+            "HB": "HB",
+            "FB": "FB"
+        },
+        "packageName": {
+            "": "Any package"
+        }
+    },
+    "labels": {
+        "Create CRateCard": "New Hotel Rate"
+    },
+    "presetFilters": {
+        "sellingPp": "Hotel Rates (PP)",
+        "costPp": "Hotel Cost (PP)",
+        "sellingRb": "Hotel Rates (RB)",
+        "costRb": "Hotel Cost (RB)",
+        "active": "Valid today"
+    }
+}

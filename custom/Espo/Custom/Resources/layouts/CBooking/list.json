@@ -1,0 +1,51 @@
+[
+    {
+        "name": "bookingNumber",
+        "link": true,
+        "width": 7
+    },
+    {
+        "name": "voucherNo",
+        "width": 9
+    },
+    {
+        "name": "guest",
+        "width": 13
+    },
+    {
+        "name": "hotel",
+        "width": 13
+    },
+    {
+        "name": "roomNumbers",
+        "width": 7
+    },
+    {
+        "name": "checkIn",
+        "width": 8
+    },
+    {
+        "name": "checkInTime",
+        "width": 6
+    },
+    {
+        "name": "checkOut",
+        "width": 8
+    },
+    {
+        "name": "checkOutTime",
+        "width": 6
+    },
+    {
+        "name": "nights",
+        "width": 5
+    },
+    {
+        "name": "confirmationNumber",
+        "width": 8
+    },
+    {
+        "name": "bookingStatus",
+        "width": 9
+    }
+]

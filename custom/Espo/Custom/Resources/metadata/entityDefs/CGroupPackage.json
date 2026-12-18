@@ -1,0 +1,173 @@
+{
+  "fields": {
+    "name": {
+      "type": "varchar",
+      "maxLength": 40,
+      "readOnly": true
+    },
+    "status": {
+      "type": "enum",
+      "options": [
+        "Draft",
+        "Confirmed",
+        "Cancelled"
+      ],
+      "default": "Draft",
+      "style": {
+        "Draft": "warning",
+        "Confirmed": "success",
+        "Cancelled": "danger"
+      }
+    },
+    "groupNumber": {
+      "type": "varchar",
+      "maxLength": 100
+    },
+    "groupName": {
+      "type": "varchar",
+      "maxLength": 255
+    },
+    "packageName": {
+      "type": "varchar",
+      "maxLength": 255
+    },
+    "agent": {
+      "type": "link"
+    },
+    "pax": {
+      "type": "int",
+      "min": 0,
+      "default": 0
+    },
+    "maleCount": {
+      "type": "int",
+      "min": 0,
+      "default": 0
+    },
+    "femaleCount": {
+      "type": "int",
+      "min": 0,
+      "default": 0
+    },
+    "entryDate": {
+      "type": "date"
+    },
+    "exitDate": {
+      "type": "date"
+    },
+    "arrivalFlight": {
+      "type": "varchar",
+      "maxLength": 100
+    },
+    "entryPort": {
+      "type": "varchar",
+      "maxLength": 100
+    },
+    "currency": {
+      "type": "enum",
+      "options": [
+        "PKR"
+      ],
+      "default": "PKR",
+      "readOnly": true
+    },
+    "exchangeRate": {
+      "type": "float",
+      "default": 1,
+      "min": 0,
+      "readOnly": true
+    },
+    "priceLines": {
+      "type": "text",
+      "view": "custom:views/c-group-package/fields/price-lines",
+      "noLabel": true
+    },
+    "totalCost": {
+      "type": "float",
+      "readOnly": true
+    },
+    "totalSell": {
+      "type": "float",
+      "readOnly": true
+    },
+    "profit": {
+      "type": "float",
+      "readOnly": true
+    },
+    "pricePerPax": {
+      "type": "float",
+      "readOnly": true
+    },
+    "totalPkr": {
+      "type": "float",
+      "readOnly": true
+    },
+    "paidAmount": {
+      "type": "float",
+      "default": 0,
+      "min": 0
+    },
+    "balance": {
+      "type": "float",
+      "readOnly": true
+    },
+    "notes": {
+      "type": "text"
+    },
+    "createdAt": {
+      "type": "datetime",
+      "readOnly": true
+    },
+    "modifiedAt": {
+      "type": "datetime",
+      "readOnly": true
+    },
+    "createdBy": {
+      "type": "link",
+      "readOnly": true,
+      "view": "views/fields/user"
+    },
+    "modifiedBy": {
+      "type": "link",
+      "readOnly": true,
+      "view": "views/fields/user"
+    }
+  },
+  "links": {
+    "agent": {
+      "type": "belongsTo",
+      "entity": "CTravelAgent"
+    },
+    "mofaEntries": {
+      "type": "hasMany",
+      "entity": "CMofaEntry",
+      "foreign": "groupPackage"
+    },
+    "createdBy": {
+      "type": "belongsTo",
+      "entity": "User"
+    },
+    "modifiedBy": {
+      "type": "belongsTo",
+      "entity": "User"
+    }
+  },
+  "collection": {
+    "orderBy": "createdAt",
+    "order": "desc",
+    "textFilterFields": [
+      "name",
+      "groupNumber",
+      "groupName",
+      "packageName"
+    ]
+  },
+  "indexes": {
+    "groupNumber": {
+      "columns": [
+        "groupNumber",
+        "deleted"
+      ]
+    }
+  }
+}

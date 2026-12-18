@@ -1,0 +1,19 @@
+[
+    {
+        "name": "code",
+        "width": 10
+    },
+    {
+        "name": "name",
+        "link": true,
+        "width": 40
+    },
+    {
+        "name": "accountType",
+        "width": 14
+    },
+    {
+        "name": "active",
+        "width": 8
+    }
+]

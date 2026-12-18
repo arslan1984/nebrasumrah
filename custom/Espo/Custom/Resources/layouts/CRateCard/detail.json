@@ -1,0 +1,99 @@
+[
+    {
+        "label": "Rate",
+        "rows": [
+            [
+                {
+                    "name": "hotel"
+                },
+                {
+                    "name": "kind"
+                }
+            ],
+            [
+                {
+                    "name": "basis"
+                },
+                {
+                    "name": "packageName"
+                }
+            ],
+            [
+                {
+                    "name": "customerType"
+                },
+                {
+                    "name": "customer"
+                }
+            ],
+            [
+                {
+                    "name": "meal"
+                },
+                {
+                    "name": "currency"
+                }
+            ],
+            [
+                {
+                    "name": "effectiveFrom"
+                },
+                {
+                    "name": "effectiveTo"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Rates per night (leave 0 where not offered)",
+        "rows": [
+            [
+                {
+                    "name": "sharingRate"
+                },
+                {
+                    "name": "doubleRate"
+                }
+            ],
+            [
+                {
+                    "name": "tripleRate"
+                },
+                {
+                    "name": "quadRate"
+                }
+            ],
+            [
+                {
+                    "name": "quintRate"
+                },
+                {
+                    "name": "sixRate"
+                }
+            ],
+            [
+                {
+                    "name": "separateRate"
+                },
+                false
+            ]
+        ]
+    },
+    {
+        "label": "Notes",
+        "rows": [
+            [
+                {
+                    "name": "changeNote",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "changeLog",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

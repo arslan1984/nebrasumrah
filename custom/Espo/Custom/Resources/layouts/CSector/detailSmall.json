@@ -1,0 +1,28 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "code"
+                }
+            ],
+            [
+                {
+                    "name": "airportName"
+                },
+                {
+                    "name": "country"
+                }
+            ],
+            [
+                {
+                    "name": "status"
+                },
+                false
+            ]
+        ]
+    }
+]

@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/room-status",
+    "name": "Room Status",
+    "description": "Shows current room status counts.",
+    "iconClass": "fas fa-bed"
+}

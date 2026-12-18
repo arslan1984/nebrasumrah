@@ -1,0 +1,17 @@
+{
+    "actionClassNameList": [
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedHotels",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedAgents",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedRooms",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedIataList",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedIata",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedGuestLinks",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedFlightTransport",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedAccounting",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedGl",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedDummyRates",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedRoles",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedLockDashboard",
+        "Espo\\Custom\\Classes\\HotelKurki\\Rebuild\\SeedTravelDates"
+    ]
+}

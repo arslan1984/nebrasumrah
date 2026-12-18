@@ -1,0 +1,12 @@
+{
+    "primaryFilterClassNameMap": {
+        "posted": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CPaymentPostedFilter",
+        "receipts": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CPaymentReceiptsFilter",
+        "refunds": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CPaymentRefundsFilter",
+        "today": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CPaymentTodayFilter"
+    },
+    "accessControlFilterClassNameMap": {
+        "portalOnlyAccount": "Espo\\Custom\\Classes\\HotelKurki\\Select\\PortalAccount",
+        "mandatory": "Espo\\Custom\\Classes\\HotelKurki\\Select\\SubAdminScope"
+    }
+}

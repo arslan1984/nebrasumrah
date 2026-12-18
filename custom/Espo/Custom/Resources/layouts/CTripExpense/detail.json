@@ -1,0 +1,42 @@
+[
+ {
+  "rows": [
+   [
+    {
+     "name": "trip"
+    },
+    {
+     "name": "expenseDate"
+    }
+   ],
+   [
+    {
+     "name": "expenseType"
+    },
+    {
+     "name": "amount"
+    }
+   ],
+   [
+    {
+     "name": "note",
+     "fullWidth": true
+    }
+   ],
+   [
+    {
+     "name": "receipt",
+     "fullWidth": true
+    }
+   ],
+   [
+    {
+     "name": "createdBy"
+    },
+    {
+     "name": "addedFrom"
+    }
+   ]
+  ]
+ }
+]

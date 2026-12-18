@@ -1,0 +1,33 @@
+[
+  {
+    "name": "createdAt",
+    "width": 16
+  },
+  {
+    "name": "status",
+    "width": 10
+  },
+  {
+    "name": "requester",
+    "width": 14
+  },
+  {
+    "name": "level",
+    "width": 10
+  },
+  {
+    "name": "action",
+    "width": 10
+  },
+  {
+    "name": "targetLabel",
+    "width": 13
+  },
+  {
+    "name": "targetName",
+    "link": true
+  },
+  {
+    "name": "details"
+  }
+]

@@ -1,0 +1,22 @@
+{
+    "primaryFilterClassNameMap": {
+        "arrivalsToday": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingArrivalsTodayFilter",
+        "departuresToday": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingDeparturesTodayFilter",
+        "inHouse": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingInHouseFilter",
+        "active": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingActiveFilter",
+        "createdToday": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingCreatedTodayFilter",
+        "pending": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingPendingFilter",
+        "balanceDue": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingBalanceDueFilter",
+        "checkInTomorrow": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingCheckInTomorrowFilter",
+        "checkInWeek": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingCheckInWeekFilter",
+        "checkInOverdue": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingCheckInOverdueFilter",
+        "checkOutTomorrow": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingCheckOutTomorrowFilter",
+        "checkOutWeek": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingCheckOutWeekFilter",
+        "checkOutOverdue": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingCheckOutOverdueFilter",
+        "checkedOut": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingCheckedOutFilter",
+        "needsAction": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CBookingNeedsActionFilter"
+    },
+    "accessControlFilterClassNameMap": {
+        "mandatory": "Espo\\Custom\\Classes\\HotelKurki\\Select\\SubAdminScope"
+    }
+}

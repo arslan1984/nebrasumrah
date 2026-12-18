@@ -1,0 +1,71 @@
+{
+    "fields": {
+        "name": "Name",
+        "givenName": "Name (before father's name)",
+        "fatherName": "Father's Name",
+        "mutamerCode": "Mutamer Code",
+        "gender": "Gender",
+        "nationality": "Nationality",
+        "passportNumber": "Passport Number",
+        "passportExpiryDate": "Passport Expiry Date",
+        "agentNumber": "Agent Number",
+        "agentName": "Agent Name",
+        "subAgentCode": "Sub-Agent Code",
+        "subAgentName": "Sub-Agent Name",
+        "agentCountry": "Country of Agent",
+        "groupNumber": "Group Number",
+        "groupName": "Group Name",
+        "entryDate": "Entry Date",
+        "entryTime": "Entry Time",
+        "arrivalFlightNumber": "Arrival Flight Number",
+        "entryPort": "Entry Port",
+        "exitDate": "Exit Date",
+        "exitTime": "Exit Time",
+        "departureFlightNumber": "Departure Flight Number",
+        "exitPort": "Exit Port",
+        "numberOfStayDays": "Number of Stay Days",
+        "programDuration": "Program Duration",
+        "borderNumber": "Border Number",
+        "visaNumber": "Visa Number",
+        "visaIssueDate": "Visa Issue Date",
+        "visaType": "Visa Type",
+        "mofaNumber": "MoFA Number",
+        "mutamerStatus": "Mutamer Status",
+        "exitStatus": "Exit Status",
+        "individualUmrahB2c": "Individual Umrah - B2C",
+        "currentlyInKingdom": "Currently in Kingdom",
+        "periodOfStay": "Period of Stay",
+        "visaExtension": "Visa Extension",
+        "umrahPermitIssuance": "Umrah Permit Issuance",
+        "additionalGardenPermitIssuance": "Additional Garden Permit Issuance",
+        "importBatch": "Imported From",
+        "importedAt": "Imported At",
+        "hotelVoucher": "Travel Voucher",
+        "missingFromLatest": "Not in Latest MOFA File",
+        "importRun": "Import Run",
+        "mutamerName": "Mutamer Name (short)",
+        "shortName": "Mutamer Name (set by us)",
+        "nameCheck": "Name needs checking",
+        "age": "Age"
+    },
+    "links": {
+        "hotelVoucher": "Travel Voucher"
+    },
+    "options": {
+        "gender": {
+            "": "",
+            "Male": "Male",
+            "Female": "Female"
+        }
+    },
+    "labels": {
+        "Create CMofaEntry": "Add MOFA Entry"
+    },
+    "presetFilters": {
+        "inside": "Inside Kingdom",
+        "notEntered": "Not Entered Yet",
+        "exited": "Exited",
+        "lateExit": "Late Exit",
+        "leavingSoon": "Leaving in 3 Days"
+    }
+}

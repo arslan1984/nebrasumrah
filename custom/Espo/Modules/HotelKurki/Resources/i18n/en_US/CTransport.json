@@ -1,0 +1,60 @@
+{
+    "fields": {
+        "name": "Service",
+        "voucher": "Travel Voucher",
+        "booking": "Reservation",
+        "vehicleType": "Transport Type",
+        "serviceType": "Service",
+        "pickupLocation": "Pickup",
+        "dropoffLocation": "Drop-off",
+        "travelDate": "Travel Date",
+        "pickupTime": "Pickup Time",
+        "passengers": "Passengers",
+        "supplierName": "Transporter",
+        "vehicleNumber": "Vehicle No.",
+        "driverName": "Driver",
+        "driverPhone": "Driver Phone",
+        "status": "Status",
+        "priceSelling": "Selling Price",
+        "costBuying": "Supplier Cost",
+        "description": "Notes",
+        "route": "Transport Route",
+        "confirmed": "Confirmed"
+    },
+    "links": {
+        "voucher": "Travel Voucher",
+        "booking": "Reservation"
+    },
+    "options": {
+        "vehicleType": {
+            "Car": "Car",
+            "Private Car": "Private Car",
+            "SUV": "SUV",
+            "Private SUV": "Private SUV",
+            "GMC": "GMC",
+            "Van (Hiace)": "Van (Hiace)",
+            "Coaster": "Coaster",
+            "Bus": "Bus",
+            "Economy Bus": "Economy Bus",
+            "VIP Bus": "VIP Bus",
+            "Other": "Other"
+        },
+        "serviceType": {
+            "Airport Transfer": "Airport Transfer",
+            "Hotel Transfer": "Hotel Transfer",
+            "Makkah → Madinah": "Makkah → Madinah",
+            "Madinah → Makkah": "Madinah → Makkah",
+            "Ziarat Makkah": "Ziarat Makkah",
+            "Ziarat Madinah": "Ziarat Madinah",
+            "Jeddah Airport": "Jeddah Airport",
+            "Other": "Other"
+        },
+        "confirmed": {
+            "No": "No",
+            "Yes": "Yes"
+        }
+    },
+    "labels": {
+        "Create CTransport": "Add Transport"
+    }
+}

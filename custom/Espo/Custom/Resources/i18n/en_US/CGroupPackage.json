@@ -1,0 +1,47 @@
+{
+  "fields": {
+    "name": "Booking No.",
+    "status": "Status",
+    "groupNumber": "Group Number",
+    "groupName": "Group Name",
+    "packageName": "Package",
+    "agent": "Agent",
+    "pax": "Total Pax",
+    "maleCount": "Male",
+    "femaleCount": "Female",
+    "entryDate": "Entry Date",
+    "exitDate": "Exit Date",
+    "arrivalFlight": "Arrival Flight",
+    "entryPort": "Entry Port",
+    "currency": "Currency",
+    "exchangeRate": "Exchange Rate to PKR",
+    "priceLines": "Price Lines",
+    "totalCost": "Total Cost",
+    "totalSell": "Total Sell",
+    "profit": "Profit",
+    "pricePerPax": "Price per Pax",
+    "totalPkr": "Total in PKR",
+    "paidAmount": "Paid (PKR)",
+    "balance": "Balance (PKR)",
+    "notes": "Notes"
+  },
+  "links": {
+    "agent": "Agent",
+    "mofaEntries": "MOFA Mutamers"
+  },
+  "options": {
+    "status": {
+      "Draft": "Draft",
+      "Confirmed": "Confirmed",
+      "Cancelled": "Cancelled"
+    },
+    "currency": {
+      "SAR": "SAR",
+      "PKR": "PKR",
+      "USD": "USD"
+    }
+  },
+  "labels": {
+    "Create CGroupPackage": "Add Group Package"
+  }
+}

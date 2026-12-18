@@ -1,0 +1,9 @@
+{
+  "controller": "controllers/record",
+  "iconClass": "fas fa-clipboard-check",
+  "color": "#d9b25f",
+  "createDisabled": true,
+  "views": {
+    "detail": "custom:views/c-change-request/detail"
+  }
+}

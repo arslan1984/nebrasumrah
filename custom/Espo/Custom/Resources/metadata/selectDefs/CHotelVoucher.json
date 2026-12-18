@@ -1,0 +1,16 @@
+{
+    "primaryFilterClassNameMap": {
+        "draft": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelVoucherDraftFilter",
+        "pending": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelVoucherPendingFilter",
+        "approved": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelVoucherApprovedFilter",
+        "cancelled": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelVoucherCancelledFilter",
+        "byHand": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelVoucherByHandFilter",
+        "unpaid": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelVoucherUnpaidFilter",
+        "travelSoon": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelVoucherTravelSoonFilter",
+        "createdToday": "Espo\\Custom\\Classes\\HotelKurki\\Select\\CHotelVoucherCreatedTodayFilter"
+    },
+    "accessControlFilterClassNameMap": {
+        "portalOnlyAccount": "Espo\\Custom\\Classes\\HotelKurki\\Select\\PortalAccount",
+        "mandatory": "Espo\\Custom\\Classes\\HotelKurki\\Select\\SubAdminScope"
+    }
+}

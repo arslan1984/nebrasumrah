@@ -1,0 +1,20 @@
+{
+    "ImportHotelVouchers": {
+        "name": "Import Travel Vouchers",
+        "isSystem": false,
+        "scheduling": "* * * * *",
+        "jobClassName": "Espo\\Custom\\Classes\\Jobs\\ImportHotelVouchers"
+    },
+    "AutoCheckInBookings": {
+        "name": "Automatic Booking Check-In",
+        "isSystem": false,
+        "scheduling": "* * * * *",
+        "jobClassName": "Espo\\Custom\\Classes\\Jobs\\AutoCheckInBookings"
+    },
+    "SyncRoomStatus": {
+        "name": "Sync Room Status",
+        "isSystem": false,
+        "scheduling": "*/15 * * * *",
+        "jobClassName": "Espo\\Custom\\Classes\\Jobs\\SyncRoomStatus"
+    }
+}

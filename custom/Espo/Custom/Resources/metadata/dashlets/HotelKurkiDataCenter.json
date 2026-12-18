@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/hotel-kurki-data-center",
+    "name": "Hotel Kurki Data Center",
+    "description": "Import and export Hotel Kurki data.",
+    "iconClass": "fas fa-database"
+}

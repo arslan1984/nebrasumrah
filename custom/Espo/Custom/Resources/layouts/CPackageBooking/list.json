@@ -1,0 +1,35 @@
+[
+  {
+    "name": "name",
+    "link": true,
+    "width": 10
+  },
+  {
+    "name": "stage",
+    "width": 6
+  },
+  {
+    "name": "agent",
+    "width": 20
+  },
+  {
+    "name": "package",
+    "width": 12
+  },
+  {
+    "name": "seats",
+    "width": 7
+  },
+  {
+    "name": "flowStatus",
+    "width": 17
+  },
+  {
+    "name": "holdExpiry",
+    "width": 14
+  },
+  {
+    "name": "totalAmount",
+    "width": 12
+  }
+]

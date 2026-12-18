@@ -1,0 +1,68 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "hotel"
+                },
+                {
+                    "name": "name"
+                }
+            ],
+            [
+                {
+                    "name": "city"
+                },
+                {
+                    "name": "view"
+                }
+            ],
+            [
+                {
+                    "name": "roomType"
+                },
+                {
+                    "name": "rooms"
+                }
+            ],
+            [
+                {
+                    "name": "meal"
+                },
+                {
+                    "name": "confirmationNo"
+                }
+            ],
+            [
+                {
+                    "name": "checkIn"
+                },
+                {
+                    "name": "checkOut"
+                }
+            ],
+            [
+                {
+                    "name": "nights"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "rateSelling"
+                },
+                {
+                    "name": "rateBuying"
+                }
+            ],
+            [
+                {
+                    "name": "amountSelling"
+                },
+                {
+                    "name": "amountBuying"
+                }
+            ]
+        ]
+    }
+]

@@ -1,0 +1,130 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "agentCode"
+                }
+            ],
+            [
+                {
+                    "name": "companyName"
+                },
+                {
+                    "name": "contactPerson"
+                }
+            ],
+            [
+                {
+                    "name": "phone"
+                },
+                {
+                    "name": "email"
+                }
+            ],
+            [
+                {
+                    "name": "iata"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "commission"
+                },
+                {
+                    "name": "agentStatus"
+                }
+            ],
+            [
+                {
+                    "name": "notes"
+                },
+                false
+            ]
+        ],
+        "style": "default",
+        "label": "Overview"
+    },
+    {
+        "label": "Accounts",
+        "rows": [
+            [
+                {
+                    "name": "commissionRate"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "creditLimit"
+                },
+                {
+                    "name": "creditDays"
+                }
+            ],
+            [
+                {
+                    "name": "openingBalancePkr"
+                },
+                {
+                    "name": "openingBalanceSar"
+                }
+            ],
+            [
+                {
+                    "name": "openingDate"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "balancePkr"
+                },
+                {
+                    "name": "balanceSar"
+                }
+            ]
+        ],
+        "style": "default"
+    },
+    {
+        "label": "Portal Access",
+        "style": "default",
+        "rows": [
+            [
+                {
+                    "name": "portalGroups"
+                },
+                {
+                    "name": "portalPackages"
+                }
+            ],
+            [
+                {
+                    "name": "portalVouchers"
+                },
+                {
+                    "name": "portalBooking"
+                }
+            ],
+            [
+                {
+                    "name": "portalVoucherPending"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "portalUser"
+                },
+                {
+                    "name": "account"
+                }
+            ]
+        ]
+    }
+]

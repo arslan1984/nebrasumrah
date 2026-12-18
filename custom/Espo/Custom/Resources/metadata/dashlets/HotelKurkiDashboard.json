@@ -1,0 +1,26 @@
+{
+    "view": "custom:views/dashlets/hotel-kurki-dashboard6",
+    "aclScope": "CBooking",
+    "options": {
+        "fields": {
+            "title": {
+                "type": "varchar",
+                "required": true
+            }
+        },
+        "defaults": {
+            "title": "Hotel Kurki Dashboard"
+        },
+        "layout": [
+            {
+                "rows": [
+                    [
+                        {
+                            "name": "title"
+                        }
+                    ]
+                ]
+            }
+        ]
+    }
+}

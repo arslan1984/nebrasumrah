@@ -1,0 +1,26 @@
+[
+    {
+        "name": "entryDate",
+        "width": 10
+    },
+    {
+        "name": "entryType",
+        "width": 10
+    },
+    {
+        "name": "narration",
+        "width": 40
+    },
+    {
+        "name": "currency",
+        "width": 8
+    },
+    {
+        "name": "debit",
+        "width": 12
+    },
+    {
+        "name": "credit",
+        "width": 12
+    }
+]

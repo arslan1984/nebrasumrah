@@ -1,0 +1,34 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "employeeID",
+        "width": 16
+    },
+    {
+        "name": "department",
+        "width": 16
+    },
+    {
+        "name": "jobTitle",
+        "width": 16
+    },
+    {
+        "name": "phone",
+        "width": 16
+    },
+    {
+        "name": "staffStatus",
+        "width": 16
+    },
+    {
+        "name": "joiningDate",
+        "width": 16
+    },
+    {
+        "name": "salary",
+        "width": 16
+    }
+]

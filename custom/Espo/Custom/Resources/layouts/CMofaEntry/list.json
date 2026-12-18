@@ -1,0 +1,123 @@
+[
+ {
+  "name": "agentName",
+  "width": 3.3
+ },
+ {
+  "name": "subAgentName",
+  "width": 3.3
+ },
+ {
+  "name": "groupNumber",
+  "width": 3.3
+ },
+ {
+  "name": "groupName",
+  "width": 3.3
+ },
+ {
+  "name": "name",
+  "width": 3.3,
+  "link": true
+ },
+ {
+  "name": "passportNumber",
+  "width": 3.3
+ },
+ {
+  "name": "age",
+  "width": 3.3
+ },
+ {
+  "name": "gender",
+  "width": 3.3
+ },
+ {
+  "name": "nationality",
+  "width": 3.3
+ },
+ {
+  "name": "passportExpiryDate",
+  "width": 3.3
+ },
+ {
+  "name": "mofaNumber",
+  "width": 3.3
+ },
+ {
+  "name": "visaNumber",
+  "width": 3.3
+ },
+ {
+  "name": "visaIssueDate",
+  "width": 3.3
+ },
+ {
+  "name": "entryDate",
+  "width": 3.3
+ },
+ {
+  "name": "arrivalFlightNumber",
+  "width": 3.3
+ },
+ {
+  "name": "entryPort",
+  "width": 3.3
+ },
+ {
+  "name": "exitDate",
+  "width": 3.3
+ },
+ {
+  "name": "departureFlightNumber",
+  "width": 3.3
+ },
+ {
+  "name": "exitPort",
+  "width": 3.3
+ },
+ {
+  "name": "numberOfStayDays",
+  "width": 3.3
+ },
+ {
+  "name": "mutamerStatus",
+  "width": 3.3
+ },
+ {
+  "name": "programDuration",
+  "width": 3.3
+ },
+ {
+  "name": "exitStatus",
+  "width": 3.3
+ },
+ {
+  "name": "currentlyInKingdom",
+  "width": 3.3
+ },
+ {
+  "name": "visaExtension",
+  "width": 3.3
+ },
+ {
+  "name": "periodOfStay",
+  "width": 3.3
+ },
+ {
+  "name": "umrahPermitIssuance",
+  "width": 3.3
+ },
+ {
+  "name": "additionalGardenPermitIssuance",
+  "width": 3.3
+ },
+ {
+  "name": "individualUmrahB2c",
+  "width": 3.3
+ },
+ {
+  "name": "hotelVoucher",
+  "width": 3.3
+ }
+]

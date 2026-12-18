@@ -1,0 +1,26 @@
+{
+    "controller": "controllers/record",
+    "boolFilterList": [
+        "onlyMy"
+    ],
+    "iconClass": "fas fa-person",
+    "relationshipPanels": {
+        "bookings": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        }
+    },
+    "kanbanViewMode": false,
+    "color": null,
+    "views": {
+        "detail": "custom:views/c-guest/detail"
+    },
+    "filterList": [
+        "heads",
+        "withVoucher",
+        "noVoucher"
+    ],
+    "recordViews": {
+        "list": "custom:views/c-guest/record/list"
+    }
+}

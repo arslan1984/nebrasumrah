@@ -1,0 +1,6 @@
+{
+    "view": "custom:views/dashlets/upcoming-checkins",
+    "name": "Upcoming Check-ins",
+    "description": "Shows the next upcoming guest arrivals.",
+    "iconClass": "fas fa-calendar-check"
+}

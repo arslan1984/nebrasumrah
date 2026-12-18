@@ -1,0 +1,11 @@
+[
+    "bookingNumber",
+    "guest",
+    "hotel",
+    "room",
+    "bookingStatus",
+    "checkIn",
+    "checkOut",
+    "paymentStatus",
+    "paymentMethod"
+]

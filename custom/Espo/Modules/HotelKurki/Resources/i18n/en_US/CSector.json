@@ -1,0 +1,23 @@
+{
+    "fields": {
+        "name": "Sector",
+        "code": "Sector Code",
+        "status": "Status",
+        "description": "Notes",
+        "airportName": "Airport Name",
+        "country": "Country"
+    },
+    "links": {},
+    "options": {
+        "status": {
+            "Active": "Active",
+            "Inactive": "Inactive"
+        }
+    },
+    "labels": {
+        "Create CSector": "Add Sector"
+    },
+    "presetFilters": {
+        "active": "Active"
+    }
+}

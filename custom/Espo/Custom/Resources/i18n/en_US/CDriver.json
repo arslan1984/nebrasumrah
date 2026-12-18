@@ -1,0 +1,14 @@
+{
+ "fields": {
+  "name": "Driver Name",
+  "phone": "Phone",
+  "vehicle": "Usual Vehicle",
+  "vendor": "Vendor",
+  "isActive": "Active",
+  "createdAt": "Created"
+ },
+ "options": {},
+ "labels": {
+  "Create CDriver": "Add Driver"
+ }
+}

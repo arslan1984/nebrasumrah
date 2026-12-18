@@ -1,0 +1,16 @@
+{
+  "name": "Nebras KSA Team",
+  "short_name": "Nebras KSA",
+  "description": "KSA team: arrivals, rooms, housekeeping, transport and voucher lookup.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a2c55",
+  "theme_color": "#0a2c55",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,50 @@
+{
+    "fields": {
+        "name": "Hotel Name",
+        "voucher": "Voucher",
+        "hotel": "Hotel (from CRM, optional)",
+        "city": "City",
+        "view": "View",
+        "meal": "Meal",
+        "roomType": "Room Type",
+        "rooms": "Rooms",
+        "confirmationNo": "Confirmation #",
+        "checkIn": "Check-in",
+        "checkOut": "Check-out",
+        "nights": "Nights",
+        "rateSelling": "Selling Rate (per room/night)",
+        "rateBuying": "Buying Rate (per room/night)",
+        "amountSelling": "Selling Amount",
+        "amountBuying": "Buying Amount",
+        "brn": "BRN",
+        "roomNumbers": "Room No",
+        "inHouse": "Hotel Kurki",
+        "hkBookingId": "Hotel Kurki Booking",
+        "rateCard": "Hotel Rate Used",
+        "rateSource": "Rate From",
+        "costCard": "Hotel Cost Used"
+    },
+    "links": {
+        "voucher": "Voucher",
+        "hotel": "Hotel"
+    },
+    "labels": {
+        "Create CVoucherStay": "Add Hotel"
+    },
+    "options": {
+        "city": {
+            "": "",
+            "Makkah": "Makkah",
+            "Madinah": "Madinah",
+            "Jeddah": "Jeddah",
+            "Taif": "Taif",
+            "Other": "Other",
+            "Self": "Self"
+        },
+        "rateSource": {
+            "": "",
+            "Rate Card": "Rate card",
+            "Manual": "Typed by hand"
+        }
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-hand-holding-usd",
+    "color": "#1b8a5a",
+    "filterList": [
+        "posted",
+        "receipts",
+        "refunds",
+        "today"
+    ]
+}

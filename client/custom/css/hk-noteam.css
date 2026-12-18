@@ -1,0 +1,118 @@
+/* Hide Assigned User / Teams everywhere (forms, detail, filters, list columns) */
+.cell[data-name="assignedUser"],.cell[data-name="teams"],
+.field[data-name="assignedUser"],.field[data-name="teams"],
+.form-group:has(> .field[data-name="assignedUser"]),.form-group:has(> .field[data-name="teams"]),
+.form-group:has(> .field[data-name="assignedUsers"]),
+th[data-name="assignedUser"],td[data-name="assignedUser"],th[data-name="teams"],td[data-name="teams"],
+.filter[data-name="assignedUser"],.filter[data-name="teams"],
+.search-row .filter-assignedUser,.search-row .filter-teams,
+a[data-name="assignedUser"],a[data-name="teams"],
+.btn[data-name="assignedUser"]{display:none!important}
+.record .side .panel:has(.cell[data-name="assignedUser"]):not(:has(.cell:not([data-name="assignedUser"]):not([data-name="teams"]))),
+.record .side .panel:has(.cell[data-name="teams"]):not(:has(.cell:not([data-name="assignedUser"]):not([data-name="teams"]))){display:none!important}
+/* full dates (28 October 2026) wrap instead of being cut off in lists */
+td.cell[data-name*="ate"],td.cell[data-name*="Time"]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal}
+td.cell[data-name*="ate"] .field,td.cell[data-name*="Time"] .field{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+
+/* long column titles wrap inside their own header cell */
+table thead th,table thead th a{overflow-wrap:anywhere!important;word-break:break-word!important}
+
+/* MOFA register: full sheet width, scroll sideways; nothing is pinned except the tick box */
+.list-container:has(th[data-name="mofaNumber"]){overflow-x:auto!important;padding-left:0!important}
+.list-container:has(th[data-name="mofaNumber"]) table.table{width:5000px!important;min-width:5000px!important;table-layout:fixed;margin-left:15px!important}
+.list-container:has(th[data-name="mofaNumber"]) th.checkbox-cell,.list-container:has(th[data-name="mofaNumber"]) td.cell:first-child{padding-left:14px!important}
+.list-container:has(th[data-name="mofaNumber"]) td.cell[data-name="name"],.list-container:has(th[data-name="mofaNumber"]) td.cell[data-name="name"] a{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.list-container:has(th[data-name="mofaNumber"]) thead th{background:#f4f7fc}
+.list-container:has(th[data-name="mofaNumber"]) th.checkbox-cell{width:46px!important}
+.list-container:has(th[data-name="mofaNumber"]) thead th[data-name]{width:150px!important}
+.list-container:has(th[data-name="mofaNumber"]) thead th[data-name="name"],.list-container:has(th[data-name="mofaNumber"]) thead th[data-name="groupName"],.list-container:has(th[data-name="mofaNumber"]) thead th[data-name="agentName"],.list-container:has(th[data-name="mofaNumber"]) thead th[data-name="subAgentName"]{width:220px!important}
+a.hff{cursor:pointer;color:#8a99b2!important;margin-left:6px;font-size:9px!important;line-height:1;font-weight:400;display:inline-block;vertical-align:middle;opacity:.8}a.hff i{font-size:9px!important;color:inherit!important}
+.list-container:has(th[data-name="mofaNumber"]) thead th{font-size:13px!important;font-weight:800!important;letter-spacing:.2px}.list-container:has(th[data-name="mofaNumber"]) thead th a:not(.hff){font-size:13px!important;font-weight:800!important}a.hff:hover{color:#0b2a5b}a.hff.on{color:#d9a93f}
+#hk-hf{position:fixed;z-index:20010;width:240px;background:#fff;border:1.5px solid #d9b25f;border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(8,34,68,.25)}
+#hk-hf .hv{width:100%;height:38px;border:1.5px solid #16438c;border-radius:8px;padding:0 10px;color:#0b2a5b;background:#fff;text-transform:none}
+#hk-hf .ha{display:flex;gap:10px;margin-top:10px}#hk-hf .ha button{flex:1;height:34px;border-radius:18px;font-weight:800;font-size:13px;cursor:pointer}
+#hk-hf .hc{background:#fff;border:1.5px solid #0b2a5b;color:#0b2a5b}#hk-hf .hp{background:linear-gradient(135deg,#0b2a5b,#16438c);border:0;color:#f3d98b}
+
+/* pop-up messages: centred card in the same style as the flight group pop-ups */
+#notification{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important;width:auto!important;min-width:300px;max-width:min(460px,90vw);padding:0!important;background:#fff!important;color:#0b2a5b!important;border:2px solid #d9b25f!important;border-radius:14px!important;box-shadow:0 0 0 100vmax rgba(8,20,48,.35),0 20px 60px rgba(8,34,68,.35)!important;overflow:hidden;z-index:20050!important;text-align:center;opacity:1}
+#notification::before{content:'Done';display:block;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;padding:12px 18px;font-weight:700;font-size:16px;letter-spacing:.3px;border-bottom:4px solid #d9b25f}
+#notification.alert-danger::before{content:'Attention';background:linear-gradient(135deg,#7a1020,#b3263a)}
+#notification.alert-warning::before{content:'Please note'}
+#notification.alert-info::before{content:'Please wait'}
+#notification .message,#notification>div{padding:18px 24px;font-size:15px;font-weight:600;line-height:1.4;color:#0b2a5b}
+#notification.alert-danger .message{color:#8a1426}
+#notification .close{position:absolute;top:8px;right:12px;color:#f3d98b;opacity:.9;text-shadow:none}
+#notification.alert-info{box-shadow:0 20px 60px rgba(8,34,68,.35)!important}
+
+/* confirmation dialogs: centred card, blue and gold like the other pop-ups */
+.dialog-confirm .modal-dialog{position:fixed!important;top:50%!important;left:50%!important;margin:0!important;transform:translate(-50%,-50%)!important;width:min(480px,92vw)!important;max-width:none}
+.dialog-confirm .modal-content{border:2px solid #d9b25f!important;border-radius:14px!important;overflow:hidden;background:#fff!important;box-shadow:0 20px 60px rgba(8,34,68,.4)!important}
+.dialog-confirm .modal-content::before{content:'Please confirm';display:block;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;padding:13px 20px;font-weight:700;font-size:16px;letter-spacing:.3px;border-bottom:4px solid #d9b25f;text-align:center}
+.dialog-confirm .modal-body{padding:20px 26px 6px!important;text-align:center;color:#0b2a5b;font-size:14.5px;font-weight:600;line-height:1.5}
+.dialog-confirm .modal-footer{display:flex!important;flex-direction:row-reverse;justify-content:center;gap:12px;border:0!important;background:#fff!important;padding:14px 24px 22px!important}
+.dialog-confirm .modal-footer .btn-group{float:none!important;margin:0!important}
+.dialog-confirm .modal-footer .btn{min-width:130px;border-radius:21px!important;height:42px;font-weight:800;letter-spacing:.2px;box-shadow:none}
+.dialog-confirm .modal-footer .btn[data-name="confirm"]{background:linear-gradient(135deg,#f6dc8c,#d9a93f)!important;border:0!important;color:#3a2600!important;box-shadow:0 4px 14px rgba(217,169,63,.45)}
+.dialog-confirm .modal-footer .btn[data-name="cancel"]{background:#fff!important;border:1.5px solid #c9a646!important;color:#0b2a5b!important}
+
+/* ===== Fancy top-right bar (search, quick create, bell, menu) ===== */
+#navbar .navbar-right{height:46px!important;background:linear-gradient(90deg,#0b2a5b,#16438c)!important;border-bottom:3px solid #d9b25f!important;box-shadow:0 4px 14px rgba(11,42,91,.25)!important;align-items:center}
+#navbar .navbar-right .global-search-container{height:46px;display:flex;align-items:center}
+#navbar .navbar-right .global-search-input{height:30px!important;border-radius:16px!important;border:1px solid #d9b25f!important;background:#fff!important;color:#0b2a5b!important;font-weight:600;padding:0 14px!important}
+#navbar .navbar-right a,#navbar .navbar-right .btn,#navbar .navbar-right i,#navbar .navbar-right .fas{color:#f3d98b!important}
+#navbar .navbar-right>li>a{height:46px!important;display:flex!important;align-items:center}
+#navbar .navbar-right a:hover{background:rgba(243,217,139,.18)!important;color:#fff!important}
+#navbar .navbar-right .badge{background:#d9a02f!important;color:#0b2a5b!important;font-weight:800}
+body{padding-top:46px!important}
+
+/* Global search removed (the home screen has its own voucher search) */
+#navbar .navbar-right .global-search-container{display:none!important}
+
+/* Row ⋮ menus inside detail-view panels (e.g. MOFA Mutamers) were clipped by the scrolling list box */
+.panel-body .list-container{position:static}
+.panel-body .list-container>.list,.panel .list-container .list{padding-bottom:150px!important;margin-bottom:-150px!important;background:transparent!important;pointer-events:none;scrollbar-width:none}
+.panel-body .list-container>.list::-webkit-scrollbar{display:none}
+.panel-body .list-container>.list>*{pointer-events:auto}
+.panel-body .list-container>.list>table{background:#fff}
+
+/* Kaaba (black with a gold band) and Masjid (green with a gold crescent tone) icons, in colour wherever they appear */
+.fa-kaaba,.fas.fa-kaaba,i.fa-kaaba{background:linear-gradient(180deg,#14161a 0%,#14161a 50%,#d9b25f 50%,#d9b25f 64%,#14161a 64%,#14161a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+.fa-mosque,.fas.fa-mosque,i.fa-mosque{background:linear-gradient(180deg,#2eb872 0%,#0f7a43 62%,#d9b25f 62%,#d9b25f 72%,#0f7a43 72%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+
+/* voucher > MOFA Mutamers panel: names wrap inside their own column, no overlapping, dark text */
+.panel[data-name="mofaEntries"] table.table{table-layout:fixed;width:100%}
+.panel[data-name="mofaEntries"] td.cell,.panel[data-name="mofaEntries"] td.cell a,.panel[data-name="mofaEntries"] td.cell .field{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word;color:#0b1b33!important}
+.panel[data-name="mofaEntries"] thead th{white-space:normal!important;font-size:12px!important;color:#0b2a5b!important}
+
+/* side menu keeps its original plain icons */
+.navbar-left-container .fa-kaaba,.navbar-left-container .fa-mosque,.navbar .tabs .fa-kaaba,.navbar .tabs .fa-mosque,#navbar .fa-kaaba,#navbar .fa-mosque{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important;color:inherit!important}
+
+/* Bookings list: every header label sits on the bottom line next to its filter icon, wrapping only between words, so headers line up with their columns */
+html body .hk-booking-list .list-container table.table.table{table-layout:fixed!important;width:100%!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th{white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;vertical-align:bottom!important;padding:10px 8px 8px!important;line-height:1.25!important;text-align:left!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th a{word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="bookingNumber"]{width:78px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="voucherNo"]{width:92px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="guest"]{width:auto!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="hotel"]{width:auto!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="roomNumbers"]{width:78px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="checkIn"]{width:124px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="checkOut"]{width:124px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="checkInTime"]{width:74px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="checkOutTime"]{width:74px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="nights"]{width:74px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="confirmationNumber"]{width:112px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th[data-name="bookingStatus"]{width:110px!important}
+html body .hk-booking-list .list-container table.table.table > thead > tr > th:last-child{width:30px!important}
+
+/* navfix1: on short windows the side menu items are a little tighter so every item (down to Control) fits with no scrollbar */
+@media (max-height:800px){
+body[data-navbar="side"] #navbar ul.tabs{max-height:calc(100vh - 150px)!important;scrollbar-width:none!important}
+body[data-navbar="side"] #navbar ul.tabs::-webkit-scrollbar{display:none!important}
+body[data-navbar="side"] #navbar ul.tabs>li.tab>a{height:36px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:flex!important;align-items:center!important}
+}
+/* /navfix1 */
+
+/* navfix2: no minimize button on the side menu */
+body[data-navbar="side"] #navbar a.minimizer{display:none!important}
+/* /navfix2 */

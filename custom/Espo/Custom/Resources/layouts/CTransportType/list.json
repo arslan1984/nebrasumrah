@@ -1,0 +1,22 @@
+[
+ {
+  "name": "name",
+  "link": true,
+  "width": 30
+ },
+ {
+  "name": "code"
+ },
+ {
+  "name": "seats"
+ },
+ {
+  "name": "fullCharges"
+ },
+ {
+  "name": "allowCustomer"
+ },
+ {
+  "name": "status"
+ }
+]

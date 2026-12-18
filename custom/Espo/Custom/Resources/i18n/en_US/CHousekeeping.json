@@ -1,0 +1,26 @@
+{
+    "fields": {
+        "housekeepingStatus": "Housekeeping Status",
+        "cleaningDate": "Cleaning Date",
+        "notes": "Notes",
+        "room": "Room"
+    },
+    "links": {
+        "room": "Room"
+    },
+    "labels": {
+        "Create CHousekeeping": "Create Housekeeping"
+    },
+    "options": {
+        "housekeepingStatus": {
+            "Clean Dirty Cleaning Inspected Maintenance Out of Order": "Clean Dirty Cleaning Inspected Maintenance Out of Order",
+            "Clean": "Clean",
+            "Dirty": "Dirty",
+            "Cleaning": "Cleaning",
+            "Inspected Maintenance": "Inspected ",
+            "Out of Order": "Out of Order",
+            "Maintenance": "Maintenance",
+            "Inspected": "Inspected"
+        }
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "controller": "controllers/record",
+  "iconClass": "fas fa-history",
+  "color": "#d9b25f",
+  "createDisabled": true
+}

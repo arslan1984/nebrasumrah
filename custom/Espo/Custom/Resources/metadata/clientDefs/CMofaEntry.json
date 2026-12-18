@@ -1,0 +1,26 @@
+{
+    "controller": "custom:controllers/c-mofa-entry",
+    "iconClass": "fas fa-passport",
+    "color": "#d9b25f",
+    "views": {
+        "list": "custom:views/c-mofa-entry/list"
+    },
+    "filterList": [
+        {
+            "name": "inside"
+        },
+        {
+            "name": "notEntered"
+        },
+        {
+            "name": "exited"
+        },
+        {
+            "name": "lateExit"
+        },
+        {
+            "name": "leavingSoon"
+        }
+    ],
+    "defaultFilterData": {}
+}

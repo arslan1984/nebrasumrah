@@ -1,0 +1,8 @@
+{
+    "view": "custom:views/dashlets/front-desk-actions",
+    "name": "FrontDeskActions",
+    "label": "Front Desk Actions",
+    "options": {
+        "title": "Front Desk Actions"
+    }
+}

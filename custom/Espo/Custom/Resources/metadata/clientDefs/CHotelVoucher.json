@@ -1,0 +1,82 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-file-invoice",
+    "color": "#d9b25f",
+    "views": {
+        "detail": "custom:views/c-hotel-voucher/detail",
+        "edit": "custom:views/c-hotel-voucher/edit",
+        "list": "custom:views/c-hotel-voucher/list"
+    },
+    "relationshipPanels": {
+        "transports": {
+            "layout": "listSmall",
+            "view": "views/record/panels/relationship",
+            "orderBy": "travelDate",
+            "orderDirection": "asc",
+            "createButton": true,
+            "selectButton": false
+        },
+        "payments": {
+            "layout": "listSmall",
+            "view": "views/record/panels/relationship",
+            "orderBy": "paymentDate",
+            "orderDirection": "desc",
+            "createButton": true,
+            "selectButton": false,
+            "createAttributes": {},
+            "accessDataList": [
+                {
+                    "isPortal": false
+                }
+            ]
+        },
+        "ledgerEntries": {
+            "layout": "listSmall",
+            "view": "views/record/panels/relationship",
+            "orderBy": "serial",
+            "orderDirection": "asc",
+            "createButton": false,
+            "selectButton": false,
+            "rowActionsView": "views/record/row-actions/empty",
+            "accessDataList": [
+                {
+                    "isPortal": false
+                }
+            ]
+        },
+        "mofaEntries": {
+            "accessDataList": [
+                {
+                    "isPortal": false
+                }
+            ]
+        }
+    },
+    "filterList": [
+        "draft",
+        "pending",
+        "approved",
+        "cancelled",
+        "byHand",
+        "unpaid",
+        "travelSoon",
+        "createdToday"
+    ],
+    "sidePanels": {
+        "detail": [
+            {
+                "name": "priceBreakdown",
+                "label": "Price Breakdown",
+                "view": "custom:views/c-hotel-voucher/panels/price-breakdown"
+            }
+        ],
+        "edit": [
+            {
+                "name": "priceBreakdown",
+                "label": "Price Breakdown",
+                "view": "custom:views/c-hotel-voucher/panels/price-breakdown"
+            }
+        ]
+    },
+    "convertCurrencyDisabled": true
+}

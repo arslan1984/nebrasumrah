@@ -1,0 +1,64 @@
+{
+    "fields": {
+        "roomNumbers": {
+            "type": "varchar",
+            "maxLength": 255
+        },
+        "rooms": {
+            "type": "linkMultiple"
+        },
+        "departureFlight": {
+            "type": "text",
+            "rowsMin": 2
+        },
+        "returnFlight": {
+            "type": "text",
+            "rowsMin": 2
+        },
+        "transporterType": {
+            "type": "varchar",
+            "maxLength": 255
+        },
+        "transportDescription": {
+            "type": "text",
+            "rowsMin": 2
+        },
+        "transporterName": {
+            "type": "varchar",
+            "maxLength": 255
+        },
+        "guests": {
+            "type": "linkMultiple"
+        },
+        "searchKeys": {
+            "type": "text",
+            "layoutDetailDisabled": true,
+            "layoutListDisabled": true,
+            "layoutMassUpdateDisabled": true,
+            "importDisabled": true
+        },
+        "hotelVoucher": {
+            "type": "link"
+        }
+    },
+    "links": {
+        "rooms": {
+            "type": "hasMany",
+            "relationName": "cBookingRoomMulti",
+            "foreign": "bookingsMulti",
+            "entity": "CRoom",
+            "audited": false
+        },
+        "guests": {
+            "type": "hasMany",
+            "relationName": "cBookingGuestMulti",
+            "foreign": "bookingsAll",
+            "entity": "CGuest",
+            "audited": false
+        },
+        "hotelVoucher": {
+            "type": "belongsTo",
+            "entity": "CHotelVoucher"
+        }
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "fields": {
+        "passportNumber": "Passport Number",
+        "nationality": "Nationality",
+        "phone": "Phone",
+        "email": "Email",
+        "address": "Address",
+        "bookings": "Bookings",
+        "pnr": "PNR",
+        "paxType": "Pax Type",
+        "gender": "Gender",
+        "groupNo": "Group No",
+        "ticketNumber": "Ticket Number",
+        "visaStatus": "Visa Status",
+        "serialNo": "Serial No",
+        "bed": "Bed",
+        "hotelVoucher": "Voucher",
+        "voucherNo": "Voucher No",
+        "bookingNo": "Booking No",
+        "familyHead": "Family Head",
+        "agentName": "Agent",
+        "isHead": "Head"
+    },
+    "links": {
+        "bookings": "Bookings",
+        "hotelVoucher": "Voucher"
+    },
+    "labels": {
+        "Create CGuest": "Create Guest"
+    },
+    "presetFilters": {
+        "heads": "Family heads",
+        "withVoucher": "With a voucher",
+        "noVoucher": "Not on a voucher"
+    }
+}

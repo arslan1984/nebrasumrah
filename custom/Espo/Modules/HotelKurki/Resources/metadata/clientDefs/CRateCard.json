@@ -1,0 +1,12 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-tags",
+    "color": "#d9b25f",
+    "filterList": [
+        "sellingPp",
+        "costPp",
+        "sellingRb",
+        "costRb",
+        "active"
+    ]
+}

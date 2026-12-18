@@ -1,0 +1,35 @@
+[
+  {
+    "name": "name",
+    "link": true,
+    "width": 10
+  },
+  {
+    "name": "agent",
+    "width": 22
+  },
+  {
+    "name": "group",
+    "width": 12
+  },
+  {
+    "name": "seats",
+    "width": 8
+  },
+  {
+    "name": "status",
+    "width": 12
+  },
+  {
+    "name": "holdExpiry",
+    "width": 16
+  },
+  {
+    "name": "totalAmount",
+    "width": 12
+  },
+  {
+    "name": "paymentStatus",
+    "width": 10
+  }
+]

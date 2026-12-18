@@ -1,0 +1,30 @@
+[
+    {
+        "name": "roomNumber",
+        "width": 16
+    },
+    {
+        "name": "hotel",
+        "width": 16
+    },
+    {
+        "name": "roomType",
+        "width": 16
+    },
+    {
+        "name": "floor",
+        "width": 16
+    },
+    {
+        "name": "roomStatus",
+        "width": 16
+    },
+    {
+        "name": "roomRate",
+        "width": 16
+    },
+    {
+        "name": "bedCapacity",
+        "width": 16
+    }
+]

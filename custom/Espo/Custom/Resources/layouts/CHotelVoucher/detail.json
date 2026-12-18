@@ -1,0 +1,252 @@
+[
+ {
+  "label": "Voucher Detail",
+  "rows": [
+   [
+    {
+     "name": "booking"
+    },
+    {
+     "name": "name"
+    },
+    {
+     "name": "voucherDate"
+    },
+    {
+     "name": "manualNo"
+    }
+   ],
+   [
+    {
+     "name": "agentName"
+    },
+    {
+     "name": "iata"
+    },
+    {
+     "name": "familyHead"
+    },
+    {
+     "name": "passportNo"
+    }
+   ],
+   [
+    {
+     "name": "customName"
+    },
+    {
+     "name": "adults"
+    },
+    {
+     "name": "children"
+    },
+    {
+     "name": "infants"
+    }
+   ],
+   [
+    {
+     "name": "pax"
+    },
+    {
+     "name": "beds"
+    },
+    {
+     "name": "totalNights"
+    },
+    false
+   ]
+  ]
+ },
+ {
+  "label": "Flights (Departure & Return)",
+  "rows": [
+   [
+    {
+     "name": "departureFlight"
+    },
+    {
+     "name": "departureFlightNo"
+    },
+    {
+     "name": "departureSector"
+    }
+   ],
+   [
+    {
+     "name": "depDepartureAt"
+    },
+    {
+     "name": "depArrivalAt"
+    },
+    false
+   ],
+   [
+    {
+     "name": "returnFlight"
+    },
+    {
+     "name": "returnFlightNo"
+    },
+    {
+     "name": "returnSector"
+    }
+   ],
+   [
+    {
+     "name": "retDepartureAt"
+    },
+    {
+     "name": "retArrivalAt"
+    },
+    false
+   ]
+  ]
+ },
+ {
+  "label": "Accommodation Details",
+  "rows": [
+   [
+    {
+     "name": "packageName"
+    },
+    {
+     "name": "sector"
+    }
+   ],
+   [
+    {
+     "name": "longStayVisa"
+    },
+    false
+   ],
+   [
+    {
+     "name": "accommodation",
+     "noLabel": true,
+     "fullWidth": true
+    }
+   ]
+  ]
+ },
+ {
+  "label": "Transport Details",
+  "rows": [
+   [
+    {
+     "name": "transportRows",
+     "noLabel": true,
+     "fullWidth": true
+    }
+   ]
+  ]
+ },
+ {
+  "label": "Guests / Mutamers (Passports)",
+  "rows": [
+   [
+    {
+     "name": "mutamers",
+     "noLabel": true,
+     "fullWidth": true
+    }
+   ]
+  ]
+ },
+ {
+  "label": "Additional Information",
+  "rows": [
+   [
+    {
+     "name": "specialInstructions",
+     "fullWidth": true
+    }
+   ],
+   [
+    {
+     "name": "status"
+    },
+    false
+   ]
+  ]
+ },
+ {
+  "label": "Hotel Kurki Booking",
+  "rows": [
+   [
+    {
+     "name": "hkConfirmation"
+    },
+    {
+     "name": "hkRooms"
+    },
+    {
+     "name": "hkStatus"
+    },
+    {
+     "name": "posted"
+    }
+   ],
+   [
+    {
+     "name": "adminOverride"
+    }
+   ],
+   [
+    {
+     "name": "hkMessage",
+     "fullWidth": true
+    }
+   ]
+  ]
+ },
+ {
+  "label": "Accounts",
+  "rows": [
+   [
+    {
+     "name": "sellCurrency"
+    },
+    {
+     "name": "buyCurrency"
+    },
+    {
+     "name": "amountPaid"
+    }
+   ],
+   [
+    {
+     "name": "totalSelling"
+    },
+    {
+     "name": "totalBuying"
+    },
+    {
+     "name": "profit"
+    }
+   ],
+   [
+    {
+     "name": "balance"
+    },
+    {
+     "name": "paymentStatus"
+    }
+   ],
+   [
+    {
+     "name": "profitPkr"
+    },
+    {
+     "name": "profitSar"
+    },
+    {
+     "name": "balancePkr"
+    },
+    {
+     "name": "balanceSar"
+    }
+   ]
+  ]
+ }
+]

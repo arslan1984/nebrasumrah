@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "showInGroups": {
+      "type": "bool",
+      "default": false,
+      "tooltip": true
+    },
+    "sortOrder": {
+      "type": "int",
+      "default": 999,
+      "min": 0
+    }
+  }
+}

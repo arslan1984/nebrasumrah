@@ -1,0 +1,98 @@
+[
+    {
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "hotelCode"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "hotelName"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "hotelStatus"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "hotelType"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "adress"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "city"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "distanceNote"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "starRating"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "country"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "email"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "phone"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "website"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "description"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "notes"
+                },
+                false
+            ]
+        ],
+        "style": "default",
+        "label": "Overview"
+    }
+]
