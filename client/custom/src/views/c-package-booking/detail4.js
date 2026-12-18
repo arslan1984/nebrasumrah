@@ -64,8 +64,17 @@ define('custom:views/c-package-booking/detail4', ['views/detail'], function (Dep
                 (this.model.get('stage') === 'UB' && st === 'On Hold') ? this.showHeaderActionItem('reviewUb') : this.hideHeaderActionItem('reviewUb');
             }
 
+            /* HKSW198: a UR / UB / UV moves only through its own screens, so the old Edit, Remove and Cancel buttons are hidden for agents and office staff (admin keeps them) */
+            var inFlow = ['UR', 'UB', 'TV'].indexOf(this.model.get('stage')) >= 0, admin = this.getUser().isAdmin();
+
+            if (inFlow && !admin) {
+                ['edit', 'delete', 'remove'].forEach(function (n) { try { this.hideHeaderActionItem(n); } catch (e) {} }.bind(this));
+            }
+
             /* an agent may cancel only while the seats are held; the office can cancel any live booking */
             var can = portal ? st === 'On Hold' : open;
+
+            if (inFlow && portal) { can = false; }
 
             can ? this.showHeaderActionItem('cancelBk') : this.hideHeaderActionItem('cancelBk');
         },

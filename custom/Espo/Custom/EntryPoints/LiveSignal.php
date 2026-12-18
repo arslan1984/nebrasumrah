@@ -99,6 +99,7 @@ class LiveSignal implements EntryPoint
             if (time() - $last >= 30) {
                 file_put_contents($file, (string) time());
                 $this->factory->create(ReleaseHolds::class)->run();
+                $this->factory->create(\Espo\Custom\Classes\HotelKurki\HoldReminders::class)->run();
             }
         } catch (\Throwable $x) {
         }

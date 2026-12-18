@@ -14,7 +14,7 @@ class Prepare implements BeforeSave
 {
     public static int $order = 9;
 
-    public function __construct(private EntityManager $em) {}
+    public function __construct(private EntityManager $em, private \Espo\Entities\User $user) {}
 
     public function beforeSave(Entity $e, SaveOptions $o): void
     {
@@ -60,6 +60,11 @@ class Prepare implements BeforeSave
 
         if ($pkg->get('status') !== 'Opened') {
             throw new BadRequest('Seats are not open for this package.');
+        }
+
+        /* HKSW198: the office can close a package to new agent reservations */
+        if ($pkg->get('agentClosed') && $this->user->isPortal()) {
+            throw new BadRequest('This package is closed to new reservations.');
         }
 
         if (!$e->get('agentId')) {
