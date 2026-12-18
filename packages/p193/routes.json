@@ -1,0 +1,780 @@
+[
+    {
+        "route": "/HotelKurki/VoucherScan",
+        "method": "post",
+        "params": {
+            "controller": "VoucherScan",
+            "action": "scan"
+        }
+    },
+    {
+        "route": "/HotelKurki/VoucherSave",
+        "method": "post",
+        "params": {
+            "controller": "VoucherScan",
+            "action": "save"
+        }
+    },
+    {
+        "route": "/HotelKurki/ImportStatus",
+        "method": "get",
+        "params": {
+            "controller": "VoucherScan",
+            "action": "importStatus"
+        }
+    },
+    {
+        "route": "/HotelKurki/ImportNow",
+        "method": "post",
+        "params": {
+            "controller": "VoucherScan",
+            "action": "importNow"
+        }
+    },
+    {
+        "route": "/HotelKurki/RoomStats",
+        "method": "get",
+        "params": {
+            "controller": "HotelKurkiStats",
+            "action": "rooms"
+        }
+    },
+    {
+        "route": "/HotelKurki/OpsStats",
+        "method": "get",
+        "params": {
+            "controller": "HotelKurkiStats",
+            "action": "ops"
+        }
+    },
+    {
+        "route": "/HotelKurki/VoucherQuote",
+        "method": "post",
+        "params": {
+            "controller": "VoucherQuote",
+            "action": "quote"
+        }
+    },
+    {
+        "route": "/HotelKurki/RateAlert",
+        "method": "post",
+        "params": {
+            "controller": "VoucherQuote",
+            "action": "rateAlert"
+        }
+    },
+    {
+        "route": "/HotelKurki/VoucherCounts",
+        "method": "get",
+        "params": {
+            "controller": "HotelKurkiStats",
+            "action": "voucherCounts"
+        }
+    },
+    {
+        "route": "/HotelKurki/Me",
+        "method": "get",
+        "params": {
+            "controller": "HotelKurkiStats",
+            "action": "me"
+        }
+    },
+    {
+        "route": "/AgentPortal/Home",
+        "method": "get",
+        "params": {
+            "controller": "AgentPortal",
+            "action": "home"
+        }
+    },
+    {
+        "route": "/AgentPortal/CancelBooking",
+        "method": "post",
+        "params": {
+            "controller": "AgentPortal",
+            "action": "cancelBooking"
+        }
+    },
+    {
+        "route": "/AgentPortal/CancelVoucher",
+        "method": "post",
+        "params": {
+            "controller": "AgentPortal",
+            "action": "cancelVoucher"
+        }
+    },
+    {
+        "route": "/AgentPortal/Backfill",
+        "method": "post",
+        "params": {
+            "controller": "AgentPortal",
+            "action": "backfill"
+        }
+    },
+    {
+        "route": "/Mofa/Parse",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "parse"
+        }
+    },
+    {
+        "route": "/Mofa/Import",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "import"
+        }
+    },
+    {
+        "route": "/Mofa/Groups",
+        "method": "get",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "groups"
+        }
+    },
+    {
+        "route": "/Mofa/CreateVoucher",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "createVoucher"
+        }
+    },
+    {
+        "route": "/Mofa/Assign",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "assign"
+        }
+    },
+    {
+        "route": "/Mofa/Unassign",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "unassign"
+        }
+    },
+    {
+        "route": "/Mofa/Entries",
+        "method": "get",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "entries"
+        }
+    },
+    {
+        "route": "/Mofa/Vouchers",
+        "method": "get",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "vouchers"
+        }
+    },
+    {
+        "route": "/Mofa/Finish",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "finish"
+        }
+    },
+    {
+        "route": "/Mofa/Names",
+        "method": "get",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "names"
+        }
+    },
+    {
+        "route": "/Mofa/SetName",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "setName"
+        }
+    },
+    {
+        "route": "/Mofa/FixNames",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "fixNames"
+        }
+    },
+    {
+        "route": "/UmrahPlan/Data",
+        "method": "get",
+        "params": {
+            "controller": "UmrahPlan",
+            "action": "data"
+        }
+    },
+    {
+        "route": "/UmrahPlan/Save",
+        "method": "post",
+        "params": {
+            "controller": "UmrahPlan",
+            "action": "save"
+        }
+    },
+    {
+        "route": "/Mofa/FixTravel",
+        "method": "post",
+        "params": {
+            "controller": "MofaRegister",
+            "action": "fixTravel"
+        }
+    },
+    {
+        "route": "/ChangeRequest/Decide",
+        "method": "post",
+        "params": {
+            "controller": "ChangeRequest",
+            "action": "decide"
+        }
+    },
+    {
+        "route": "/MyTeam/Data",
+        "method": "get",
+        "params": {
+            "controller": "MyTeam",
+            "action": "data"
+        }
+    },
+    {
+        "route": "/MyTeam/Create",
+        "method": "post",
+        "params": {
+            "controller": "MyTeam",
+            "action": "create"
+        }
+    },
+    {
+        "route": "/MyTeam/SetActive",
+        "method": "post",
+        "params": {
+            "controller": "MyTeam",
+            "action": "setActive"
+        }
+    },
+    {
+        "route": "/MyTeam/SetPassword",
+        "method": "post",
+        "params": {
+            "controller": "MyTeam",
+            "action": "setPassword"
+        }
+    },
+    {
+        "route": "/MyTeam/SetLevel",
+        "method": "post",
+        "params": {
+            "controller": "MyTeam",
+            "action": "setLevel"
+        }
+    },
+    {
+        "route": "/MofaStats/Summary",
+        "method": "get",
+        "params": {
+            "controller": "MofaStats",
+            "action": "summary"
+        }
+    },
+    {
+        "route": "/HotelKurki/RoomMove",
+        "method": "post",
+        "params": {
+            "controller": "RoomMove",
+            "action": "move"
+        }
+    },
+    {
+        "route": "/HotelKurki/KsaBoard",
+        "method": "get",
+        "params": {
+            "controller": "KsaBoard",
+            "action": "board"
+        }
+    },
+    {
+        "route": "/HotelKurki/KsaBoard/allocate",
+        "method": "post",
+        "params": {
+            "controller": "KsaBoard",
+            "action": "allocate"
+        }
+    },
+    {
+        "route": "/HotelKurki/KsaBoard/switchHotel",
+        "method": "post",
+        "params": {
+            "controller": "KsaBoard",
+            "action": "switchHotel"
+        }
+    },
+    {
+        "route": "/StaffLogin/Data",
+        "method": "get",
+        "params": {
+            "controller": "StaffLogin",
+            "action": "data"
+        }
+    },
+    {
+        "route": "/StaffLogin/Create",
+        "method": "post",
+        "params": {
+            "controller": "StaffLogin",
+            "action": "create"
+        }
+    },
+    {
+        "route": "/StaffLogin/SetDepartment",
+        "method": "post",
+        "params": {
+            "controller": "StaffLogin",
+            "action": "setDepartment"
+        }
+    },
+    {
+        "route": "/MyTeam/Remove",
+        "method": "post",
+        "params": {
+            "controller": "MyTeam",
+            "action": "remove"
+        }
+    },
+    {
+        "route": "/HotelKurki/KsaSetup",
+        "method": "post",
+        "params": {
+            "controller": "HotelKurkiStats",
+            "action": "ksaSetup"
+        }
+    },
+    {
+        "route": "/TransportBoard/Data",
+        "method": "get",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "data"
+        }
+    },
+    {
+        "route": "/TransportBoard/AddRequest",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "addRequest"
+        }
+    },
+    {
+        "route": "/TransportBoard/RemoveRequest",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "removeRequest"
+        }
+    },
+    {
+        "route": "/TransportBoard/NewTrip",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "newTrip"
+        }
+    },
+    {
+        "route": "/TransportBoard/Assign",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "assign"
+        }
+    },
+    {
+        "route": "/TransportBoard/Unassign",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "unassign"
+        }
+    },
+    {
+        "route": "/TransportBoard/TripSet",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "tripSet"
+        }
+    },
+    {
+        "route": "/TransportBoard/DeleteTrip",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "deleteTrip"
+        }
+    },
+    {
+        "route": "/TransportBoard/Demo",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "demo"
+        }
+    },
+    {
+        "route": "/TransportBoard/AddExpense",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "addExpense"
+        }
+    },
+    {
+        "route": "/TransportBoard/DeleteExpense",
+        "method": "post",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "deleteExpense"
+        }
+    },
+    {
+        "route": "/TransportBoard/Receipt",
+        "method": "get",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "receipt"
+        }
+    },
+    {
+        "route": "/TransportBoard/Vouchers",
+        "method": "get",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "vouchers"
+        }
+    },
+    {
+        "route": "/TransportBoard/Voucher",
+        "method": "get",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "voucher"
+        }
+    },
+    {
+        "route": "/AvailabilityBoard/Data",
+        "method": "get",
+        "params": {
+            "controller": "AvailabilityBoard",
+            "action": "data"
+        }
+    },
+    {
+        "route": "/TransportBoard/Live",
+        "method": "get",
+        "params": {
+            "controller": "TransportBoard",
+            "action": "live"
+        }
+    },
+    {
+        "route": "/StaffLogin/SetTabs",
+        "method": "post",
+        "params": {
+            "controller": "StaffLogin",
+            "action": "setTabs"
+        }
+    },
+    {
+        "route": "/StaffLogin/Mine",
+        "method": "get",
+        "params": {
+            "controller": "StaffLogin",
+            "action": "mine"
+        }
+    },
+    {
+        "route": "/StaffDash/Data",
+        "method": "get",
+        "params": {
+            "controller": "StaffDash",
+            "action": "data"
+        }
+    },
+    {
+        "route": "/StaffDash/ApplyAll",
+        "method": "post",
+        "params": {
+            "controller": "StaffDash",
+            "action": "applyAll"
+        }
+    },
+    {
+        "route": "/GroupImport/Parse",
+        "method": "post",
+        "params": {
+            "controller": "GroupImport",
+            "action": "parse"
+        }
+    },
+    {
+        "route": "/WalkIn/Slots",
+        "method": "get",
+        "params": {
+            "controller": "WalkIn",
+            "action": "slots"
+        }
+    },
+    {
+        "route": "/WalkIn/Similar",
+        "method": "get",
+        "params": {
+            "controller": "WalkIn",
+            "action": "similar"
+        }
+    },
+    {
+        "route": "/WalkIn/Free",
+        "method": "get",
+        "params": {
+            "controller": "WalkIn",
+            "action": "free"
+        }
+    },
+    {
+        "route": "/WalkIn/Rate",
+        "method": "get",
+        "params": {
+            "controller": "WalkIn",
+            "action": "rate"
+        }
+    },
+    {
+        "route": "/WalkIn/Create",
+        "method": "post",
+        "params": {
+            "controller": "WalkIn",
+            "action": "create"
+        }
+    },
+    {
+        "route": "/WalkIn/List",
+        "method": "get",
+        "params": {
+            "controller": "WalkIn",
+            "action": "list"
+        }
+    },
+    {
+        "route": "/WalkIn/Assign",
+        "method": "post",
+        "params": {
+            "controller": "WalkIn",
+            "action": "assign"
+        }
+    },
+    {
+        "route": "/WalkIn/SetHotels",
+        "method": "post",
+        "params": {
+            "controller": "WalkIn",
+            "action": "setHotels"
+        }
+    },
+    {
+        "route": "/StaffDash/Arrived",
+        "method": "post",
+        "params": {
+            "controller": "StaffDash",
+            "action": "arrived"
+        }
+    },
+    {
+        "route": "/StaffDash/NoShow",
+        "method": "post",
+        "params": {
+            "controller": "StaffDash",
+            "action": "noShow"
+        }
+    },
+    {
+        "route": "/StaffDash/Departed",
+        "method": "post",
+        "params": {
+            "controller": "StaffDash",
+            "action": "departed"
+        }
+    },
+    {
+        "route": "/AgentApply/Apply",
+        "method": "post",
+        "params": {
+            "controller": "AgentApply",
+            "action": "apply"
+        },
+        "noAuth": true
+    },
+    {
+        "route": "/AgentApply/Approve",
+        "method": "post",
+        "params": {
+            "controller": "AgentApply",
+            "action": "approve"
+        }
+    },
+    {
+        "route": "/AgentApply/Reject",
+        "method": "post",
+        "params": {
+            "controller": "AgentApply",
+            "action": "reject"
+        }
+    },
+    {
+        "route": "/AgentApply/Credentials",
+        "method": "post",
+        "params": {
+            "controller": "AgentApply",
+            "action": "credentials"
+        }
+    },
+    {
+        "route": "/HkPassword/Change",
+        "method": "post",
+        "params": {
+            "controller": "HkPassword",
+            "action": "change"
+        }
+    },
+    {
+        "route": "/MyTeam/Screens",
+        "method": "get",
+        "params": {
+            "controller": "MyTeam",
+            "action": "screens"
+        }
+    },
+    {
+        "route": "/MyTeam/Office",
+        "method": "get",
+        "params": {
+            "controller": "MyTeam",
+            "action": "office"
+        }
+    },
+    {
+        "route": "/HkPerm/Tree",
+        "method": "get",
+        "params": {
+            "controller": "HkPerm",
+            "action": "tree"
+        }
+    },
+    {
+        "route": "/HkPerm/Save",
+        "method": "post",
+        "params": {
+            "controller": "HkPerm",
+            "action": "save"
+        }
+    },
+    {
+        "route": "/HkPerm/Reset",
+        "method": "post",
+        "params": {
+            "controller": "HkPerm",
+            "action": "reset"
+        }
+    },
+    {
+        "route": "/Marketing/Summary",
+        "method": "get",
+        "params": {
+            "controller": "Marketing",
+            "action": "summary"
+        }
+    },
+    {
+        "route": "/WebBooking/Submit",
+        "method": "post",
+        "params": {
+            "controller": "WebBooking",
+            "action": "submit"
+        },
+        "noAuth": true
+    },
+    {
+        "route": "/HotelOffers/Data",
+        "method": "get",
+        "params": {
+            "controller": "HotelOffers",
+            "action": "data"
+        }
+    },
+    {
+        "route": "/HotelOffers/Save",
+        "method": "post",
+        "params": {
+            "controller": "HotelOffers",
+            "action": "save"
+        }
+    },
+    {
+        "route": "/HkPay/:entity/:id",
+        "method": "get",
+        "actionClassName": "Espo\\Custom\\Api\\HkPay"
+    },
+    {
+        "route": "/HkPay/:entity/:id",
+        "method": "post",
+        "actionClassName": "Espo\\Custom\\Api\\HkPay"
+    },
+    {
+        "route": "/HkSeen/:id",
+        "method": "post",
+        "actionClassName": "Espo\\Custom\\Api\\HkSeen"
+    },
+    {
+        "route": "/HkRate",
+        "method": "get",
+        "actionClassName": "Espo\\Custom\\Api\\HkRate"
+    },
+    {
+        "route": "/HkRate",
+        "method": "post",
+        "actionClassName": "Espo\\Custom\\Api\\HkRate"
+    },
+    {
+        "route": "/HkRate/:from",
+        "method": "delete",
+        "actionClassName": "Espo\\Custom\\Api\\HkRate"
+    },
+    {
+        "route": "/HkRateUse",
+        "method": "get",
+        "actionClassName": "Espo\\Custom\\Api\\HkRateUse"
+    },
+    {
+        "route": "/HkPkgReport",
+        "method": "get",
+        "actionClassName": "Espo\\Custom\\Api\\HkPkgReport"
+    },
+    {
+        "route": "/AgentApply/Owners",
+        "method": "get",
+        "params": {
+            "controller": "AgentApply",
+            "action": "owners"
+        }
+    }
+]

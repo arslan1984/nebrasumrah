@@ -88,6 +88,14 @@
         }
     },
     {
+        "route": "/AgentPortal/CancelBooking",
+        "method": "post",
+        "params": {
+            "controller": "AgentPortal",
+            "action": "cancelBooking"
+        }
+    },
+    {
         "route": "/AgentPortal/CancelVoucher",
         "method": "post",
         "params": {
