@@ -62,6 +62,8 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 
         afterRender: function () {
             var self = this; this.css(); this.load();
+            var hkRj = function (done) { var t = window.__hkRjAt || 0; if (Date.now() - t < 60000) { return; } window.__hkRjAt = Date.now(); try { fetch('?entryPoint=RunJobs', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (j) { if (j && j.released > 0) { window.HKPK = null; if (done) { done(); } } }).catch(function () {}); } catch (e) {} };
+            hkRj(function () { self.load(); });
             /* HKFLT126: when the date changes (midnight) the month and day move on by themselves */
             clearInterval(this._iv); this._day = this.todayIso();
             this._iv = setInterval(function () {

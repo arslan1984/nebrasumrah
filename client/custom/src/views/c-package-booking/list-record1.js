@@ -35,6 +35,8 @@ define('custom:views/c-package-booking/list-record1', ['views/record/list'], fun
         afterRender: function () {
             Dep.prototype.afterRender.call(this);
             var self = this;
+            var hkRj = function (done) { var t = window.__hkRjAt || 0; if (Date.now() - t < 60000) { return; } window.__hkRjAt = Date.now(); try { fetch('?entryPoint=RunJobs', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (j) { if (j && j.released > 0) { window.HKPK = null; if (done) { done(); } } }).catch(function () {}); } catch (e) {} };
+            hkRj(function () { if (self.collection && self.collection.fetch) { self.collection.fetch(); } });
             this.hkRun();
             if (this.hkObs) { this.hkObs.disconnect(); }
             if (window.MutationObserver && this.el) {

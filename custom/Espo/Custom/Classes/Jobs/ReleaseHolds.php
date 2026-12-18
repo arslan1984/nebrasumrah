@@ -37,6 +37,22 @@ class ReleaseHolds
             }
         }
 
+        /* a hold that already ran out under the old release left its status line on "On Hold": put it right */
+        $fix = [];
+
+        foreach ($this->em->getRDBRepository('CPackageBooking')->where(['status' => 'Expired', 'flowStatus' => ['Reserved', 'Awaiting Passenger Details']])->find() as $b) {
+            $b->set('flowStatus', 'Expired');
+            $this->em->saveEntity($b, ['skipHooks' => true, 'silent' => true]);
+            $fix[(string) $b->get('packageId')] = true;
+            $n++;
+        }
+
+        foreach (array_keys($fix) as $id) {
+            if ($id !== '') {
+                $this->seats->package($id);
+            }
+        }
+
         return $n;
     }
 }
