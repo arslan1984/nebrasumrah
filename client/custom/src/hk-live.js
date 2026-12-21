@@ -62,7 +62,7 @@
             if (!r.ok) { throw new Error('x'); }
             return r.json();
         }).then(function (j) {
-            H.busyPolling = false; H.ok = true; pill(true);
+            H.busyPolling = false; H.ok = true; H.seen = true; pill(true);
             var sig = (j && j.sig) || {}, old = H.sig, changed = {};
             H.sig = sig;
             if (old) { Object.keys(sig).forEach(function (k) { if (old[k] !== sig[k] && sig[k] !== 'x') { changed[k] = 1; } }); }
@@ -73,10 +73,16 @@
                 if (hit) { s.pending = true; }
                 if (s.pending && !wait) { run(s); }
             });
-        }).catch(function () { H.busyPolling = false; H.ok = false; pill(false); });
+        }).catch(function () {
+            H.busyPolling = false; H.ok = false;
+            /* never signed in (public landing page, login page): stay silent and stop asking */
+            if (!H.seen) { var p0 = document.getElementById('hk-live'); if (p0) { p0.remove(); } if (++H.fails >= 2) { clearInterval(H.iv); } return; }
+            pill(false);
+        });
     }
 
-    setInterval(poll, EVERY);
+    H.fails = 0; H.seen = false;
+    H.iv = setInterval(poll, EVERY);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { setTimeout(poll, 300); } });
     setTimeout(poll, 2500);
 
