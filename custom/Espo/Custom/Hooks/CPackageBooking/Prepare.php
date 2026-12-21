@@ -95,6 +95,25 @@ class Prepare implements BeforeSave
             }
         }
 
+        /* HKROOMCAP204: a Double / Triple / Quad room must be filled: adults + children (infants take no bed) in multiples of the room size */
+        $cap = ['Double' => 2, 'Triple' => 3, 'Quad' => 4];
+        $beds = [];
+
+        foreach ($pax as $q) {
+            if (($q['type'] ?? '') !== 'Infant') {
+                $beds[$q['room']] = ($beds[$q['room']] ?? 0) + 1;
+            }
+        }
+
+        foreach ($cap as $room => $size) {
+            $n = $beds[$room] ?? 0;
+
+            if ($n > 0 && $n % $size !== 0) {
+                $need = $size - ($n % $size);
+                throw new BadRequest($room . ' rooms hold ' . $size . ' people: you chose ' . $n . '. Add ' . $need . ' more or choose another room type.');
+            }
+        }
+
         $min = $this->minPrices($pkg);
         $now = time();
         $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, '');

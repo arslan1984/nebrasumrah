@@ -273,6 +273,8 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             else if (!this.pax.length) { msg = 'Add at least one passenger.'; }
             else if (this.pax.some(function (x) { return !self.cost(x); })) { msg = 'No price is set for this passenger type in this room. Choose another room.'; }
             else if (this.pax.length > this.avail) { msg = 'Only ' + this.avail + ' seat(s) are available.'; }
+            /* HKROOMCAP204: a Double / Triple / Quad room must be filled (adults + children in multiples of the room size) */
+            else if ({Double: 2, Triple: 3, Quad: 4}[this.room] && (function () { var n = self.pax.filter(function (x) { return x.type !== 'Infant'; }).length, c = {Double: 2, Triple: 3, Quad: 4}[self.room]; if (n % c) { msg = self.room + ' rooms hold ' + c + ' people: you chose ' + n + '. Add ' + (c - n % c) + ' more passenger(s) or choose another room type.'; return true; } return false; })()) { }
             if (msg) { X.info('Check the reservation', msg); return; }
             var agent = this.agents.filter(function (a) { return a.id === this.agentId; }.bind(this))[0];
             Espo.Ui.notify('Reserving...');
