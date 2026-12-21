@@ -137,7 +137,7 @@
         '#hk-land .cta{max-width:900px;margin:0 auto;text-align:center;border:1px solid rgba(231,200,115,.55);border-radius:28px;padding:54px 30px;background:linear-gradient(135deg,rgba(231,200,115,.16),rgba(255,255,255,.04))}' +
         '#hk-land .btn{display:inline-flex;align-items:center;justify-content:center;height:54px;line-height:1!important;margin-top:22px;padding:0 40px!important;border-radius:999px;background:linear-gradient(135deg,#f6e0a0,#d2a948);color:#0b2a5b;font-weight:700;font-size:16px;border:0;cursor:pointer;box-shadow:0 10px 26px rgba(210,169,72,.35)}' +
         '#hk-land footer{padding:28px 7vw;background:#061835;color:#9fb3d6;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}' +
-        '#hk-ov2{position:fixed;inset:0;z-index:50;background:transparent;display:none;align-items:center;justify-content:flex-end;padding:18px 7vw 18px 18px;overflow:auto;font-family:"Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif}' +
+        '#hk-ov2{position:fixed;inset:0;z-index:50;background:transparent;display:none;align-items:flex-start;justify-content:flex-end;padding:78px 7vw 36px 18px;overflow:auto;font-family:"Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif}' +
         '#hk-ov2.on{display:flex}' +
         'body:has(#hk-ov2.on){overflow:hidden!important}#hk-ov2{overscroll-behavior:contain}' +
         '#hk-ov2 .bx{width:520px;max-width:100%;background:#0b2a5b;border:1px solid rgba(231,200,115,.6);border-radius:24px;padding:30px 32px;color:#f4ecd8;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6)}' +
@@ -149,6 +149,7 @@
         '#hk-ov2 .hp{position:absolute;left:-9999px;opacity:0}' +
         '#hk-ov2 .go{display:flex;align-items:center;justify-content:center;line-height:1;padding:0;width:100%;margin-top:20px;height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,#f6e0a0,#d2a948);color:#0b2a5b;font-weight:700;font-size:16px;cursor:pointer}' +
         '#hk-ov2 .msg{margin-top:12px;font-size:14px;min-height:18px}' +
+        '#hk-ov2 .bx{margin:auto 0;padding:22px 28px 24px}#hk-ov2 h3{font-size:26px}#hk-ov2 label{margin:8px 0 3px}#hk-ov2 input{height:40px}#hk-ov2 .go{margin-top:14px;height:44px}#hk-ov2 .msg{margin-top:6px}' +
         '#hk-ov2 .rw{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0}#hk-ov2 .rw>div{min-width:0}#hk-ov2 .bx *{box-sizing:border-box}' +
         '#hk-land .pkx{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:44px;align-items:center}' +
         '#hk-land .pkl .cap2,#hk-land .pkl h2,#hk-land .pkl .sub{text-align:left;margin-left:0}#hk-land .pkl .sub{margin-bottom:8px}' +
@@ -183,7 +184,7 @@
         '#hk-dock{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}#hk-dock a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f6e0a0,#d2a948);color:#0b2a5b;font:800 12px \"Segoe UI\",Inter,system-ui,-apple-system,Arial,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer}' +
         '#hk-dock a[aria-label=WhatsApp]{background:#25D366;color:#fff;box-shadow:0 8px 20px rgba(37,211,102,.45)}' +
         '@media(prefers-reduced-motion:reduce){#hk-land .lvb i,#hk-land .rtb .ln:after{animation:none}}@media(max-width:900px){#hk-dock{top:auto;bottom:16px;transform:none;flex-direction:row;right:16px}}' +
-        '@media(max-width:900px){#hk-land .gr{text-align:left}#hk-land .gh{padding:20px}#hk-land .gb{padding:0 16px 20px}#hk-ov2{justify-content:center;padding:18px}#hk-nav nav a:not(.reg){display:none}#hk-land section{padding:56px 22px}#hk-ov2 .rw{grid-template-columns:1fr}}';
+        '@media(max-width:900px){#hk-land .gr{text-align:left}#hk-land .gh{padding:20px}#hk-land .gb{padding:0 16px 20px}#hk-ov2{justify-content:center;padding:78px 18px 24px}#hk-nav nav a:not(.reg){display:none}#hk-land section{padding:56px 22px}#hk-ov2 .rw{grid-template-columns:1fr}}';
     var st2 = document.createElement('style');
     st2.textContent = css2;
     document.head.appendChild(st2);
