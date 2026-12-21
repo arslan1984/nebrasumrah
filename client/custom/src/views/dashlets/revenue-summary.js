@@ -80,7 +80,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                         >
 
                             <option value="PKR">
-                                🇵🇰 Rs
+                                🇵🇰 PKR
                             </option>
 
                             <option value="SAR">
@@ -112,7 +112,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                                 0 4px 10px
                                 rgba(11,93,145,.20);
                         ">
-                            Rs
+                            PKR
                         </div>
 
                     </div>
@@ -201,7 +201,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                                 letter-spacing:-.3px;
                             "
                         >
-                            Rs 0
+                            PKR 0
                         </div>
 
 
@@ -286,7 +286,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                                 letter-spacing:-.3px;
                             "
                         >
-                            Rs 0
+                            PKR 0
                         </div>
 
 
@@ -371,7 +371,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                                 letter-spacing:-.3px;
                             "
                         >
-                            Rs 0
+                            PKR 0
                         </div>
 
 
@@ -477,7 +477,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                                 position:relative;
                             "
                         >
-                            Rs 0
+                            PKR 0
                         </div>
 
 
@@ -537,7 +537,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                             font-size:8px;
                         "
                     >
-                        1 SAR = Rs 74.00
+                        1 SAR = PKR 74.00
                     </div>
 
 
@@ -925,7 +925,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                 .text(
                     this.selectedCurrency === 'SAR'
                         ? 'SAR'
-                        : 'Rs'
+                        : 'PKR'
                 );
 
 
@@ -938,7 +938,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
                     '.hotel-kurki-currency-rate'
                 )
                 .text(
-                    '1 SAR = Rs ' +
+                    '1 SAR = PKR ' +
                     this.sarRate.toFixed(2)
                 );
 
@@ -965,7 +965,7 @@ define('custom:views/dashlets/revenue-summary', ['views/dashlets/abstract/base']
             }
 
 
-            return 'Rs ' +
+            return 'PKR ' +
                 Number(
                     amount || 0
                 ).toLocaleString(
