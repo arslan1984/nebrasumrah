@@ -9,6 +9,10 @@
         /* laptop look for the two cards (not on phones) */
         '@media(min-width:701px){' +
         'body.hk-show-login:has(#hk-lv) #login,#hk-ov2.on .bx{border-radius:14px!important;box-shadow:0 0 0 9px #15171c,0 0 0 10px #4a4e58,0 34px 70px rgba(2,10,28,.6)!important}' +
+        /* register card: sit below the top bar, centred in the space left, a little more compact so the base fits */
+        '#hk-ov2.on{align-items:flex-start!important;padding-top:78px!important;padding-bottom:42px!important}' +
+        '#hk-ov2.on .bx{margin:auto 0!important;padding:22px 28px 24px!important}' +
+        '#hk-ov2.on h3{font-size:26px!important}#hk-ov2.on label{margin:8px 0 3px!important}#hk-ov2.on input{height:40px!important}#hk-ov2.on .go{margin-top:14px!important;height:44px!important}#hk-ov2.on .msg{margin-top:6px!important}' +
         '#hk-lapbase{position:fixed;z-index:60;height:13px;pointer-events:none;display:none;background:linear-gradient(#d9dce2,#9096a1);border-radius:0 0 16px 16px/0 0 12px 12px;box-shadow:0 14px 24px rgba(2,10,28,.5)}' +
         '#hk-lapbase:after{content:"";position:absolute;left:50%;top:0;width:15%;height:5px;margin-left:-7.5%;background:#7d838f;border-radius:0 0 8px 8px}' +
         '#hk-lapbase.on{display:block}}' +
