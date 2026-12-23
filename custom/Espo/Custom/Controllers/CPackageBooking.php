@@ -436,7 +436,8 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
         $e->set(['status' => 'Confirmed', 'holdExpiry' => null]);
 
-        if (!$e->get('paymentMethod')) {
+        /* HKONACC218: an unpaid booking confirmed for travelling is charged to the agent account, not left as Cash */
+        if (!$e->get('paymentMethod') || (float) $e->get('paidAmount') < (float) $e->get('totalAmount')) {
             $e->set('paymentMethod', 'On Account');
         }
 
