@@ -1,0 +1,48 @@
+    /** HKTRANS224: the transport legs of a UB and where each stands on the Transport Board */
+    private const TLEG = ['arr' => 'Arrival', 'dep' => 'Departure', 'ex' => 'Extra'];
+
+    private const TROUTES = [
+        'arr' => ['JEDDAH AIRPORT - MAKKAH', 'JEDDAH AIRPORT - MADINAH', 'MADINAH AIRPORT - MADINAH'],
+        'dep' => ['MAKKAH - JEDDAH AIRPORT', 'MADINAH - JEDDAH AIRPORT', 'MADINAH - MADINAH AIRPORT'],
+        'ex' => ['MAKKAH - MADINAH', 'MADINAH - MAKKAH', 'ZIYARAT MAKKAH', 'ZIYARAT MADINAH', 'OTHER'],
+    ];
+
+    private function transportLegs(Entity $e): array
+    {
+        $dd = $this->deptData($e);
+        $out = [];
+
+        foreach (array_keys(self::TLEG) as $k) {
+            $leg = ['key' => $k, 'label' => self::TLEG[$k], 'routes' => self::TROUTES[$k], 'sent' => false, 'status' => '', 'route' => '', 'date' => '', 'time' => '', 'flight' => '', 'vehicle' => '', 'driver' => '', 'phone' => ''];
+            $rid = (string) ($dd['transport']['legs'][$k]['reqId'] ?? '');
+            $q = $rid !== '' ? $this->entityManager->getEntityById('CTransportRequest', $rid) : null;
+
+            if ($q && $q->get('status') !== 'CANCELLED') {
+                $leg['sent'] = true;
+                $leg['status'] = (string) $q->get('status');
+                $leg['route'] = (string) $q->get('route');
+                $leg['date'] = (string) $q->get('travelDate');
+                $leg['time'] = (string) $q->get('travelTime');
+                $leg['flight'] = (string) $q->get('flightNo');
+                $tid = (string) $q->get('tripId');
+                $trip = $tid !== '' ? $this->entityManager->getEntityById('CTransportTrip', $tid) : null;
+
+                if ($trip) {
+                    $leg['vehicle'] = (string) $trip->get('vehicleName');
+                    $leg['driver'] = (string) $trip->get('driverName');
+                    $dr = $trip->get('driverId') ? $this->entityManager->getEntityById('CDriver', (string) $trip->get('driverId')) : null;
+                    $leg['phone'] = $dr ? (string) $dr->get('phone') : '';
+                }
+            }
+
+            $out[$k] = $leg;
+        }
+
+        return $out;
+    }
+
+    private function transportOk(array $leg, array $dd, string $k): bool
+    {
+        return ($leg['sent'] && in_array($leg['status'], ['ASSIGNED', 'DONE'], true)) || trim((string) ($dd['transport'][$k] ?? '')) !== ''; /* older UBs typed the transport by hand */
+    }
+

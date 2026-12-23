@@ -1,0 +1,21 @@
+            } else if (i === 5) {
+                /* HKTRANS224: each leg goes to the Transport Board; the Transport team picks the vehicle and driver there */
+                var LG = s.tlegs || {}, MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                var nd = function (v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[3] + ' ' + MN[+m[2] - 1] + ' ' + m[1] : ''; };
+                var dm = function (v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
+                ['arr', 'dep', 'ex'].forEach(function (k) {
+                    var g = LG[k]; if (!g) { return; }
+                    var asg = g.sent && (g.status === 'ASSIGNED' || g.status === 'DONE');
+                    var chip = !g.sent ? '<span class="w">NOT SENT</span>' : asg ? '<span class="y">' + e(g.status) + '</span>' : '<span class="w">ON THE BOARD: WAITING FOR A VEHICLE</span>';
+                    h += '<div class="kv" style="display:block;border-bottom:1px solid #f1ead6;padding:10px 0" data-leg="' + k + '"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + e(g.label) + (k === 'ex' ? ' (optional)' : '') + '</b>' + chip + '</div>';
+                    if (asg) {
+                        h += '<div class="nt">' + e(g.route) + ' · ' + e(nd(g.date)) + (g.time ? ' ' + e(g.time) : '') + (g.flight ? ' · ' + e(g.flight) : '') + '<br>Vehicle ' + e(g.vehicle || '-') + ' · driver ' + e(g.driver || '-') + (g.phone ? ' · ' + e(g.phone) : '') + '</div>';
+                    } else {
+                        var dflt = g.date ? dm(g.date) : (k === 'arr' ? dm(s.depart) : '');
+                        h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px"><select class="tr form-control">' + g.routes.map(function (r) { return '<option' + (r === g.route ? ' selected' : '') + '>' + e(r) + '</option>'; }).join('') + '</select>' +
+                            '<input class="td form-control hk-nocaps" placeholder="DD-MM-YYYY" value="' + e(dflt) + '"><input class="tt form-control hk-nocaps" placeholder="HH:MM (24 hour)" value="' + e(g.time) + '"><input class="tf form-control" placeholder="Flight no." value="' + e(g.flight) + '"></div>' +
+                            '<button class="bt n" style="margin-top:8px" data-a="tsend" data-k="' + k + '"' + (me.s.mine.indexOf(5) >= 0 ? '' : ' disabled') + '>' + (g.sent ? 'Update on the board' : 'Send to the Transport Board') + '</button>';
+                    }
+                    h += '</div>';
+                });
+                h += '<p class="nt">The Transport team assigns the vehicle and driver on the Transport Board. This page updates by itself and unlocks Done when the arrival and departure are assigned. The extra leg is optional.</p>';

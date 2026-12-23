@@ -1,0 +1,38 @@
+        } elseif ($i === 5 && $act === 'tsend' && in_array($d->key ?? '', ['arr', 'dep', 'ex'], true)) {
+            /* HKTRANS224: send one transport leg to the Transport Board */
+            $key = (string) $d->key;
+            $route = (string) ($d->route ?? '');
+            $date = (string) ($d->date ?? '');
+            $time = strtoupper(trim((string) ($d->time ?? '')));
+
+            if (!in_array($route, self::TROUTES[$key], true)) {
+                throw new BadRequest('Choose the route.');
+            }
+
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
+                throw new BadRequest('Type the date as day-month-year.');
+            }
+
+            if ($time !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
+                throw new BadRequest('Type the time in 24-hour format, for example 03:30.');
+            }
+
+            $rid = (string) ($dd['transport']['legs'][$key]['reqId'] ?? '');
+            $q = $rid !== '' ? $this->entityManager->getEntityById('CTransportRequest', $rid) : null;
+
+            if ($q && in_array($q->get('status'), ['ASSIGNED', 'DONE'], true)) {
+                throw new BadRequest('This leg is already assigned on the Transport Board. Change it there.');
+            }
+
+            $vals = ['name' => 'UB# ' . $e->get('name') . ' - ' . strtoupper((string) $e->get('agentName')), 'pax' => max(1, $n), 'route' => $route, 'travelDate' => $date, 'travelTime' => $time,
+                'flightNo' => strtoupper(trim((string) ($d->flight ?? ''))), 'status' => 'WAITING', 'serviceId' => 'UB:' . $e->getId()];
+
+            if ($q && $q->get('status') !== 'CANCELLED') {
+                $q->set($vals);
+                $this->entityManager->saveEntity($q);
+            } else {
+                $q = $this->entityManager->createEntity('CTransportRequest', $vals);
+            }
+
+            $dd['transport']['legs'][$key] = ['reqId' => $q->getId(), 'at' => gmdate('Y-m-d H:i:s'), 'by' => (string) $this->user->get('name')];
+            $log = 'Transport ' . strtolower(self::TLEG[$key]) . ' sent to the Transport Board: ' . $route . ', ' . $date . ($time !== '' ? ' ' . $time : '');

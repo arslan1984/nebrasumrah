@@ -598,7 +598,10 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         $steps[] = ['key' => 'flight', 'name' => 'Flight', 'st' => $f, 'text' => $f === 'done' ? 'Ticket confirmed' : ($f === 'prog' ? 'Being issued' : 'Waiting for the office')];
 
         $t = $sv(5);
-        $steps[] = ['key' => 'transport', 'name' => 'Transport', 'st' => $t, 'text' => $t === 'done' ? 'Transport assigned' : ($t === 'prog' ? 'Being assigned' : 'Assigned before departure')];
+        $tl = $this->transportLegs($e);
+        $ta = count(array_filter([$tl['arr'], $tl['dep']], fn($x) => $x['sent'] && in_array($x['status'], ['ASSIGNED', 'DONE'], true)));
+        $tsent = $tl['arr']['sent'] || $tl['dep']['sent'];
+        $steps[] = ['key' => 'transport', 'name' => 'Transport', 'st' => $t === 'wait' && $tsent ? 'prog' : $t, 'text' => $t === 'done' ? 'Transport assigned' : ($tsent ? $ta . ' of 2 transfers assigned' : ($t === 'prog' ? 'Being assigned' : 'Assigned before departure'))];
 
         $steps[] = ['key' => 'ready', 'name' => 'Ready to travel', 'st' => $tv ? 'done' : 'wait', 'text' => $tv ? 'Your travel voucher is ready' : 'Your travel voucher appears here'];
 
@@ -846,10 +849,16 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
                 $m[] = 'Waiting for the PNR';
             }
         } elseif ($i === 5) {
+            $legs = $this->transportLegs($e); /* HKTRANS224 */
+
             foreach (['arr' => 'Arrival transport', 'dep' => 'Departure transport'] as $k => $t) {
-                if (trim((string) ($dd['transport'][$k] ?? '')) === '') {
-                    $m[] = $t . ' not assigned';
+                if (!$this->transportOk($legs[$k], $dd, $k)) {
+                    $m[] = $t . ($legs[$k]['sent'] ? ' is waiting for a vehicle on the Transport Board' : ' is not sent to the Transport Board');
                 }
+            }
+
+            if ($legs['ex']['sent'] && !$this->transportOk($legs['ex'], $dd, 'ex')) {
+                $m[] = 'Extra transport is waiting for a vehicle on the Transport Board';
             }
         } elseif ($i === 6) {
             $dep = $this->depts($e);
@@ -935,9 +944,57 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
         return [
             'id' => $e->getId(), 'name' => (string) $e->get('name'), 'agent' => (string) $e->get('agentName'), 'route' => $g ? (string) $g->get('route') : '', 'depart' => $this->departOf($g),
-            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(),
+            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(), 'tlegs' => $i === 5 ? $this->transportLegs($e) : null,
             'missing' => $this->deptGate($e, $i), 'credit' => $this->creditInfo($e), 'hold' => $this->holdLines($e), 'log' => json_decode((string) $e->get('reviewLog'), true) ?: [],
         ];
+    }
+
+    /** HKTRANS224: the transport legs of a UB and where each stands on the Transport Board */
+    private const TLEG = ['arr' => 'Arrival', 'dep' => 'Departure', 'ex' => 'Extra'];
+
+    private const TROUTES = [
+        'arr' => ['JEDDAH AIRPORT - MAKKAH', 'JEDDAH AIRPORT - MADINAH', 'MADINAH AIRPORT - MADINAH'],
+        'dep' => ['MAKKAH - JEDDAH AIRPORT', 'MADINAH - JEDDAH AIRPORT', 'MADINAH - MADINAH AIRPORT'],
+        'ex' => ['MAKKAH - MADINAH', 'MADINAH - MAKKAH', 'ZIYARAT MAKKAH', 'ZIYARAT MADINAH', 'OTHER'],
+    ];
+
+    private function transportLegs(Entity $e): array
+    {
+        $dd = $this->deptData($e);
+        $out = [];
+
+        foreach (array_keys(self::TLEG) as $k) {
+            $leg = ['key' => $k, 'label' => self::TLEG[$k], 'routes' => self::TROUTES[$k], 'sent' => false, 'status' => '', 'route' => '', 'date' => '', 'time' => '', 'flight' => '', 'vehicle' => '', 'driver' => '', 'phone' => ''];
+            $rid = (string) ($dd['transport']['legs'][$k]['reqId'] ?? '');
+            $q = $rid !== '' ? $this->entityManager->getEntityById('CTransportRequest', $rid) : null;
+
+            if ($q && $q->get('status') !== 'CANCELLED') {
+                $leg['sent'] = true;
+                $leg['status'] = (string) $q->get('status');
+                $leg['route'] = (string) $q->get('route');
+                $leg['date'] = (string) $q->get('travelDate');
+                $leg['time'] = (string) $q->get('travelTime');
+                $leg['flight'] = (string) $q->get('flightNo');
+                $tid = (string) $q->get('tripId');
+                $trip = $tid !== '' ? $this->entityManager->getEntityById('CTransportTrip', $tid) : null;
+
+                if ($trip) {
+                    $leg['vehicle'] = (string) $trip->get('vehicleName');
+                    $leg['driver'] = (string) $trip->get('driverName');
+                    $dr = $trip->get('driverId') ? $this->entityManager->getEntityById('CDriver', (string) $trip->get('driverId')) : null;
+                    $leg['phone'] = $dr ? (string) $dr->get('phone') : '';
+                }
+            }
+
+            $out[$k] = $leg;
+        }
+
+        return $out;
+    }
+
+    private function transportOk(array $leg, array $dd, string $k): bool
+    {
+        return ($leg['sent'] && in_array($leg['status'], ['ASSIGNED', 'DONE'], true)) || trim((string) ($dd['transport'][$k] ?? '')) !== ''; /* older UBs typed the transport by hand */
     }
 
     /** POST CPackageBooking/action/deptSave {id, line, act, ...} : record what the department found, for one UB */
@@ -998,6 +1055,44 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         } elseif ($i === 5 && $act === 'sector' && in_array($d->key ?? '', ['arr', 'dep'], true)) {
             $dd['transport'][$d->key] = strtoupper(trim((string) ($d->val ?? '')));
             $log = 'Transport ' . ($d->key === 'arr' ? 'arrival' : 'departure') . ': ' . ($dd['transport'][$d->key] ?: 'cleared');
+        } elseif ($i === 5 && $act === 'tsend' && in_array($d->key ?? '', ['arr', 'dep', 'ex'], true)) {
+            /* HKTRANS224: send one transport leg to the Transport Board */
+            $key = (string) $d->key;
+            $route = (string) ($d->route ?? '');
+            $date = (string) ($d->date ?? '');
+            $time = strtoupper(trim((string) ($d->time ?? '')));
+
+            if (!in_array($route, self::TROUTES[$key], true)) {
+                throw new BadRequest('Choose the route.');
+            }
+
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
+                throw new BadRequest('Type the date as day-month-year.');
+            }
+
+            if ($time !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
+                throw new BadRequest('Type the time in 24-hour format, for example 03:30.');
+            }
+
+            $rid = (string) ($dd['transport']['legs'][$key]['reqId'] ?? '');
+            $q = $rid !== '' ? $this->entityManager->getEntityById('CTransportRequest', $rid) : null;
+
+            if ($q && in_array($q->get('status'), ['ASSIGNED', 'DONE'], true)) {
+                throw new BadRequest('This leg is already assigned on the Transport Board. Change it there.');
+            }
+
+            $vals = ['name' => 'UB# ' . $e->get('name') . ' - ' . strtoupper((string) $e->get('agentName')), 'pax' => max(1, $n), 'route' => $route, 'travelDate' => $date, 'travelTime' => $time,
+                'flightNo' => strtoupper(trim((string) ($d->flight ?? ''))), 'status' => 'WAITING', 'serviceId' => 'UB:' . $e->getId()];
+
+            if ($q && $q->get('status') !== 'CANCELLED') {
+                $q->set($vals);
+                $this->entityManager->saveEntity($q);
+            } else {
+                $q = $this->entityManager->createEntity('CTransportRequest', $vals);
+            }
+
+            $dd['transport']['legs'][$key] = ['reqId' => $q->getId(), 'at' => gmdate('Y-m-d H:i:s'), 'by' => (string) $this->user->get('name')];
+            $log = 'Transport ' . strtolower(self::TLEG[$key]) . ' sent to the Transport Board: ' . $route . ', ' . $date . ($time !== '' ? ' ' . $time : '');
         } else {
             throw new BadRequest('Nothing to save for this line.');
         }

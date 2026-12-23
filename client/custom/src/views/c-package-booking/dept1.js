@@ -31,7 +31,13 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
                 '</style>');
         },
 
-        afterRender: function () { this.css(); this.load(); },
+        afterRender: function () {
+            var me = this;
+            this.css(); this.load();
+            if (this.line === 5) { /* HKTRANS224: follow the Transport Board without a refresh, but never while someone is typing */
+                this.tmr = setInterval(function () { if (!$('.hk-dpw').length) { clearInterval(me.tmr); return; } if (!$('.hk-dpw input:focus, .hk-dpw select:focus').length) { me.load(); } }, 20000);
+            }
+        },
 
         load: function () {
             var me = this;
@@ -80,13 +86,38 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
             } else if (i === 4) {
                 h += '<label class="nt">PNR / ticket reference (the airline sends it 2 to 4 days before departure)</label><input id="pnr" value="' + e((d.flight && d.flight.pnr) || '') + '"><button class="bt n" style="margin-top:8px" data-a="pnr">Save PNR</button>';
             } else if (i === 5) {
-                var t = d.transport || {};
-                h += '<label class="nt">Arrival transport (airport to hotel)</label><input id="tarr" value="' + e(t.arr || '') + '" placeholder="e.g. COASTER 18, NEBRAS BUS 3"><label class="nt" style="display:block;margin-top:8px">Departure transport (hotel to airport)</label><input id="tdep" value="' + e(t.dep || '') + '"><button class="bt n" style="margin-top:8px" data-a="trans">Save transport</button>';
+                /* HKTRANS224: each leg goes to the Transport Board; the Transport team picks the vehicle and driver there */
+                var LG = s.tlegs || {}, MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                var nd = function (v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[3] + ' ' + MN[+m[2] - 1] + ' ' + m[1] : ''; };
+                var dm = function (v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
+                ['arr', 'dep', 'ex'].forEach(function (k) {
+                    var g = LG[k]; if (!g) { return; }
+                    var asg = g.sent && (g.status === 'ASSIGNED' || g.status === 'DONE');
+                    var chip = !g.sent ? '<span class="w">NOT SENT</span>' : asg ? '<span class="y">' + e(g.status) + '</span>' : '<span class="w">ON THE BOARD: WAITING FOR A VEHICLE</span>';
+                    h += '<div class="kv" style="display:block;border-bottom:1px solid #f1ead6;padding:10px 0" data-leg="' + k + '"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + e(g.label) + (k === 'ex' ? ' (optional)' : '') + '</b>' + chip + '</div>';
+                    if (asg) {
+                        h += '<div class="nt">' + e(g.route) + ' · ' + e(nd(g.date)) + (g.time ? ' ' + e(g.time) : '') + (g.flight ? ' · ' + e(g.flight) : '') + '<br>Vehicle ' + e(g.vehicle || '-') + ' · driver ' + e(g.driver || '-') + (g.phone ? ' · ' + e(g.phone) : '') + '</div>';
+                    } else {
+                        var dflt = g.date ? dm(g.date) : (k === 'arr' ? dm(s.depart) : '');
+                        h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px"><select class="tr form-control">' + g.routes.map(function (r) { return '<option' + (r === g.route ? ' selected' : '') + '>' + e(r) + '</option>'; }).join('') + '</select>' +
+                            '<input class="td form-control hk-nocaps" placeholder="DD-MM-YYYY" value="' + e(dflt) + '"><input class="tt form-control hk-nocaps" placeholder="HH:MM (24 hour)" value="' + e(g.time) + '"><input class="tf form-control" placeholder="Flight no." value="' + e(g.flight) + '"></div>' +
+                            '<button class="bt n" style="margin-top:8px" data-a="tsend" data-k="' + k + '"' + (me.s.mine.indexOf(5) >= 0 ? '' : ' disabled') + '>' + (g.sent ? 'Update on the board' : 'Send to the Transport Board') + '</button>';
+                    }
+                    h += '</div>';
+                });
+                h += '<p class="nt">The Transport team assigns the vehicle and driver on the Transport Board. This page updates by itself and unlocks Done when the arrival and departure are assigned. The extra leg is optional.</p>';
             } else {
                 h += s.names.slice(0, 6).map(function (n, k) { var x = s.depts[k]; return '<div class="kv"><span>' + e(n) + '</span><span class="' + (x.s === 2 ? 'y' : 'w') + '">' + LB[x.s] + '</span></div>'; }).join('');
                 h += '<p class="nt">This is an automatic checklist. It unlocks when the six lines above are Done.</p>';
             }
             return h;
+        },
+
+        /* HKTRANS224 */
+        tdate: function (v) { var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(v || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; },
+        tsend: function (k, $r) {
+            var me = this, $b = $r.find('[data-leg="' + k + '"]');
+            Espo.Ajax.postRequest('CPackageBooking/action/deptSave', {id: me.bid, line: me.line, act: 'tsend', key: k, route: $b.find('.tr').val(), date: me.tdate($b.find('.td').val()), time: $b.find('.tt').val(), flight: $b.find('.tf').val()}).then(function () { Espo.Ui.success('Sent to the Transport Board.'); me.load(); }).catch(function (x) { if (x) { x.errorIsHandled = true; } Espo.Ui.error((x && x.getResponseHeader && x.getResponseHeader('X-Status-Reason')) || 'Could not send.'); });
         },
 
         draw: function () {
@@ -99,6 +130,8 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
             var lg = (s.log || []).slice(-8).reverse();
             if (lg.length) { h += '<div class="bar"><span>Latest history</span><span></span></div><div class="bd"><ul class="lg">' + lg.map(function (l) { return '<li><b>' + e(l.by) + '</b> · ' + me.stamp(l.at) + '<br><small>' + e(l.note || l.act) + '</small></li>'; }).join('') + '</ul></div>'; }
             var $r = this.$el.find('.hk-dpw').html(h + '</div>');
+            $r.find('.td').on('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 8); this.value = v.length > 4 ? v.slice(0, 2) + '-' + v.slice(2, 4) + '-' + v.slice(4) : v.length > 2 ? v.slice(0, 2) + '-' + v.slice(2) : v; });
+            $r.find('.tt').on('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 4); this.value = v.length > 2 ? v.slice(0, 2) + ':' + v.slice(2) : v; });
             $r.on('click', '[data-a]', function () {
                 var a = $(this).attr('data-a'), $t = $(this).closest('tr'), k = +$t.attr('data-k');
                 if (a === 'manual') { me.save({act: 'manual', i: +$(this).attr('data-hk'), on: +$(this).attr('data-on') === 1}, ''); }
@@ -107,6 +140,7 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
                 else if (a === 'visa') { me.save({act: 'pax', i: k, status: $t.find('.vs').val(), number: $t.find('.vn').val(), reason: $t.find('.vr').val()}, 'Saved.'); }
                 else if (a === 'doc') { me.save({act: 'pax', i: k, ok: +$(this).attr('data-ok') === 1}, ''); }
                 else if (a === 'pnr') { me.save({act: 'pnr', pnr: $r.find('#pnr').val()}, 'PNR saved.'); }
+                else if (a === 'tsend') { me.tsend($(this).attr('data-k'), $r); }
                 else if (a === 'trans') {
                     Espo.Ajax.postRequest('CPackageBooking/action/deptSave', {id: me.bid, line: me.line, act: 'sector', key: 'arr', val: $r.find('#tarr').val()}).then(function () {
                         return Espo.Ajax.postRequest('CPackageBooking/action/deptSave', {id: me.bid, line: me.line, act: 'sector', key: 'dep', val: $r.find('#tdep').val()});
