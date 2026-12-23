@@ -26,6 +26,9 @@ class Gl
     public const OPENING_EQUITY = '3000';
     public const COMMISSION = '5500';
 
+    /** HKBUY226: no buying rates are kept, so the cost of a package booking is its selling price less this share (0.10 = 10%) */
+    public const BUY_CUT = 0.10;
+
     /** code => [name, type] */
     public const CHART = [
         '1100' => ['Cash in Hand', 'Asset'],
@@ -297,6 +300,9 @@ class Gl
         $aid = $agent ? (string) $agent->getId() : (string) $b->get('agentId');
         $an = $agent ? (string) $agent->get('name') : (string) $b->get('agentName');
         $date = $b->get('confirmedAt') ? substr((string) $b->get('confirmedAt'), 0, 10) : date('Y-m-d');
+        /* HKBUY226 */
+        $costPkr = $on ? round($salePkr * (1 - self::BUY_CUT), 2) : 0.0;
+        $costSar = $on ? round($saleSar * (1 - self::BUY_CUT), 2) : 0.0;
         $narr = 'Umrah package booking ' . $b->get('name') . ' — ' . ($pkg ? $pkg->get('name') : '') . ' (' . (int) $b->get('seats') . ' pax)';
 
         /* bookings made before the PKR / SAR split were posted under the plain key: take that out */

@@ -944,7 +944,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
         return [
             'id' => $e->getId(), 'name' => (string) $e->get('name'), 'agent' => (string) $e->get('agentName'), 'route' => $g ? (string) $g->get('route') : '', 'depart' => $this->departOf($g),
-            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(), 'tlegs' => $i === 5 ? $this->transportLegs($e) : null, 'amend' => array_slice(array_reverse((array) ($this->deptData($e)['fin']['amend'] ?? [])), 0, 20), 'canDecide' => $this->amendDecider($e), 'canAmend' => $this->amendAsker($e), 'total' => (float) $e->get('totalAmount'),
+            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(), 'tlegs' => $i === 5 ? $this->transportLegs($e) : null, 'amend' => array_slice(array_reverse((array) ($this->deptData($e)['fin']['amend'] ?? [])), 0, 20), 'canDecide' => $this->amendDecider($e), 'profit' => $this->profitOf($e), 'canAmend' => $this->amendAsker($e), 'total' => (float) $e->get('totalAmount'),
             'missing' => $this->deptGate($e, $i), 'credit' => $this->creditInfo($e), 'hold' => $this->holdLines($e), 'log' => json_decode((string) $e->get('reviewLog'), true) ?: [],
         ];
     }
@@ -1124,6 +1124,16 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         }
 
         return ['ok' => true, 'total' => (float) $e->get('totalAmount')];
+    }
+
+    /** HKBUY226: selling total, buying cost (selling less BUY_CUT) and profit, PKR and SAR kept apart */
+    private function profitOf(Entity $e): array
+    {
+        $cut = \Espo\Custom\Classes\HotelKurki\Accounting\Gl::BUY_CUT;
+        $pkr = (float) $e->get('totalPkr');
+        $sar = (float) $e->get('totalSar');
+
+        return ['cut' => $cut, 'sellPkr' => $pkr, 'sellSar' => $sar, 'buyPkr' => round($pkr * (1 - $cut), 2), 'buySar' => round($sar * (1 - $cut), 2), 'profPkr' => round($pkr * $cut, 2), 'profSar' => round($sar * $cut, 2)];
     }
 
     /** the amendments this login may decide, over the open UBs of its office */

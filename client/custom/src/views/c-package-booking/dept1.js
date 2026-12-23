@@ -63,6 +63,10 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
                 h += '<div class="kv"><span>Covered by</span><span class="' + (c.byPayment || c.byCredit ? 'y' : 'n') + '">' + (c.byPayment ? 'PAYMENT RECEIVED' : c.byCredit ? 'AGENT CREDIT' : 'NOT COVERED') + '</span></div>';
                 h += '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt" data-a="credit"' + (f.credit ? ' disabled' : '') + '>' + (f.credit ? 'Credit check passed' : 'Pass credit and payment check') + '</button><button class="bt n" data-a="invoice"' + (f.invoice || !f.credit ? ' disabled' : '') + '>' + (f.invoice ? 'Invoice confirmed' : 'Confirm invoice') + '</button></div>';
                 if (f.credit) { h += '<p class="nt">Credit check: ' + e(f.credit.how) + ' · ' + e(f.credit.by) + ' · ' + me.stamp(f.credit.at) + '</p>'; }
+                /* HKBUY226 */
+                var pf = s.profit || {}, fs = function (n) { return 'SAR ' + Math.round(+n || 0).toLocaleString('en-US'); };
+                h += '<div style="margin-top:12px;border-top:1px solid #e3cf9a;padding-top:8px"><b>Selling, cost and profit</b> <span class="nt">(buying rate = selling rate less ' + Math.round((pf.cut || 0) * 100) + '%)</span>' +
+                    '<table style="margin-top:6px"><thead><tr><th></th><th>PKR</th><th>SAR</th></tr></thead><tbody><tr><td>Selling</td><td>' + me.pk(pf.sellPkr) + '</td><td>' + fs(pf.sellSar) + '</td></tr><tr><td>Buying cost</td><td>' + me.pk(pf.buyPkr) + '</td><td>' + fs(pf.buySar) + '</td></tr><tr><td><b>Profit</b></td><td><b>' + me.pk(pf.profPkr) + '</b></td><td><b>' + fs(pf.profSar) + '</b></td></tr></tbody></table></div>';
                 /* HKAMEND225 */
                 var TY = {discount: 'Discount', extra: 'Extra charge', price: 'Price correction'}, am = s.amend || [];
                 h += '<div style="margin-top:14px;border-top:1px solid #e3cf9a;padding-top:10px"><b>Amendments</b> <span class="nt">(the sub admin of the office approves; the admin sees every change)</span>';
