@@ -57,7 +57,7 @@ define('custom:views/c-package-booking/queue1', ['view'], function (Dep) {
         },
 
         draw: function () {
-            var me = this, r = this.r, e = this.esc.bind(this), h = '<div class="hk-q"><div style="margin-bottom:8px"><a class="back" href="#CPackageBooking"><i class="fas fa-arrow-left"></i> Package Bookings</a></div>';
+            var me = this, r = this.r, e = this.esc.bind(this), h = '<div class="hk-q"><div style="margin-bottom:8px;display:flex;justify-content:space-between"><a class="back" href="#CPackageBooking"><i class="fas fa-arrow-left"></i> Package Bookings</a>' + (r.canDelegate ? '<a class="back" href="#CPackageBooking/rights"><i class="fas fa-user-shield"></i> Staff rights</a>' : '') + '</div>';
             h += '<div class="bar"><span>Department Queue</span><span>' + r.items.length + ' open UB' + (r.items.length === 1 ? '' : 's') + '</span></div><div class="bd"><div class="sw">';
             r.mine.forEach(function (i) {
                 var n = r.items.filter(function (x) { return x.lines[i] !== 2; }).length;

@@ -124,7 +124,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         $e = $this->mine((string) ($d->id ?? ''));
         $e->set('passengers', (string) ($d->passengers ?? '[]'));
         $this->entityManager->saveEntity($e, ['confirmReservation' => true]);
-        $this->notify($this->staffUsers(), 'UB# ' . $e->get('name') . ' submitted by ' . $e->get('agentName') . '. Pending Review.', $e);
+        $this->notify($this->staffUsers($e), 'UB# ' . $e->get('name') . ' submitted by ' . $e->get('agentName') . '. Pending Review.', $e);
 
         return ['id' => $e->getId(), 'name' => $e->get('name'), 'stage' => $e->get('stage'), 'flowStatus' => $e->get('flowStatus'), 'totalAmount' => $e->get('totalAmount')];
     }
@@ -151,7 +151,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         $l[] = ['at' => gmdate('Y-m-d H:i:s'), 'by' => (string) $this->user->get('name'), 'act' => 'resubmit', 'note' => 'Corrected details sent back by the agent'];
         $e->set('reviewLog', json_encode($l));
         $this->entityManager->saveEntity($e, ['resubmit' => true]);
-        $this->notify($this->staffUsers(), 'UB# ' . $e->get('name') . ': the agent sent the corrected details. Pending Review.', $e);
+        $this->notify($this->staffUsers($e), 'UB# ' . $e->get('name') . ': the agent sent the corrected details. Pending Review.', $e);
 
         return ['id' => $e->getId(), 'name' => $e->get('name'), 'stage' => $e->get('stage'), 'flowStatus' => $e->get('flowStatus')];
     }
@@ -248,15 +248,18 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
     }
 
     /** the Nebras team: admins and every staff user who has a department or the confirm right */
-    private function staffUsers(): array
+    private function staffUsers(?Entity $e = null): array
     {
         $ids = [];
+        $root = $e ? $this->ubOfficeRoot($e) : null; /* HKOFFICE219: only the office that owns the UB (and the admin) hear about it */
 
         try {
             foreach ($this->entityManager->getRDBRepository('User')->where(['type' => ['admin', 'regular'], 'isActive' => true])->find() as $u) {
                 $d = $u->get('cDepartments');
 
-                if ($u->isAdmin() || (is_array($d) && $d) || $u->get('cCanConfirmTravel')) {
+                if ($u->isAdmin()) {
+                    $ids[] = $u->getId();
+                } elseif (((is_array($d) && $d) || $u->get('cCanConfirmTravel')) && (!$e || $this->officeRootOf($u) === $root)) {
                     $ids[] = $u->getId();
                 }
             }
@@ -272,7 +275,12 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
             throw new Forbidden('Only the Nebras team can review a booking.');
         }
 
-        $e = $id !== '' ? $this->entityManager->getEntityById('CPackageBooking', $id) : null;
+        $e = null;
+
+        if ($id !== '') {
+            $q = $this->scopedUbs()->where(['id' => $id])->build(); /* HKOFFICE219: only inside the login's own office */
+            $e = $this->entityManager->getRDBRepository('CPackageBooking')->clone($q)->findOne();
+        }
 
         if (!$e) {
             throw new NotFound('Booking not found.');
@@ -413,7 +421,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
         $this->addLog($e, 'line', self::DEPTS[$i] . ': ' . ['Pending', 'In progress', 'Done'][$s]);
         $this->entityManager->saveEntity($e, ['hkReview' => true]);
-        $this->notify(array_merge($this->agentUsers($e), $this->staffUsers()), 'UB# ' . $e->get('name') . ': ' . self::DEPTS[$i] . ' is now ' . ['Pending', 'In progress', 'Done'][$s] . '. Status: ' . $e->get('flowStatus') . '.', $e);
+        $this->notify(array_merge($this->agentUsers($e), $this->staffUsers($e)), 'UB# ' . $e->get('name') . ': ' . self::DEPTS[$i] . ' is now ' . ['Pending', 'In progress', 'Done'][$s] . '. Status: ' . $e->get('flowStatus') . '.', $e);
 
         return ['depts' => $dep, 'flowStatus' => $e->get('flowStatus')];
     }
@@ -448,28 +456,124 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return ['id' => $e->getId(), 'stage' => $e->get('stage'), 'flowStatus' => $e->get('flowStatus')];
     }
 
-    /** HKDEP184: GET CPackageBooking/action/staffRights : who may confirm for travelling and which department lines each staff user has (admin only) */
-    public function getActionStaffRights(Request $request, Response $response): array
+    /** HKOFFICE219: the office (sub admin) a login works in: null = Nebras head office / admin */
+    private function officeRootOf(\Espo\Entities\User $u): ?string
     {
-        if (!$this->user->isAdmin()) {
-            throw new Forbidden('Only the admin can give these rights.');
+        if ($u->isAdmin() || $u->isPortal()) {
+            return null;
         }
 
-        $out = [];
+        $lv = \Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($u);
 
-        foreach ($this->entityManager->getRDBRepository('User')->where(['type' => ['admin', 'regular'], 'isActive' => true])->order('name')->find() as $u) {
-            $d = $u->get('cDepartments');
-            $out[] = ['id' => $u->getId(), 'name' => (string) $u->get('name'), 'userName' => (string) $u->get('userName'), 'admin' => (bool) $u->isAdmin(), 'confirm' => (bool) $u->get('cCanConfirmTravel'), 'depts' => is_array($d) ? array_values($d) : []];
+        if ($lv === 'Sub Admin') {
+            return $u->getId();
         }
 
-        return ['users' => $out, 'keys' => self::KEYS, 'names' => self::DEPTS];
+        if ($lv === 'Office Staff') {
+            $r = (string) $u->get('reportsToId');
+
+            return $r !== '' ? $r : $u->getId();
+        }
+
+        return null;
     }
 
-    /** HKDEP184: POST CPackageBooking/action/setRight {userId, what: confirm|dept, key, on} (admin only) */
+    /** the sub admin office a UB belongs to (null = head office), found through whoever made it and the agent's own logins */
+    private function ubOfficeRoot(Entity $e): ?string
+    {
+        $ids = array_merge($e->get('createdById') ? [(string) $e->get('createdById')] : [], $this->agentUsers($e));
+
+        foreach (array_unique($ids) as $id) {
+            $u = $this->entityManager->getEntityById('User', $id);
+
+            for ($n = 0; $u && $n < 6; $n++) {
+                if (\Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($u) === 'Sub Admin') {
+                    return $u->getId();
+                }
+
+                $r = (string) $u->get('reportsToId');
+                $u = $r !== '' ? $this->entityManager->getEntityById('User', $r) : null;
+            }
+        }
+
+        return null;
+    }
+
+    /** CPackageBooking select limited to this login's office (the same scope as the booking list) */
+    private function scopedUbs(): \Espo\ORM\Query\SelectBuilder
+    {
+        $qb = $this->entityManager->getQueryBuilder()->select()->from('CPackageBooking');
+        (new \Espo\Custom\Classes\HotelKurki\Select\SubAdminScope($this->user, $this->entityManager))->apply($qb);
+
+        return $qb;
+    }
+
+    private function rightsLevel(): string
+    {
+        return $this->user->isAdmin() ? 'admin' : (\Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($this->user) === 'Sub Admin' ? 'sub' : '');
+    }
+
+    private function rightLog(\Espo\Entities\User $target, string $text): void
+    {
+        $who = (string) ($this->user->get('name') ?: $this->user->get('userName'));
+        $tn = (string) ($target->get('name') ?: $target->get('userName'));
+
+        try {
+            $this->entityManager->createEntity('CChangeLog', [
+                'name' => 'Staff rights ' . $tn . ' - ' . $text, 'actor' => $who, 'actorId' => $this->user->getId(), 'level' => \Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($this->user),
+                'action' => 'Updated', 'targetType' => 'Staff rights', 'targetId' => $target->getId(), 'targetName' => $tn, 'details' => $text, 'changes' => '[]',
+            ]);
+        } catch (\Throwable $x) {
+        }
+
+        if (!$this->user->isAdmin()) {
+            foreach ($this->entityManager->getRDBRepository('User')->where(['type' => 'admin', 'isActive' => true])->find() as $a) {
+                try {
+                    $this->entityManager->createEntity('Notification', ['type' => 'Message', 'userId' => $a->getId(), 'message' => $who . ' changed staff rights of ' . $tn . ': ' . $text]);
+                } catch (\Throwable $x) {
+                }
+            }
+        }
+    }
+
+    /** a sub admin's ceiling: the lines (and confirm) the admin gave him */
+    private function ceilingOf(\Espo\Entities\User $u): array
+    {
+        $d = $u->get('cDepartments');
+
+        return ['depts' => is_array($d) ? array_values($d) : [], 'confirm' => (bool) $u->get('cCanConfirmTravel')];
+    }
+
+    /** HKDEP184 + HKOFFICE219: GET CPackageBooking/action/staffRights : the admin sees every office; a sub admin only his own staff and his own ceiling */
+    public function getActionStaffRights(Request $request, Response $response): array
+    {
+        $lv = $this->rightsLevel();
+
+        if ($lv === '') {
+            throw new Forbidden('Only the admin or a sub admin can open staff rights.');
+        }
+
+        $where = $lv === 'admin' ? ['type' => ['admin', 'regular'], 'isActive' => true] : ['type' => 'regular', 'isActive' => true, 'reportsToId' => $this->user->getId()];
+        $out = [];
+
+        foreach ($this->entityManager->getRDBRepository('User')->where($where)->order('name')->find() as $u) {
+            $c = $this->ceilingOf($u);
+            $out[] = ['id' => $u->getId(), 'name' => (string) $u->get('name'), 'userName' => (string) $u->get('userName'), 'admin' => (bool) $u->isAdmin(), 'confirm' => $c['confirm'], 'depts' => $c['depts'],
+                'level' => \Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($u), 'boss' => (string) ($u->get('reportsToId') ?: '')];
+        }
+
+        $me = $lv === 'admin' ? ['depts' => self::KEYS, 'confirm' => true] : $this->ceilingOf($this->user);
+
+        return ['users' => $out, 'keys' => self::KEYS, 'names' => self::DEPTS, 'isAdmin' => $lv === 'admin', 'ceiling' => $me, 'office' => $lv === 'sub' ? (string) ($this->user->get('name') ?: $this->user->get('userName')) : ''];
+    }
+
+    /** HKDEP184 + HKOFFICE219: POST CPackageBooking/action/setRight {userId, what: confirm|dept, key, on}: admin for anybody; a sub admin only for his own office staff and only what he holds himself */
     public function postActionSetRight(Request $request, Response $response): array
     {
-        if (!$this->user->isAdmin()) {
-            throw new Forbidden('Only the admin can give these rights.');
+        $lv = $this->rightsLevel();
+
+        if ($lv === '') {
+            throw new Forbidden('Only the admin or a sub admin can give these rights.');
         }
 
         $d = $request->getParsedBody();
@@ -479,22 +583,91 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
             throw new NotFound('User not found.');
         }
 
-        $on = !empty($d->on);
+        if ($lv === 'sub' && (string) $u->get('reportsToId') !== $this->user->getId()) {
+            throw new Forbidden('You can change rights only for your own staff.');
+        }
 
-        if (($d->what ?? '') === 'confirm') {
+        $on = !empty($d->on);
+        $boss = ((string) $u->get('reportsToId') !== '' && \Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($u) === 'Office Staff') ? $this->entityManager->getEntityById('User', (string) $u->get('reportsToId')) : null;
+        $cap = $boss ? $this->ceilingOf($boss) : null;
+        $what = (string) ($d->what ?? '');
+        $key = (string) ($d->key ?? '');
+        $text = '';
+
+        if ($what === 'confirm') {
+            if ($on && $cap && !$cap['confirm']) {
+                throw new Forbidden('Not given to the office by the admin.');
+            }
+
             $u->set('cCanConfirmTravel', $on);
-        } elseif (($d->what ?? '') === 'dept' && in_array($d->key ?? '', self::KEYS, true)) {
+            $text = ($on ? 'Gave' : 'Removed') . ' Confirm for Travelling';
+        } elseif ($what === 'dept' && in_array($key, self::KEYS, true)) {
+            if ($on && $cap && !in_array($key, $cap['depts'], true)) {
+                throw new Forbidden('Not given to the office by the admin.');
+            }
+
             $cur = $u->get('cDepartments');
             $cur = is_array($cur) ? $cur : [];
-            $cur = $on ? array_values(array_unique(array_merge($cur, [$d->key]))) : array_values(array_diff($cur, [$d->key]));
+            $cur = $on ? array_values(array_unique(array_merge($cur, [$key]))) : array_values(array_diff($cur, [$key]));
             $u->set('cDepartments', $cur);
+            $text = ($on ? 'Gave ' : 'Removed ') . self::DEPTS[array_search($key, self::KEYS, true)];
         } else {
             throw new BadRequest('Unknown right.');
         }
 
         $this->entityManager->saveEntity($u, ['silent' => true]);
+        $this->rightLog($u, $text);
+
+        /* taking a line away from a sub admin takes it away from his staff too */
+        if (!$on && \Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($u) === 'Sub Admin') {
+            foreach ($this->entityManager->getRDBRepository('User')->where(['reportsToId' => $u->getId(), 'type' => 'regular'])->find() as $s) {
+                if ($what === 'confirm' && $s->get('cCanConfirmTravel')) {
+                    $s->set('cCanConfirmTravel', false);
+                    $this->entityManager->saveEntity($s, ['silent' => true]);
+                    $this->rightLog($s, 'Removed Confirm for Travelling (taken from the office)');
+                } elseif ($what === 'dept') {
+                    $sd = $s->get('cDepartments');
+
+                    if (is_array($sd) && in_array($key, $sd, true)) {
+                        $s->set('cDepartments', array_values(array_diff($sd, [$key])));
+                        $this->entityManager->saveEntity($s, ['silent' => true]);
+                        $this->rightLog($s, 'Removed ' . self::DEPTS[array_search($key, self::KEYS, true)] . ' (taken from the office)');
+                    }
+                }
+            }
+        }
 
         return ['ok' => true];
+    }
+
+    /** GET CPackageBooking/action/rightsLog : the admin sees all changes; a sub admin only those he made or that touched his own staff */
+    public function getActionRightsLog(Request $request, Response $response): array
+    {
+        $lv = $this->rightsLevel();
+
+        if ($lv === '') {
+            throw new Forbidden('Only the admin or a sub admin can open the rights log.');
+        }
+
+        $w = ['targetType' => 'Staff rights'];
+
+        if ($lv === 'sub') {
+            $ids = [$this->user->getId()];
+
+            foreach ($this->entityManager->getRDBRepository('User')->select(['id'])->where(['reportsToId' => $this->user->getId()])->find() as $s) {
+                $ids[] = $s->getId();
+            }
+
+            $w['OR'] = [['actorId' => $this->user->getId()], ['targetId' => $ids]];
+        }
+
+        $out = [];
+
+        foreach ($this->entityManager->getRDBRepository('CChangeLog')->where($w)->order('createdAt', 'DESC')->limit(0, 100)->find() as $l) {
+            $out[] = ['at' => (string) $l->get('createdAt'), 'actor' => (string) $l->get('actor'), 'level' => (string) $l->get('level'), 'target' => (string) $l->get('targetName'), 'text' => (string) $l->get('details')];
+        }
+
+        return ['log' => $out];
     }
 
     /* HKDEPT213: department queue, per-department workspaces and gates for the UB lines */
@@ -629,7 +802,8 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
     private function openUbs(): array
     {
         $out = [];
-        $list = $this->entityManager->getRDBRepository('CPackageBooking')->where(['stage' => 'UB', 'status!=' => ['Cancelled', 'Expired', 'Confirmed']])->order('createdAt', 'DESC')->limit(0, 300)->find();
+        $q = $this->scopedUbs()->where(['stage' => 'UB', 'status!=' => ['Cancelled', 'Expired', 'Confirmed']])->order('createdAt', 'DESC')->limit(0, 300)->build();
+        $list = $this->entityManager->getRDBRepository('CPackageBooking')->clone($q)->find();
 
         foreach ($list as $e) {
             if ($this->acl->checkEntityRead($e)) {
@@ -677,7 +851,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
         usort($items, fn($a, $b) => strcmp($a['depart'] ?: '9999', $b['depart'] ?: '9999'));
 
-        return ['items' => $items, 'mine' => $mine, 'names' => self::DEPTS, 'keys' => self::KEYS, 'isAdmin' => $this->user->isAdmin()];
+        return ['items' => $items, 'mine' => $mine, 'names' => self::DEPTS, 'keys' => self::KEYS, 'isAdmin' => $this->user->isAdmin(), 'canDelegate' => $this->rightsLevel() !== ''];
     }
 
     /** GET CPackageBooking/action/deptState?id=&line= : one UB for one department: passengers, saved entries, what is missing */
