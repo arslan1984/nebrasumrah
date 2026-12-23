@@ -88,8 +88,8 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 
         fmtDay: function (d) {
             if (!d) { return ''; }
-            var p = d.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
-            return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()] + ' ' + p[2] + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1] + ' ' + p[0];
+            var p = d.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); /* HKPIPE239 */
+            return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()] + ' | ' + p[2] + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1] + ' ' + p[0];
         },
 
         fmtExpiry: function (s) {

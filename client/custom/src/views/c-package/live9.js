@@ -256,6 +256,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         todayIso: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
 
         addDays: function (iso, n) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); },
+        fpd: function (d) { /* HKPIPE239 Monday | 28 December 2026 */ if (!d) { return ''; } var p = String(d).split('-'); if (p.length < 3) { return String(d); } return this.wday(d) + ' | ' + p[2].slice(0, 2) + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1] + ' ' + p[0]; },
         wday: function (d) { if (!d) { return ''; } var p = d.split('-'); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()]; },
         hkey: function (n) { return String(n || '').toUpperCase().replace(/\s+/g, ' ').trim(); },
         omet: function (o) { var h = hm(o.mk2 ? o.mk + ' / ' + o.mk2 : o.mk); return {sh: !!(h && h.shuttle), m: (h && h.m) || 0}; },
@@ -310,7 +311,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         filterHtml: function (list) {
             var self = this, e = this.esc.bind(this), q = this.q, MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
             var pass = function (skip) { return self.cards.filter(function (g) { return self.passes(g, skip); }); };
-            var dl = function (d) { return self.wday(d).slice(0, 3) + ' ' + d.slice(8) + ' ' + MN[+d.slice(5, 7) - 1]; };
+            var dl = function (d) { return self.fpd(d); };
             var kk = function (v) { return 'PKR. ' + Math.round(v / 1000) + 'K'; };
             var op = function (v, t, cur, dis) { return '<option value="' + e(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + e(t) + '</option>'; };
             var sel = function (key, label, inner, on) { return '<div class="fld"><label>' + label + '</label><select data-sel="' + key + '"' + (on ? ' class="has"' : '') + '>' + inner + '</select></div>'; };
@@ -346,7 +347,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             var today = this.todayIso(), cm = q.cm || (q.cd ? q.cd.slice(0, 7) : '') || today.slice(0, 7);
             var cy = +cm.slice(0, 4), cmo = +cm.slice(5, 7), dim = new Date(Date.UTC(cy, cmo, 0)).getUTCDate(), lead = (new Date(Date.UTC(cy, cmo - 1, 1)).getUTCDay() + 6) % 7;
             var DNF = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], lo = q.cd ? (q.fx ? this.addDays(q.cd, -2) : q.cd) : '', hi = q.cd ? (q.fx ? this.addDays(q.cd, 2) : q.cd) : '';
-            var fl = function (d) { return self.wday(d) + ' ' + d.slice(8) + ' ' + MF[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4); }, fs = function (d) { return self.wday(d).slice(0, 3) + ' ' + d.slice(8) + ' ' + MN[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4); }, rng = '';
+            var fl = function (d) { return self.fpd(d); }, fs = function (d) { return self.wday(d).slice(0, 3) + ' ' + d.slice(8) + ' ' + MN[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4); }, rng = '';
             if (q.cd && q.fx) { rng = lo.slice(5, 7) === hi.slice(5, 7) ? self.wday(lo) + ' ' + lo.slice(8) + ' to ' + self.wday(hi) + ' ' + hi.slice(8) + ' ' + MF[+hi.slice(5, 7) - 1] : self.wday(lo) + ' ' + lo.slice(8) + ' ' + MF[+lo.slice(5, 7) - 1] + ' to ' + self.wday(hi) + ' ' + hi.slice(8) + ' ' + MF[+hi.slice(5, 7) - 1]; }
             var cal = '<div class="cpp' + (this._co ? ' open' : '') + '"><div class="td"><span>Today</span><b>' + e(fl(today)) + '</b></div><div class="ch"><div class="cn"><button type="button" data-cmv="-1" aria-label="Previous month">&lsaquo;</button><b>' + MF[cmo - 1] + ' ' + cy + '</b><button type="button" data-cmv="1" aria-label="Next month">&rsaquo;</button></div><label class="tg"><input type="checkbox" data-chk="fx"' + (q.fx ? ' checked' : '') + '> Flexible: plus or minus 2 days</label></div><div class="gd">' + DNF.map(function (x) { return '<div class="hd">' + x + '</div>'; }).join('');
             for (var li = 0; li < lead; li++) { cal += '<div class="dy off"></div>'; }
@@ -374,7 +375,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 '<label class="chk"><input type="checkbox" data-chk="ns"' + (q.ns ? ' checked' : '') + '> Non-stop only</label><label class="chk"><input type="checkbox" data-chk="inf"' + (q.inf ? ' checked' : '') + '> Infant price available</label><label class="chk"><input type="checkbox" data-chk="bag"' + (q.bag ? ' checked' : '') + '> Baggage 30 KG or more</label>' +
                 '<div class="fld"><label>SEARCH</label><input data-q="text" placeholder="Keyword or days" value="' + e(q.text) + '"></div>' +
                 '<label class="chk"><input type="checkbox" data-act="past"' + (this.showPast ? ' checked' : '') + '> Show past</label></div>';
-            var bits = []; if (q.m) { bits.push(ml(q.m)); } if (q.d) { bits.push(this.wday(q.d) + ' ' + q.d.slice(8) + ' ' + MN[+q.d.slice(5, 7) - 1]); } if (q.s && lab[q.s]) { bits.push(lab[q.s]); } if (q.p) { bits.push('up to ' + kk(q.p)); }
+            var bits = []; if (q.m) { bits.push(ml(q.m)); } if (q.d) { bits.push(this.fpd(q.d)); } if (q.s && lab[q.s]) { bits.push(lab[q.s]); } if (q.p) { bits.push('up to ' + kk(q.p)); }
             if (this.rowOn()) { var hb = []; if (q.h && hot[q.h]) { hb.push(hot[q.h].name); } if (q.qk.shuttle) { hb.push('free shuttle'); } if (q.qk.near) { hb.push('walking distance'); } if (q.dist) { hb.push('up to ' + q.dist + ' M'); } if (q.md) { hb.push(ms[q.md] || q.md); } bits.push(hb.join(' · ')); }
             if (q.qk.soon) { bits.push('leaving soon'); } if (q.qk.few) { bits.push('few seats'); } if (q.qk.meal) { bits.push('meal included'); } if (q.a) { bits.push(q.a); } if (q.n) { bits.push(q.n === 'all' ? 'all durations' : q.n.replace('-', ' – ') + ' days'); } if (q.t) { bits.push({m: 'morning', e: 'afternoon', n: 'night'}[q.t] + ' flight'); } if (q.ns) { bits.push('non-stop'); } if (q.inf) { bits.push('infant price'); } if (q.bag) { bits.push('30 KG+'); } if (q.city) { bits.push((self.CITY[q.city] || q.city) + ' departures'); } if (q.cd) { bits.push(q.fx ? 'around ' + q.cd.slice(8) + ' ' + MN[+q.cd.slice(5, 7) - 1] : q.cd.slice(8) + ' ' + MN[+q.cd.slice(5, 7) - 1]); }
             this._hnote = this.rowOn() ? bits.filter(function (b, i) { return i >= (q.m ? 1 : 0) + (q.d ? 1 : 0) + (q.s && lab[q.s] ? 1 : 0) + (q.p ? 1 : 0); })[0] || '' : '';

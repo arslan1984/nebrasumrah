@@ -29,7 +29,8 @@ define('custom:views/c-air-group/live3', ['view'], function (Dep) {
         todayIso: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
         wday: function (d) { if (!d) { return ''; } var p = d.split('-'); if (p.length < 3) { return ''; } return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()]; },
         mlab: function (k) { var p = k.split('-'); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1] + ' ' + p[0]; },
-        dlab: function (d) { return this.wday(d).slice(0, 3).toUpperCase() + ' ' + this.fd(d); },
+        fpd: function (d) { /* HKPIPE239 Monday | 28 December 2026 */ if (!d) { return ''; } var p = String(d).split('-'); if (p.length < 3) { return String(d); } return this.wday(d) + ' | ' + p[2].slice(0, 2) + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1] + ' ' + p[0]; },
+        dlab: function (d) { return this.fpd(d); },
         dtag: function (d) { var w = this.wday(d); return '<span class="dw">' + (w ? '<span class="wd">' + w + '</span>' : '') + this.esc(this.fd(d)) + '</span>'; },
 
         css: function () {
