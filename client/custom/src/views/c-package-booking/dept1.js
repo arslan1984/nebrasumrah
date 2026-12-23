@@ -63,7 +63,20 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
                 h += '<div class="kv"><span>Covered by</span><span class="' + (c.byPayment || c.byCredit ? 'y' : 'n') + '">' + (c.byPayment ? 'PAYMENT RECEIVED' : c.byCredit ? 'AGENT CREDIT' : 'NOT COVERED') + '</span></div>';
                 h += '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt" data-a="credit"' + (f.credit ? ' disabled' : '') + '>' + (f.credit ? 'Credit check passed' : 'Pass credit and payment check') + '</button><button class="bt n" data-a="invoice"' + (f.invoice || !f.credit ? ' disabled' : '') + '>' + (f.invoice ? 'Invoice confirmed' : 'Confirm invoice') + '</button></div>';
                 if (f.credit) { h += '<p class="nt">Credit check: ' + e(f.credit.how) + ' · ' + e(f.credit.by) + ' · ' + me.stamp(f.credit.at) + '</p>'; }
-                h += '<p class="nt">Amendments, discounts (with approval) and posting to the agent ledger with cost and profit come in the next stage. The agent is still charged when the UV# is issued.</p>';
+                /* HKAMEND225 */
+                var TY = {discount: 'Discount', extra: 'Extra charge', price: 'Price correction'}, am = s.amend || [];
+                h += '<div style="margin-top:14px;border-top:1px solid #e3cf9a;padding-top:10px"><b>Amendments</b> <span class="nt">(the sub admin of the office approves; the admin sees every change)</span>';
+                if (s.canAmend) {
+                    h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px"><select id="amt" class="form-control"><option value="discount">Discount</option><option value="extra">Extra charge</option><option value="price">Price correction (+ or -)</option></select>' +
+                        '<input id="ama" class="form-control hk-nocaps" placeholder="Amount in PKR"><input id="amr" class="form-control" placeholder="Reason (required)" style="grid-column:span 2"></div><button class="bt n" style="margin-top:8px" data-a="amend">' + (s.canDecide ? 'Apply amendment' : 'Request amendment') + '</button>';
+                }
+                if (am.length) {
+                    h += '<table style="margin-top:10px"><thead><tr><th>When</th><th>Type</th><th>Amount</th><th>Reason</th><th>By</th><th>Status</th></tr></thead><tbody>' + am.map(function (a) {
+                        var st = a.status === 'approved' ? '<span class="y">APPROVED' + (a.decidedBy ? ' by ' + e(a.decidedBy) : '') + '</span>' : a.status === 'rejected' ? '<span class="n">REJECTED' + (a.decidedBy ? ' by ' + e(a.decidedBy) : '') + '</span>' : '<span class="w">WAITING</span>' + (s.canDecide ? ' <button class="bt" data-a="adec" data-id="' + e(a.id) + '" data-d="approve">Approve</button> <button class="bt n" data-a="adec" data-id="' + e(a.id) + '" data-d="reject">Reject</button>' : '');
+                        return '<tr><td>' + me.stamp(a.at) + '</td><td>' + e(TY[a.type] || a.type) + '</td><td>' + (a.delta < 0 ? '- ' : '+ ') + me.pk(Math.abs(a.delta)) + '</td><td>' + e(a.reason) + '</td><td>' + e(a.by) + '</td><td>' + st + '</td></tr>';
+                    }).join('') + '</tbody></table>';
+                }
+                h += '<p class="nt">An approved amendment changes the booking total. The credit check and the invoice are then done again. Adding or removing a passenger and cancelling a UB are done as before. The agent is charged when the UV# is issued.</p></div>';
             } else if (i === 1) {
                 h += '<table><thead><tr><th>#</th><th>Passenger</th><th>Passport</th><th>Visa status</th><th>Visa number</th><th>Reason (if no visa)</th><th></th></tr></thead><tbody>';
                 s.pax.forEach(function (p, k) {
@@ -135,6 +148,12 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
             $r.on('click', '[data-a]', function () {
                 var a = $(this).attr('data-a'), $t = $(this).closest('tr'), k = +$t.attr('data-k');
                 if (a === 'manual') { me.save({act: 'manual', i: +$(this).attr('data-hk'), on: +$(this).attr('data-on') === 1}, ''); }
+                else if (a === 'amend') {
+                    Espo.Ajax.postRequest('CPackageBooking/action/amend', {id: me.bid, type: $r.find('#amt').val(), amount: String($r.find('#ama').val() || '').replace(/,/g, ''), reason: $r.find('#amr').val()}).then(function (x) { Espo.Ui.success(x.status === 'approved' ? 'Amendment applied.' : 'Sent for approval.'); me.load(); }).catch(function (x) { if (x) { x.errorIsHandled = true; } Espo.Ui.error((x && x.getResponseHeader && x.getResponseHeader('X-Status-Reason')) || 'Could not save.'); });
+                }
+                else if (a === 'adec') {
+                    Espo.Ajax.postRequest('CPackageBooking/action/amendDecide', {id: me.bid, aid: $(this).attr('data-id'), decision: $(this).attr('data-d')}).then(function () { Espo.Ui.success('Done.'); me.load(); }).catch(function (x) { if (x) { x.errorIsHandled = true; } Espo.Ui.error((x && x.getResponseHeader && x.getResponseHeader('X-Status-Reason')) || 'Could not save.'); });
+                }
                 else if (a === 'credit') { me.save({act: 'credit'}, 'Credit check passed.'); }
                 else if (a === 'invoice') { me.save({act: 'invoice'}, 'Invoice confirmed.'); }
                 else if (a === 'visa') { me.save({act: 'pax', i: k, status: $t.find('.vs').val(), number: $t.find('.vn').val(), reason: $t.find('.vr').val()}, 'Saved.'); }

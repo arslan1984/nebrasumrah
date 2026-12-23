@@ -925,7 +925,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
         usort($items, fn($a, $b) => strcmp($a['depart'] ?: '9999', $b['depart'] ?: '9999'));
 
-        return ['items' => $items, 'mine' => $mine, 'names' => self::DEPTS, 'keys' => self::KEYS, 'isAdmin' => $this->user->isAdmin(), 'canDelegate' => $this->rightsLevel() !== ''];
+        return ['items' => $items, 'mine' => $mine, 'names' => self::DEPTS, 'keys' => self::KEYS, 'isAdmin' => $this->user->isAdmin(), 'canDelegate' => $this->rightsLevel() !== '', 'amend' => $this->pendingAmend()];
     }
 
     /** GET CPackageBooking/action/deptState?id=&line= : one UB for one department: passengers, saved entries, what is missing */
@@ -944,9 +944,208 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
         return [
             'id' => $e->getId(), 'name' => (string) $e->get('name'), 'agent' => (string) $e->get('agentName'), 'route' => $g ? (string) $g->get('route') : '', 'depart' => $this->departOf($g),
-            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(), 'tlegs' => $i === 5 ? $this->transportLegs($e) : null,
+            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(), 'tlegs' => $i === 5 ? $this->transportLegs($e) : null, 'amend' => array_slice(array_reverse((array) ($this->deptData($e)['fin']['amend'] ?? [])), 0, 20), 'canDecide' => $this->amendDecider($e), 'canAmend' => $this->amendAsker($e), 'total' => (float) $e->get('totalAmount'),
             'missing' => $this->deptGate($e, $i), 'credit' => $this->creditInfo($e), 'hold' => $this->holdLines($e), 'log' => json_decode((string) $e->get('reviewLog'), true) ?: [],
         ];
+    }
+
+    /** HKAMEND225: amendments (discount, extra charge, price correction) on an open UB. The sub admin of the office decides for his office, the admin for everything. */
+    private const ATYPE = ['discount' => 'Discount', 'extra' => 'Extra charge', 'price' => 'Price correction'];
+
+    private function amendDecider(Entity $e): bool
+    {
+        if ($this->user->isPortal()) {
+            return false;
+        }
+
+        return $this->user->isAdmin() || ($this->rightsLevel() === 'sub' && $this->ubOfficeRoot($e) === $this->user->getId());
+    }
+
+    private function amendAsker(Entity $e): bool
+    {
+        return $this->amendDecider($e) || (!$this->user->isPortal() && in_array(0, $this->myLines(), true));
+    }
+
+    private function adminIds(): array
+    {
+        $out = [];
+
+        foreach ($this->entityManager->getRDBRepository('User')->where(['type' => 'admin', 'isActive' => true])->find() as $a) {
+            $out[] = $a->getId();
+        }
+
+        return $out;
+    }
+
+    /** puts the money change on the UB; the credit check and the invoice must be done again */
+    private function amendApply(Entity $e, array &$dd, float $delta): void
+    {
+        $tot = round((float) $e->get('totalAmount') + $delta, 2);
+        $pkr = round((float) $e->get('totalPkr') + $delta, 2);
+
+        if ($tot <= 0) {
+            throw new BadRequest('The booking total cannot go to zero or below.');
+        }
+
+        if ($pkr < 0) {
+            throw new BadRequest('This takes more off than the PKR part of the price (' . number_format((float) $e->get('totalPkr')) . ').');
+        }
+
+        $e->set('totalAmount', $tot);
+        $e->set('totalPkr', $pkr);
+        unset($dd['fin']['credit'], $dd['fin']['invoice']);
+        $dd['fin']['adjust'] = round((float) ($dd['fin']['adjust'] ?? 0) + $delta, 2);
+        $dep = $this->depts($e);
+
+        if ($dep[0]['s'] === 2) {
+            $dep[0] = ['s' => 1, 'by' => '', 'at' => ''];
+            $e->set('departments', json_encode($dep));
+        }
+    }
+
+    private function amendLog(Entity $e, string $text): void
+    {
+        $who = (string) ($this->user->get('name') ?: $this->user->get('userName'));
+
+        try {
+            $this->entityManager->createEntity('CChangeLog', ['name' => 'UB# ' . $e->get('name') . ' - ' . $text, 'actor' => $who, 'actorId' => $this->user->getId(), 'level' => \Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($this->user),
+                'action' => 'Updated', 'targetType' => 'UB amendment', 'targetId' => $e->getId(), 'targetName' => (string) $e->get('name'), 'details' => $text, 'changes' => '[]']);
+        } catch (\Throwable $x) {
+        }
+    }
+
+    /** POST CPackageBooking/action/amend {id, type: discount|extra|price, amount, reason} */
+    public function postActionAmend(Request $request, Response $response): array
+    {
+        $d = $request->getParsedBody();
+        $e = $this->staffUb((string) ($d->id ?? ''));
+
+        if (!$this->amendAsker($e)) {
+            throw new Forbidden('Only the Finance line, the sub admin of the office or the admin can ask for an amendment.');
+        }
+
+        $type = (string) ($d->type ?? '');
+
+        if (!isset(self::ATYPE[$type])) {
+            throw new BadRequest('Choose the type of amendment.');
+        }
+
+        $amt = round((float) ($d->amount ?? 0), 2);
+        $reason = trim((string) ($d->reason ?? ''));
+
+        if ($amt == 0.0 || abs($amt) > 50000000) {
+            throw new BadRequest('Type the amount in PKR.');
+        }
+
+        if (mb_strlen($reason) < 3) {
+            throw new BadRequest('Write the reason.');
+        }
+
+        $delta = $type === 'discount' ? -abs($amt) : ($type === 'extra' ? abs($amt) : $amt);
+
+        if ((float) $e->get('totalAmount') + $delta <= 0) {
+            throw new BadRequest('The booking total cannot go to zero or below.');
+        }
+
+        $dd = $this->deptData($e);
+        $a = ['id' => 'a' . substr(md5(uniqid('', true)), 0, 8), 'type' => $type, 'delta' => $delta, 'reason' => strtoupper($reason), 'by' => (string) $this->user->get('name'), 'byId' => $this->user->getId(), 'at' => gmdate('Y-m-d H:i:s'), 'status' => 'pending'];
+        $auto = $this->amendDecider($e);
+        $label = self::ATYPE[$type] . ' PKR ' . number_format(abs($delta)) . ($delta < 0 ? ' off' : ' added');
+
+        if ($auto) {
+            $this->amendApply($e, $dd, $delta);
+            $a['status'] = 'approved';
+            $a['decidedBy'] = (string) $this->user->get('name');
+            $a['decidedAt'] = gmdate('Y-m-d H:i:s');
+        }
+
+        $dd['fin']['amend'][] = $a;
+        $e->set('deptData', json_encode($dd));
+        $this->addLog($e, 'amend', ($auto ? 'Approved: ' : 'Requested: ') . $label . ' (' . $a['reason'] . ')');
+        $this->entityManager->saveEntity($e, ['hkReview' => true]);
+        $this->amendLog($e, ($auto ? 'approved ' : 'requested ') . $label);
+
+        if ($auto) {
+            $this->notify($this->agentUsers($e), 'UB# ' . $e->get('name') . ': ' . $label . '. New total PKR ' . number_format((float) $e->get('totalAmount')) . '.', $e);
+            $this->notify(array_diff($this->adminIds(), [$this->user->getId()]), 'UB# ' . $e->get('name') . ': ' . $this->user->get('name') . ' approved ' . $label . '.', $e);
+        } else {
+            $root = $this->ubOfficeRoot($e);
+            $this->notify(array_merge($root ? [$root] : [], $this->adminIds()), 'UB# ' . $e->get('name') . ': ' . $this->user->get('name') . ' asks for ' . $label . ' (' . $a['reason'] . '). Waiting for approval.', $e);
+        }
+
+        return ['ok' => true, 'status' => $a['status'], 'total' => (float) $e->get('totalAmount')];
+    }
+
+    /** POST CPackageBooking/action/amendDecide {id, aid, decision: approve|reject} */
+    public function postActionAmendDecide(Request $request, Response $response): array
+    {
+        $d = $request->getParsedBody();
+        $e = $this->staffUb((string) ($d->id ?? ''));
+
+        if (!$this->amendDecider($e)) {
+            throw new Forbidden('Only the sub admin of this office or the admin can decide.');
+        }
+
+        $dd = $this->deptData($e);
+        $list = (array) ($dd['fin']['amend'] ?? []);
+        $k = null;
+
+        foreach ($list as $i => $a) {
+            if (($a['id'] ?? '') === (string) ($d->aid ?? '') && ($a['status'] ?? '') === 'pending') {
+                $k = $i;
+            }
+        }
+
+        if ($k === null) {
+            throw new BadRequest('This request is already decided.');
+        }
+
+        $ok = (string) ($d->decision ?? '') === 'approve';
+        $a = $list[$k];
+        $label = self::ATYPE[$a['type']] . ' PKR ' . number_format(abs((float) $a['delta'])) . ((float) $a['delta'] < 0 ? ' off' : ' added');
+
+        if ($ok) {
+            $this->amendApply($e, $dd, (float) $a['delta']);
+        }
+
+        $a['status'] = $ok ? 'approved' : 'rejected';
+        $a['decidedBy'] = (string) $this->user->get('name');
+        $a['decidedAt'] = gmdate('Y-m-d H:i:s');
+        $dd['fin']['amend'][$k] = $a;
+        $e->set('deptData', json_encode($dd));
+        $this->addLog($e, 'amend', ($ok ? 'Approved: ' : 'Rejected: ') . $label);
+        $this->entityManager->saveEntity($e, ['hkReview' => true]);
+        $this->amendLog($e, ($ok ? 'approved ' : 'rejected ') . $label);
+        $text = 'UB# ' . $e->get('name') . ': ' . $label . ' ' . ($ok ? 'approved' : 'rejected') . ' by ' . $this->user->get('name') . '.';
+        $this->notify(array_merge([(string) ($a['byId'] ?? '')], $this->adminIds()), $text, $e);
+
+        if ($ok) {
+            $this->notify($this->agentUsers($e), 'UB# ' . $e->get('name') . ': ' . $label . '. New total PKR ' . number_format((float) $e->get('totalAmount')) . '.', $e);
+        }
+
+        return ['ok' => true, 'total' => (float) $e->get('totalAmount')];
+    }
+
+    /** the amendments this login may decide, over the open UBs of its office */
+    private function pendingAmend(): array
+    {
+        $out = [];
+
+        if ($this->user->isPortal()) {
+            return $out;
+        }
+
+        foreach ($this->openUbs() as $e) {
+            $dd = $this->deptData($e);
+
+            foreach ((array) ($dd['fin']['amend'] ?? []) as $a) {
+                if (($a['status'] ?? '') === 'pending' && $this->amendDecider($e)) {
+                    $out[] = ['id' => $e->getId(), 'ub' => (string) $e->get('name'), 'agent' => (string) $e->get('agentName'), 'aid' => $a['id'], 'type' => self::ATYPE[$a['type']] ?? $a['type'], 'delta' => (float) $a['delta'], 'reason' => (string) $a['reason'], 'by' => (string) $a['by'], 'at' => (string) $a['at']];
+                }
+            }
+        }
+
+        return $out;
     }
 
     /** HKTRANS224: the transport legs of a UB and where each stands on the Transport Board */

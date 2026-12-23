@@ -58,6 +58,12 @@ define('custom:views/c-package-booking/queue1', ['view'], function (Dep) {
 
         draw: function () {
             var me = this, r = this.r, e = this.esc.bind(this), h = '<div class="hk-q"><div style="margin-bottom:8px;display:flex;justify-content:space-between"><a class="back" href="#CPackageBooking"><i class="fas fa-arrow-left"></i> Package Bookings</a>' + (r.canDelegate ? '<a class="back" href="#CPackageBooking/rights"><i class="fas fa-user-shield"></i> Staff rights</a>' : '') + '</div>';
+            /* HKAMEND225: amendments waiting for this login to decide */
+            if ((r.amend || []).length) {
+                h += '<div class="bar"><span>Amendments waiting for your approval</span><span>' + r.amend.length + '</span></div><div class="bd" style="margin-bottom:12px"><table><thead><tr><th>UB#</th><th>Agent</th><th>Type</th><th>Amount</th><th>Reason</th><th>Asked by</th><th></th></tr></thead><tbody>' + r.amend.map(function (a) {
+                    return '<tr class="r"><td><a class="ub" href="#CPackageBooking/dept/id=' + e(a.id) + '&line=0">UB# ' + e(a.ub) + '</a></td><td>' + e(a.agent) + '</td><td>' + e(a.type) + '</td><td>' + (a.delta < 0 ? '- ' : '+ ') + 'PKR ' + Math.round(Math.abs(a.delta)).toLocaleString('en-US') + '</td><td>' + e(a.reason) + '</td><td>' + e(a.by) + '</td><td><button class="bt" data-ad="approve" data-u="' + e(a.id) + '" data-a="' + e(a.aid) + '">Approve</button> <button class="bt n" data-ad="reject" data-u="' + e(a.id) + '" data-a="' + e(a.aid) + '">Reject</button></td></tr>';
+                }).join('') + '</tbody></table></div>';
+            }
             h += '<div class="bar"><span>Department Queue</span><span>' + r.items.length + ' open UB' + (r.items.length === 1 ? '' : 's') + '</span></div><div class="bd"><div class="sw">';
             r.mine.forEach(function (i) {
                 var n = r.items.filter(function (x) { return x.lines[i] !== 2; }).length;
@@ -67,6 +73,9 @@ define('custom:views/c-package-booking/queue1', ['view'], function (Dep) {
             h += me.tab === 'all' ? me.chart() : me.queue(+me.tab.slice(1));
             h += '</div></div>';
             this.$el.find('.hk-qw').html(h);
+            this.$el.find('[data-ad]').on('click', function () {
+                Espo.Ajax.postRequest('CPackageBooking/action/amendDecide', {id: $(this).attr('data-u'), aid: $(this).attr('data-a'), decision: $(this).attr('data-ad')}).then(function () { Espo.Ui.success('Done.'); me.load ? me.load() : 0; }).catch(function (x) { if (x) { x.errorIsHandled = true; } Espo.Ui.error((x && x.getResponseHeader && x.getResponseHeader('X-Status-Reason')) || 'Could not save.'); });
+            });
             this.$el.find('[data-t]').on('click', function () { me.tab = $(this).attr('data-t'); me.draw(); });
         },
 
