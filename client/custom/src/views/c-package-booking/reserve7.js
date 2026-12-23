@@ -204,7 +204,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 '<div class="fl">' + sector + '</div>' +
                 (this.locked ? '' : '<h4>Agent</h4><div class="card"><label>Travel Agent</label>' + agentBox + '</div>') +
                 '<h4>Passengers</h4><div class="card">' + rows +
-                '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>) &nbsp;of <b>' + this.avail + '</b> available</div><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">Reserve</button></div></div>';
+                '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>)</div><!-- HKSEAT237 --><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">Reserve</button></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
             (function () { var nb = $('#navbar'), top = nb.length ? Math.round(nb.outerHeight()) : 44, bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } }); $r.find('.sum').css({position: 'sticky', top: top + 'px', zIndex: 30, background: bg, padding: '6px 0 6px', margin: '0 0 6px'}); }());
             $r.find('[data-act="back"]').on('click', function () { window.location.hash = '#CPackage/live'; });
