@@ -286,7 +286,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             if (skip !== 's' && q.s && this.sk(g) !== q.s) { return false; }
             if (skip !== 'p' && q.p && this.gprice(g) > q.p) { return false; }
             if (skip !== 'c' && q.cd) { var lo = q.fx ? this.addDays(q.cd, -2) : q.cd, hi = q.fx ? this.addDays(q.cd, 2) : q.cd; if (g.dep < lo || g.dep > hi) { return false; } }
-            if (skip !== 'city' && q.city && ((g.out[0] || {}).depCode || '') !== q.city) { return false; }
+            if (skip !== 'city' && q.city && String((g.out[0] || {}).depCode || '').split('-')[0] !== q.city) { return false; } /* HKCITY240 */
             if (q.qk.soon && g.dep > this.addDays(today, 14)) { return false; }
             if (q.qk.few && g.seats > 10) { return false; }
             if (q.qk.meal && !g.meal) { return false; }
@@ -357,15 +357,15 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             /* packages (days) default 21, departing city, airline, hotels */
             var dset = {}; self.cards.forEach(function (g) { dset[g.days] = 1; });
             var dh2 = [['18-22', '18 – 22 days'], ['14-17', '14 – 17 days'], ['28-29', '28 – 29 days'], ['all', 'All durations']].map(function (x) { return op(x[0], x[1], q.n); }).join('');
-            var pcty = pass('city'), ct = {}; pcty.forEach(function (g) { var c = (g.out[0] || {}).depCode; if (c) { ct[c] = (ct[c] || 0) + 1; } });
+            var pcty = pass('city'), ct = {}; pcty.forEach(function (g) { var c = String((g.out[0] || {}).depCode || '').split('-')[0]; if (c) { ct[c] = (ct[c] || 0) + 1; } });
             if (q.city && !ct[q.city]) { ct[q.city] = 0; }
             var cth = op('', 'Any city', q.city) + Object.keys(ct).sort().map(function (k) { return op(k, self.cityName(k), q.city); }).join('');
             var as = {}, ac = {}, ms = {}, mdd = {}; self.cards.forEach(function (g) { as[g.airline] = 1; if (!ac[g.airline]) { ac[g.airline] = (g.out[0] || {}).flightCode || ''; } g.opts.forEach(function (o) { if (o.md) { var k0 = self.hkey(o.md); ms[k0] = o.md; if (o.mdD && !mdd[k0]) { mdd[k0] = o.mdD; } } }); });
             var mch = function (k) { var m = hm(ms[k]); if (m) { return m.shuttle ? [['Shuttle', 'sh']] : (m.m ? [[m.m + ' M', '']] : []); } var d = String(mdd[k] || '').trim(); if (!d) { return []; } var n = d.match(/^(\d[\d,.]*)\s*(m|meters?|metres?)?$/i); return [[n ? n[1].replace(/,/g, '') + ' M' : d.toUpperCase(), '']]; };
             hItems[0].name = 'Any hotel'; this._cm = cm;
-            var aname = function (k) { return (/^PAKISTAN INTERNATIONAL/.test(k) ? 'PIA' : k) + (ac[k] ? ' (' + ac[k] + ')' : ''); }, arank = function (k) { return /^SAUDI/.test(k) ? 0 : (/^PAKISTAN INTERNATIONAL/.test(k) ? 1 : 2); };
+            var aname = function (k) { return (/^PAKISTAN INTERNATIONAL/.test(k) ? 'PIA' : String(k).replace(/^FLY(DUBAI|NAS)$/i, 'FLY $1').toUpperCase()) + (ac[k] ? ' (' + ac[k] + ')' : ''); }, arank = function (k) { return /^SAUDI/.test(k) ? 0 : (/^PAKISTAN INTERNATIONAL/.test(k) ? 1 : 2); };
             var main = '<div class="mfb">' + dtf + sel('n', 'PACKAGE DURATION', dh2, 0) + sel('city', 'DEPARTING CITY', cth, q.city) + sel('a', 'AIRLINE', op('', 'Any airline', q.a) + Object.keys(as).sort(function (x, y) { return arank(x) - arank(y) || (aname(x) < aname(y) ? -1 : 1); }).map(function (k) { return op(k, aname(k), q.a); }).join(''), q.a) + dd('h', 'MAKKAH HOTEL', hItems, q.h) +
-                dd('md', 'MADINAH HOTEL', [{v: '', name: 'Any hotel'}].concat(Object.keys(ms).sort().map(function (k) { return {v: k, name: ms[k], ch: mch(k)}; })), q.md, true) + '<button class="clr" data-act="clear"><i class="fas fa-times-circle"></i> Clear</button></div>';
+                dd('md', 'MADINAH HOTEL', [{v: '', name: 'Any hotel'}].concat(Object.keys(ms).sort(function (x, y) { var rk = function (k) { var m = hm(ms[k]), mt = (m && m.m) || parseInt(String(mdd[k] || '').replace(/[^\d]/g, ''), 10) || 0, sh = m && m.shuttle; return [/MARKAZIA/i.test(ms[k]) ? 0 : (sh ? 3 : (mt ? 1 : 2)), mt]; }, a = rk(x), b = rk(y); return a[0] - b[0] || a[1] - b[1] || (ms[x] < ms[y] ? -1 : 1); }).map(function (k) { return {v: k, name: ms[k], ch: mch(k)}; })), q.md, true) + '<button class="clr" data-act="clear"><i class="fas fa-times-circle"></i> Clear</button></div>';
             var Q = [['soon', 'Leaving soon'], ['few', 'Few seats left'], ['meal', 'Meal included'], ['shuttle', 'Free shuttle'], ['near', 'Walking distance']];
             var qk = '<div class="qk"><span class="lab">Quick picks</span>' + Q.map(function (x) { return '<button class="pill' + (q.qk[x[0]] ? ' on' : '') + '" data-qk="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<span style="flex:1"></span><button class="mbtn" data-more>' + (q.more ? 'Fewer filters &#9652;' : 'More filters &#9662;') + '</button></div>';
             var more = '<div class="mfm' + (q.more ? ' show' : '') + '">' +
