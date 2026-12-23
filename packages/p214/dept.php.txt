@@ -1,0 +1,276 @@
+
+    /* HKDEPT213: department queue, per-department workspaces and gates for the UB lines */
+    private function deptData(Entity $e): array
+    {
+        $d = json_decode((string) $e->get('deptData'), true);
+
+        return is_array($d) ? $d : [];
+    }
+
+    private function paxOf(Entity $e): array
+    {
+        $p = json_decode((string) $e->get('passengers'), true);
+
+        return is_array($p) ? array_values($p) : [];
+    }
+
+    private function departOf(?Entity $g): string
+    {
+        if (!$g) {
+            return '';
+        }
+
+        $d = (string) $g->get('departureDate');
+
+        if ($d === '') {
+            $o = json_decode((string) $g->get('outbound'), true);
+            $d = is_array($o) && isset($o[0]['depDate']) ? (string) $o[0]['depDate'] : '';
+        }
+
+        return substr($d, 0, 10);
+    }
+
+    private function agentOf(Entity $e): ?Entity
+    {
+        return $e->get('agentId') ? $this->entityManager->getEntityById('CTravelAgent', (string) $e->get('agentId')) : null;
+    }
+
+    /** credit and payment position of this UB: covered by payment, by the agent's credit, or not covered */
+    private function creditInfo(Entity $e): array
+    {
+        $a = $this->agentOf($e);
+        $limit = $a ? (float) $a->get('creditLimit') : 0.0;
+        $bal = $a ? (float) $a->get('balancePkr') : 0.0;
+        $tot = (float) ($e->get('totalPkr') ?: $e->get('totalAmount'));
+        $paid = (float) $e->get('paidAmount');
+        $avail = $limit - $bal;
+
+        return ['limit' => $limit, 'used' => $bal, 'available' => $avail, 'total' => $tot, 'paid' => $paid, 'byPayment' => $tot > 0 && $paid >= $tot, 'byCredit' => $limit > 0 && $tot <= $avail];
+    }
+
+    /** what is still missing before this line may be marked Done (empty = ready) */
+    private function deptGate(Entity $e, int $i): array
+    {
+        $dd = $this->deptData($e);
+        $pax = $this->paxOf($e);
+        $m = [];
+
+        if ($i === 0) {
+            if (empty($dd['fin']['credit'])) {
+                $m[] = 'Pass the credit and payment check';
+            }
+
+            if (empty($dd['fin']['invoice'])) {
+                $m[] = 'Confirm the invoice';
+            }
+        } elseif ($i === 1) {
+            if ($this->depts($e)[2]['s'] !== 2) {
+                $m[] = 'Passports must be Done first';
+            }
+
+            $n = 0;
+
+            foreach ($pax as $k => $p) {
+                $v = $dd['visa']['pax'][$k] ?? [];
+
+                if (!((($v['status'] ?? '') === 'Issued' && trim((string) ($v['number'] ?? '')) !== '') || trim((string) ($v['reason'] ?? '')) !== '')) {
+                    $n++;
+                }
+            }
+
+            if ($n) {
+                $m[] = $n . ' passenger(s) without an issued visa number or a reason';
+            }
+        } elseif ($i === 2) {
+            $n = 0;
+
+            foreach ($pax as $k => $p) {
+                if (empty($dd['docs']['pax'][$k]['ok'])) {
+                    $n++;
+                }
+            }
+
+            if ($n) {
+                $m[] = $n . ' passenger(s) not verified';
+            }
+
+            if ($e->get('flowStatus') === 'Awaiting Corrections') {
+                $m[] = 'A correction is open with the agent';
+            }
+        } elseif ($i === 3) {
+            $h = $this->holdLines($e);
+            $bad = array_filter($h, fn($l) => ($l['state'] ?? '') !== 'Held');
+
+            if (!$h || $bad) {
+                $m[] = 'Every hotel must be held in the Kurki';
+            }
+        } elseif ($i === 4) {
+            if (trim((string) ($dd['flight']['pnr'] ?? '')) === '') {
+                $m[] = 'Waiting for the PNR';
+            }
+        } elseif ($i === 5) {
+            foreach (['arr' => 'Arrival transport', 'dep' => 'Departure transport'] as $k => $t) {
+                if (trim((string) ($dd['transport'][$k] ?? '')) === '') {
+                    $m[] = $t . ' not assigned';
+                }
+            }
+        } elseif ($i === 6) {
+            $dep = $this->depts($e);
+
+            for ($k = 0; $k < 6; $k++) {
+                if ($dep[$k]['s'] !== 2) {
+                    $m[] = self::DEPTS[$k] . ' is not Done';
+                }
+            }
+        }
+
+        return $m;
+    }
+
+    private function openUbs(): array
+    {
+        $out = [];
+        $list = $this->entityManager->getRDBRepository('CPackageBooking')->where(['stage' => 'UB', 'status!=' => ['Cancelled', 'Expired', 'Confirmed']])->order('createdAt', 'DESC')->limit(0, 300)->find();
+
+        foreach ($list as $e) {
+            if ($this->acl->checkEntityRead($e)) {
+                $out[] = $e;
+            }
+        }
+
+        return $out;
+    }
+
+    /** GET CPackageBooking/action/queue : every open UB with its seven lines, and the lines this login works on */
+    public function getActionQueue(Request $request, Response $response): array
+    {
+        if ($this->user->isPortal()) {
+            throw new Forbidden('Only the Nebras team can open the department queue.');
+        }
+
+        $mine = $this->myLines();
+        $pk = [];
+        $items = [];
+
+        foreach ($this->openUbs() as $e) {
+            $pid = (string) $e->get('packageId');
+
+            if (!array_key_exists($pid, $pk)) {
+                $pk[$pid] = $pid !== '' ? $this->entityManager->getEntityById('CPackage', $pid) : null;
+            }
+
+            $dep = $this->depts($e);
+            $wait = [];
+
+            foreach ($mine as $i) {
+                if ($dep[$i]['s'] !== 2) {
+                    $g = $this->deptGate($e, $i);
+                    $wait[$i] = $g ? $g[0] : 'Ready to mark Done';
+                }
+            }
+
+            $items[] = [
+                'id' => $e->getId(), 'name' => (string) $e->get('name'), 'agent' => (string) $e->get('agentName'), 'pax' => (int) $e->get('seats'),
+                'depart' => $this->departOf($pk[$pid]), 'since' => (string) ($e->get('submittedAt') ?: $e->get('createdAt')), 'flow' => (string) $e->get('flowStatus'),
+                'lines' => array_map(fn($x) => $x['s'], $dep), 'blockedDocs' => $e->get('flowStatus') === 'Awaiting Corrections', 'wait' => $wait,
+            ];
+        }
+
+        usort($items, fn($a, $b) => strcmp($a['depart'] ?: '9999', $b['depart'] ?: '9999'));
+
+        return ['items' => $items, 'mine' => $mine, 'names' => self::DEPTS, 'keys' => self::KEYS, 'isAdmin' => $this->user->isAdmin()];
+    }
+
+    /** GET CPackageBooking/action/deptState?id=&line= : one UB for one department: passengers, saved entries, what is missing */
+    public function getActionDeptState(Request $request, Response $response): array
+    {
+        $e = $this->staffUb((string) $request->getQueryParam('id'));
+        $i = (int) $request->getQueryParam('line');
+
+        if ($i < 0 || $i >= count(self::DEPTS)) {
+            throw new BadRequest('Unknown department line.');
+        }
+
+        $pid = (string) $e->get('packageId');
+        $g = $pid !== '' ? $this->entityManager->getEntityById('CPackage', $pid) : null;
+        $pax = array_map(fn($p) => ['name' => trim((string) ($p['givenName'] ?? $p['name'] ?? '') . ' ' . (string) ($p['surname'] ?? '')), 'passport' => (string) ($p['passport'] ?? ''), 'expiry' => (string) ($p['passportExpiry'] ?? ''), 'type' => (string) ($p['type'] ?? '')], $this->paxOf($e));
+
+        return [
+            'id' => $e->getId(), 'name' => (string) $e->get('name'), 'agent' => (string) $e->get('agentName'), 'route' => $g ? (string) $g->get('route') : '', 'depart' => $this->departOf($g),
+            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(),
+            'missing' => $this->deptGate($e, $i), 'credit' => $this->creditInfo($e), 'hold' => $this->holdLines($e), 'log' => json_decode((string) $e->get('reviewLog'), true) ?: [],
+        ];
+    }
+
+    /** POST CPackageBooking/action/deptSave {id, line, act, ...} : record what the department found, for one UB */
+    public function postActionDeptSave(Request $request, Response $response): array
+    {
+        $d = $request->getParsedBody();
+        $e = $this->staffUb((string) ($d->id ?? ''));
+        $i = (int) ($d->line ?? -1);
+
+        if ($i < 0 || $i >= count(self::DEPTS)) {
+            throw new BadRequest('Unknown department line.');
+        }
+
+        if (!in_array($i, $this->myLines(), true)) {
+            throw new Forbidden('This line belongs to another department.');
+        }
+
+        $dd = $this->deptData($e);
+        $act = (string) ($d->act ?? '');
+        $k = (int) ($d->i ?? -1);
+        $n = count($this->paxOf($e));
+        $log = '';
+
+        if ($i === 0 && $act === 'credit') {
+            $c = $this->creditInfo($e);
+
+            if (!$c['byPayment'] && !$c['byCredit'] && !$this->user->isAdmin()) {
+                throw new BadRequest('This booking is not covered by payment or by the agent credit limit. Only the admin can pass it.');
+            }
+
+            $dd['fin']['credit'] = ['by' => (string) $this->user->get('name'), 'at' => gmdate('Y-m-d H:i:s'), 'how' => $c['byPayment'] ? 'Payment received' : ($c['byCredit'] ? 'Agent credit' : 'Admin override')];
+            $log = 'Credit and payment check passed (' . $dd['fin']['credit']['how'] . ')';
+        } elseif ($i === 0 && $act === 'invoice') {
+            if (empty($dd['fin']['credit'])) {
+                throw new BadRequest('Pass the credit and payment check first.');
+            }
+
+            $dd['fin']['invoice'] = ['by' => (string) $this->user->get('name'), 'at' => gmdate('Y-m-d H:i:s'), 'total' => $this->creditInfo($e)['total']];
+            $log = 'Invoice confirmed: PKR ' . number_format($dd['fin']['invoice']['total']);
+        } elseif ($i === 1 && $act === 'pax' && $k >= 0 && $k < $n) {
+            $st = (string) ($d->status ?? 'Submitted');
+
+            if (!in_array($st, ['Submitted', 'Issued', 'Rejected'], true)) {
+                throw new BadRequest('Unknown visa status.');
+            }
+
+            $dd['visa']['pax'][$k] = ['status' => $st, 'number' => strtoupper(trim((string) ($d->number ?? ''))), 'reason' => strtoupper(trim((string) ($d->reason ?? '')))];
+            $log = 'Visa, passenger ' . ($k + 1) . ': ' . $st . ($dd['visa']['pax'][$k]['number'] !== '' ? ' ' . $dd['visa']['pax'][$k]['number'] : '');
+        } elseif ($i === 2 && $act === 'pax' && $k >= 0 && $k < $n) {
+            $dd['docs']['pax'][$k] = ['ok' => !empty($d->ok), 'by' => (string) $this->user->get('name'), 'at' => gmdate('Y-m-d H:i:s')];
+            $log = 'Passport, passenger ' . ($k + 1) . ': ' . (!empty($d->ok) ? 'verified' : 'not verified');
+        } elseif ($i === 4 && $act === 'pnr') {
+            $dd['flight']['pnr'] = strtoupper(trim((string) ($d->pnr ?? '')));
+            $log = 'Flight PNR: ' . ($dd['flight']['pnr'] ?: 'cleared');
+        } elseif ($i === 5 && $act === 'sector' && in_array($d->key ?? '', ['arr', 'dep'], true)) {
+            $dd['transport'][$d->key] = strtoupper(trim((string) ($d->val ?? '')));
+            $log = 'Transport ' . ($d->key === 'arr' ? 'arrival' : 'departure') . ': ' . ($dd['transport'][$d->key] ?: 'cleared');
+        } else {
+            throw new BadRequest('Nothing to save for this line.');
+        }
+
+        $e->set('deptData', json_encode($dd));
+        $dep = $this->depts($e);
+
+        if ($dep[$i]['s'] === 0) {
+            $dep[$i] = ['s' => 1, 'by' => (string) $this->user->get('name'), 'at' => gmdate('Y-m-d H:i:s')];
+            $e->set('departments', json_encode($dep));
+        }
+
+        $this->addLog($e, 'line', self::DEPTS[$i] . ': ' . $log);
+        $this->entityManager->saveEntity($e, ['hkReview' => true]);
+
+        return ['missing' => $this->deptGate($e, $i), 'data' => $dd, 'depts' => $this->depts($e)];
+    }
