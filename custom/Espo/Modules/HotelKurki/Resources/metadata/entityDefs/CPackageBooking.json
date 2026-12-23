@@ -72,6 +72,13 @@
             "layoutAvailabilityList": [],
             "massUpdateDisabled": true,
             "importDisabled": true
+        },
+        "deptData": {
+            "type": "text",
+            "readOnly": true,
+            "layoutAvailabilityList": [],
+            "massUpdateDisabled": true,
+            "importDisabled": true
         }
     }
 }

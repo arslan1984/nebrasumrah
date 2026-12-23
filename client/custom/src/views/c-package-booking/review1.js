@@ -124,7 +124,7 @@ define('custom:views/c-package-booking/review1', ['view'], function (Dep) {
             h += '<div class="bar"><span>Departments</span><span>' + (all ? 'All 7 done' : rs.depts.filter(function (x) { return x.s !== 2; }).length + ' of 7 still open') + '</span></div><div class="bd">';
             rs.names.forEach(function (n, i) {
                 var x = rs.depts[i];
-                h += '<div class="dep"><div><b>' + e(n) + '</b></div><div><span class="chip s' + x.s + (rs.mine.indexOf(i) < 0 ? ' off' : '') + '" data-line="' + i + '"' + (rs.mine.indexOf(i) < 0 ? ' title="This line belongs to another department"' : '') + '>' + LBL[x.s] + '</span></div><div><small style="color:#64748b">' + (x.s === 2 ? 'by ' + e(x.by) + ' · ' + me.stamp(x.at) : (x.s === 1 ? 'in progress · ' + e(x.by) : 'still pending')) + '</small></div></div>';
+                h += '<div class="dep"><div><b>' + e(n) + '</b></div><div><span class="chip s' + x.s + (rs.mine.indexOf(i) < 0 ? ' off' : '') + '" data-line="' + i + '"' + (rs.mine.indexOf(i) < 0 ? ' title="This line belongs to another department"' : '') + '>' + LBL[x.s] + '</span></div><div><small style="color:#64748b">' + (x.s === 2 ? 'by ' + e(x.by) + ' · ' + me.stamp(x.at) : (x.s === 1 ? 'in progress · ' + e(x.by) : 'still pending')) + '</small>' + (i !== 3 && i !== 6 ? ' <a href="#CPackageBooking/dept/id=' + me.bid + '&line=' + i + '" style="font-weight:700;color:#0b2a5b">Open workspace</a>' : '') + '</div></div>'; /* HKDEPT213 */
                 if (i === 3) { h += me.holdHtml(rs); }
             });
             h += '<div class="btns"><button class="bt gold" data-act="cft"' + (all && rs.canConfirm ? '' : ' disabled') + '>Confirm for Travelling</button></div>';

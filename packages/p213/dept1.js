@@ -1,0 +1,124 @@
+define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
+
+    var SH = ['Finance', 'Visa', 'Passports', 'Hotel', 'Flight', 'Transport', 'Final operations'];
+    var MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var LB = ['Pending', 'In progress', 'Done'];
+
+    return Dep.extend({
+
+        templateContent: '<div class="hk-dpw"></div>',
+
+        setup: function () { this.bid = this.options.id; this.line = +this.options.line; },
+
+        esc: function (s) { return $('<div>').text(s == null ? '' : s).html(); },
+        day: function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + ' ' + MN[+m[2] - 1] + ' ' + m[1] : '-'; },
+        pk: function (n) { return 'PKR ' + Math.round(+n || 0).toLocaleString('en-US'); },
+        stamp: function (s) { var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(s || ''); if (!m) { return ''; } var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) + 5 * 3600000); return ('0' + d.getUTCDate()).slice(-2) + ' ' + MN[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ', ' + ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); },
+
+        css: function () {
+            if ($('#hk-dp-css').length) { return; }
+            $('head').append('<style id="hk-dp-css">' +
+                '.hk-dpw{max-width:1100px;margin:0 auto;padding:6px 0 30px;font-size:13px;color:#0b2a5b}' +
+                '.hk-dp .bar{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#071d42,#0b2a5b 55%,#16438c);color:#f3d98b;border-radius:10px 10px 0 0;padding:10px 16px;font-weight:700}' +
+                '.hk-dp .bd{background:#fff;border:1px solid #e3cf9a;border-top:0;border-radius:0 0 10px 10px;padding:12px 16px;overflow-x:auto;margin-bottom:12px}' +
+                '.hk-dp table{width:100%;border-collapse:collapse}.hk-dp th{background:#fdf3d8;font-size:12px;padding:8px;text-align:left;border-bottom:1px solid #e3cf9a}.hk-dp td{padding:7px 8px;border-bottom:1px solid #f1ead6;vertical-align:middle}' +
+                '.hk-dp .kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #eadfbd}.hk-dp .kv.t{font-weight:700;border-top:2px solid #d9b25f;border-bottom:0;margin-top:4px}' +
+                '.hk-dp input,.hk-dp select,.hk-dp textarea{border:1px solid #cdbf98;border-radius:6px;padding:6px 8px;font-size:12px;width:100%}' +
+                '.hk-dp .bt{background:#d9b25f;color:#111;border:0;border-radius:6px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:12px}.hk-dp .bt.n{background:#0b2a5b;color:#f3d98b}.hk-dp .bt[disabled]{opacity:.45;cursor:not-allowed}' +
+                '.hk-dp .gate{border:1px solid #d9b25f;background:#fdf0d5;border-radius:8px;padding:8px 12px;margin-bottom:8px}.hk-dp .gate.ok{background:#dcfce7;border-color:#16a34a}' +
+                '.hk-dp .y{color:#166534;font-weight:700}.hk-dp .n{color:#b42318;font-weight:700}.hk-dp .w{color:#b36b00;font-weight:700}.hk-dp small,.hk-dp .nt{color:#64748b;font-size:11px}' +
+                '.hk-dp a.back{color:#0b2a5b;font-weight:700;text-decoration:none}.hk-dp ul.lg{list-style:none;margin:0;padding:0}.hk-dp ul.lg li{padding:4px 0;border-bottom:1px solid #f1ead6}' +
+                '</style>');
+        },
+
+        afterRender: function () { this.css(); this.load(); },
+
+        load: function () {
+            var me = this;
+            Espo.Ajax.getRequest('CPackageBooking/action/deptState', {id: this.bid, line: this.line}).then(function (s) { me.s = s; me.draw(); }).catch(function (x) {
+                if (x) { x.errorIsHandled = true; }
+                me.$el.find('.hk-dpw').html('<div class="hk-dp"><div class="bd">This booking is not waiting for the office. <a class="back" href="#CPackageBooking/queue">Back to the queue</a></div></div>');
+            });
+        },
+
+        save: function (data, ok) {
+            var me = this;
+            if (this.busy) { return; }
+            this.busy = true;
+            Espo.Ajax.postRequest('CPackageBooking/action/deptSave', $.extend({id: this.bid, line: this.line}, data)).then(function () { if (ok) { Espo.Ui.success(ok); } me.busy = false; me.load(); }).catch(function () { me.busy = false; });
+        },
+
+        panel: function () {
+            var me = this, s = this.s, e = this.esc.bind(this), d = s.data, i = this.line, h = '';
+            if (i === 0) {
+                var c = s.credit, f = d.fin || {};
+                h += '<div class="kv"><span>Agent credit limit</span><span>' + me.pk(c.limit) + '</span></div><div class="kv"><span>Used (open bookings)</span><span>' + me.pk(c.used) + '</span></div><div class="kv"><span>Available</span><span class="' + (c.available >= c.total ? 'y' : 'n') + '">' + me.pk(c.available) + '</span></div>';
+                h += '<div class="kv"><span>Payment received on this UB</span><span>' + me.pk(c.paid) + '</span></div><div class="kv t"><span>Net payable</span><span>' + me.pk(c.total) + '</span></div>';
+                h += '<div class="kv"><span>Covered by</span><span class="' + (c.byPayment || c.byCredit ? 'y' : 'n') + '">' + (c.byPayment ? 'PAYMENT RECEIVED' : c.byCredit ? 'AGENT CREDIT' : 'NOT COVERED') + '</span></div>';
+                h += '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt" data-a="credit"' + (f.credit ? ' disabled' : '') + '>' + (f.credit ? 'Credit check passed' : 'Pass credit and payment check') + '</button><button class="bt n" data-a="invoice"' + (f.invoice || !f.credit ? ' disabled' : '') + '>' + (f.invoice ? 'Invoice confirmed' : 'Confirm invoice') + '</button></div>';
+                if (f.credit) { h += '<p class="nt">Credit check: ' + e(f.credit.how) + ' · ' + e(f.credit.by) + ' · ' + me.stamp(f.credit.at) + '</p>'; }
+                h += '<p class="nt">Amendments, discounts (with approval) and posting to the agent ledger with cost and profit come in the next stage. The agent is still charged when the UV# is issued.</p>';
+            } else if (i === 1) {
+                h += '<table><thead><tr><th>#</th><th>Passenger</th><th>Passport</th><th>Visa status</th><th>Visa number</th><th>Reason (if no visa)</th><th></th></tr></thead><tbody>';
+                s.pax.forEach(function (p, k) {
+                    var v = (d.visa && d.visa.pax && d.visa.pax[k]) || {};
+                    h += '<tr data-k="' + k + '"><td>' + (k + 1) + '</td><td>' + e(p.name) + '</td><td>' + e(p.passport) + '</td><td><select class="vs">' + ['Submitted', 'Issued', 'Rejected'].map(function (o) { return '<option' + ((v.status || 'Submitted') === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></td><td><input class="vn" value="' + e(v.number || '') + '" placeholder="Visa number"></td><td><input class="vr" value="' + e(v.reason || '') + '"></td><td><button class="bt n" data-a="visa">Save</button></td></tr>';
+                });
+                h += '</tbody></table><p class="nt">The visa is applied outside the CRM (MOFA). Record the result for each passenger here.</p>';
+            } else if (i === 2) {
+                var lim = ''; if (s.depart) { var dt = new Date(s.depart + 'T00:00:00'); dt.setMonth(dt.getMonth() + 6); lim = dt.toISOString().slice(0, 10); }
+                h += '<table><thead><tr><th>#</th><th>Passenger</th><th>Passport</th><th>Expiry</th><th>6 months at departure</th><th>Verified</th></tr></thead><tbody>';
+                s.pax.forEach(function (p, k) {
+                    var ok = !!(d.docs && d.docs.pax && d.docs.pax[k] && d.docs.pax[k].ok), short = lim && p.expiry && p.expiry < lim;
+                    h += '<tr data-k="' + k + '"><td>' + (k + 1) + '</td><td>' + e(p.name) + '</td><td>' + e(p.passport) + '</td><td>' + me.day(p.expiry) + '</td><td class="' + (short ? 'n' : 'y') + '">' + (short ? 'No' : 'Yes') + '</td><td><button class="bt ' + (ok ? '' : 'n') + '" data-a="doc" data-ok="' + (ok ? 0 : 1) + '">' + (ok ? 'Verified ✓ (undo)' : 'Mark verified') + '</button></td></tr>';
+                });
+                h += '</tbody></table><div style="margin-top:10px"><label class="nt">Something wrong? Tell the agent what to correct:</label><textarea id="cn" rows="2"></textarea><button class="bt n" style="margin-top:6px" data-a="corr">Send correction to agent</button></div>';
+            } else if (i === 3) {
+                h += (s.hold || []).map(function (l) { return '<div class="kv"><span>' + e(l.hotel) + ' · ' + me.day(l.in) + ' to ' + me.day(l.out) + '</span><span class="' + (l.state === 'Held' ? 'y' : 'n') + '">' + (l.state === 'Held' ? 'Held · rooms ' + e(l.roomNos) : e(l.state)) + '</span></div>'; }).join('') || '<p class="nt">No space held yet.</p>';
+                h += '<p class="nt">To check the space again or change the hotel, use the <a href="#CPackageBooking/review/id=' + s.id + '">review page</a>.</p>';
+            } else if (i === 4) {
+                h += '<label class="nt">PNR / ticket reference (the airline sends it 2 to 4 days before departure)</label><input id="pnr" value="' + e((d.flight && d.flight.pnr) || '') + '"><button class="bt n" style="margin-top:8px" data-a="pnr">Save PNR</button>';
+            } else if (i === 5) {
+                var t = d.transport || {};
+                h += '<label class="nt">Arrival transport (airport to hotel)</label><input id="tarr" value="' + e(t.arr || '') + '" placeholder="e.g. COASTER 18, NEBRAS BUS 3"><label class="nt" style="display:block;margin-top:8px">Departure transport (hotel to airport)</label><input id="tdep" value="' + e(t.dep || '') + '"><button class="bt n" style="margin-top:8px" data-a="trans">Save transport</button>';
+            } else {
+                h += s.names.slice(0, 6).map(function (n, k) { var x = s.depts[k]; return '<div class="kv"><span>' + e(n) + '</span><span class="' + (x.s === 2 ? 'y' : 'w') + '">' + LB[x.s] + '</span></div>'; }).join('');
+                h += '<p class="nt">This is an automatic checklist. It unlocks when the six lines above are Done.</p>';
+            }
+            return h;
+        },
+
+        draw: function () {
+            var me = this, s = this.s, e = this.esc.bind(this), i = this.line, mine = s.mine.indexOf(i) >= 0, st = s.depts[i].s;
+            var h = '<div class="hk-dp"><div style="margin-bottom:8px;display:flex;justify-content:space-between"><a class="back" href="#CPackageBooking/queue"><i class="fas fa-arrow-left"></i> Department Queue</a><a class="back" href="#CPackageBooking/review/id=' + s.id + '">Full review page</a></div>';
+            h += '<div class="bar"><span>' + SH[i] + ' · UB# ' + e(s.name) + '</span><span>' + e(s.agent) + ' · ' + s.pax.length + ' pax · departs ' + me.day(s.depart) + '</span></div><div class="bd">' + me.panel() + '</div>';
+            var miss = s.missing;
+            h += '<div class="gate' + (miss.length || !mine ? '' : ' ok') + '">' + (st === 2 ? '<b>Done</b> by ' + e(s.depts[i].by) + ' · ' + me.stamp(s.depts[i].at) : !mine ? '<b>View only.</b> This line belongs to another department.' : miss.length ? '<b>Done is locked.</b> ' + miss.map(e).join(' · ') : '<b>Ready.</b> Everything needed is entered.') + '</div>';
+            h += '<div style="margin-bottom:12px">' + (st === 2 ? '<button class="bt" data-a="reopen"' + (mine ? '' : ' disabled') + '>Reopen this line</button>' : '<button class="bt" data-a="done"' + (mine && !miss.length ? '' : ' disabled') + '>Mark ' + SH[i] + ' Done</button>') + '</div>';
+            var lg = (s.log || []).slice(-8).reverse();
+            if (lg.length) { h += '<div class="bar"><span>Latest history</span><span></span></div><div class="bd"><ul class="lg">' + lg.map(function (l) { return '<li><b>' + e(l.by) + '</b> · ' + me.stamp(l.at) + '<br><small>' + e(l.note || l.act) + '</small></li>'; }).join('') + '</ul></div>'; }
+            var $r = this.$el.find('.hk-dpw').html(h + '</div>');
+            $r.on('click', '[data-a]', function () {
+                var a = $(this).attr('data-a'), $t = $(this).closest('tr'), k = +$t.attr('data-k');
+                if (a === 'credit') { me.save({act: 'credit'}, 'Credit check passed.'); }
+                else if (a === 'invoice') { me.save({act: 'invoice'}, 'Invoice confirmed.'); }
+                else if (a === 'visa') { me.save({act: 'pax', i: k, status: $t.find('.vs').val(), number: $t.find('.vn').val(), reason: $t.find('.vr').val()}, 'Saved.'); }
+                else if (a === 'doc') { me.save({act: 'pax', i: k, ok: +$(this).attr('data-ok') === 1}, ''); }
+                else if (a === 'pnr') { me.save({act: 'pnr', pnr: $r.find('#pnr').val()}, 'PNR saved.'); }
+                else if (a === 'trans') {
+                    Espo.Ajax.postRequest('CPackageBooking/action/deptSave', {id: me.bid, line: me.line, act: 'sector', key: 'arr', val: $r.find('#tarr').val()}).then(function () {
+                        return Espo.Ajax.postRequest('CPackageBooking/action/deptSave', {id: me.bid, line: me.line, act: 'sector', key: 'dep', val: $r.find('#tdep').val()});
+                    }).then(function () { Espo.Ui.success('Transport saved.'); me.load(); });
+                }
+                else if (a === 'corr') {
+                    var v = String($r.find('#cn').val() || '').trim();
+                    if (!v) { Espo.Ui.warning('Write what the agent must correct.'); return; }
+                    Espo.Ajax.postRequest('CPackageBooking/action/review', {id: me.bid, act: 'correction', note: v}).then(function () { Espo.Ui.success('Sent to the agent.'); me.load(); });
+                }
+                else if (a === 'done' || a === 'reopen') {
+                    Espo.Ajax.postRequest('CPackageBooking/action/department', {id: me.bid, line: me.line, state: a === 'done' ? 2 : 1}).then(function () { Espo.Ui.success(a === 'done' ? SH[i] + ' marked Done.' : 'Line reopened.'); me.load(); });
+                }
+            });
+        }
+    });
+});
