@@ -1139,7 +1139,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
                 continue;
             }
 
-            $m = $this->entityManager->getRDBRepository('CMofaEntry')->where(['passportNumber' => $pp, 'visaNumber!=' => [null, '']])->order('importedAt', 'DESC')->findOne();
+            $m = $this->entityManager->getRDBRepository('CMofaEntry')->where(['passportNumber' => $pp, 'visaNumber!=' => '' /* HKMOFA229 */])->order('importedAt', 'DESC')->findOne();
 
             if (!$m) {
                 continue;
