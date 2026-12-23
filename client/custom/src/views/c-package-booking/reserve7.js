@@ -76,7 +76,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
                 '.hk-bk input:disabled,.hk-bk select:disabled:not(.lk2){background:#f1ecd9;color:#94a3b8;cursor:not-allowed;border-style:dashed}' +
                 '.hk-bk .agt{margin-top:3px;font-size:12px;font-weight:800;color:#0b2a5b;white-space:nowrap}' +
                 '.hk-bk .bk{display:inline-block;margin-bottom:6px;color:#0b2a5b;cursor:pointer;font-weight:600}' +
-                '.hk-bk .rv-g{display:grid;gap:8px}.hk-bk .rv-c small{font-size:11px;font-weight:800;color:#64748b;width:44px}.rv-r{display:grid;grid-template-columns:minmax(130px,1.2fr) 190px 190px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #efe6c8}.hk-bk .rv-r small{display:block;color:#64748b;font-size:12px}' +
+                '.hk-bk .rv-g{display:grid;gap:8px}.hk-bk .rv-c small{font-size:11px;font-weight:800;color:#64748b;width:44px}.rv-r{display:grid;grid-template-columns:minmax(130px,1.2fr) 190px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #efe6c8}.hk-bk .rv-r small{display:block;color:#64748b;font-size:12px}' +
                 '.hk-bk .rv-c{display:flex;align-items:center;gap:10px}.hk-bk .rv-c button{width:34px;height:34px;border:1.5px solid #c9a646;border-radius:8px;background:#fff;color:#0b2a5b;font-size:18px;font-weight:800;cursor:pointer}.hk-bk .rv-c button:disabled{opacity:.4;cursor:not-allowed}.hk-bk .rv-c span{min-width:26px;text-align:center;font-size:18px;font-weight:800;color:#0b2a5b}' +
                 '.hk-bk .rv-p{color:#0b2a5b;font-weight:700}.hk-bk .rv-room{max-width:260px;margin-top:12px}.hk-bk .rv-note{margin-top:12px;background:#faf5e6;border-left:4px solid #d9b25f;border-radius:6px;padding:8px 12px;font-size:13px;color:#475569}.hk-bk .rv-s{font-size:14px;color:#475569}' +
                 '@media(max-width:700px){.hk-bk .rv-r{grid-template-columns:1fr 1fr}}' +
@@ -90,7 +90,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
             v = String(v || '').trim(); var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v), d, mo, y;
             if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; } else { m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/.exec(v); if (!m) { return v; } d = +m[1]; mo = +m[2]; y = +m[3]; }
             var dt = new Date(Date.UTC(y, mo - 1, d)), W = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-            return W[dt.getUTCDay()] + ' ' + (d < 10 ? '0' : '') + d + ' ' + M[mo - 1] + ' ' + y;
+            return W[dt.getUTCDay()] + ' | ' + (d < 10 ? '0' : '') + d + ' ' + M[mo - 1] + ' ' + y; /* HKRV236 */
         },
 
         airLogo: function (g) {
@@ -100,7 +100,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
             Espo.Ajax.getRequest('CFlight/' + g.airlineId).then(function (f) { self.logo = (f && f.logoId) || ''; self.draw(); }).catch(function () {});
         },
 
-        mk: function () { var a = []; var self = this; ['Adult', 'Child', 'Infant'].forEach(function (t) { ['M', 'F'].forEach(function (g) { for (var i = 0; i < self.n[t][g]; i++) { a.push({type: t, room: self.room, sex: g}); } }); }); this.pax = a; },
+        mk: function () { var a = []; var self = this; ['Adult', 'Child', 'Infant'].forEach(function (t) { ['M', 'F'].forEach(function (g) { for (var i = 0; i < self.n[t][g]; i++) { a.push({type: t, room: self.room, sex: ''}); } }); }); this.pax = a; },
 
         load: function () {
             Promise.all([
@@ -176,7 +176,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
             var out = this.legs(g.outbound), all = out.concat(g.groupType === 'Return/Two way' ? this.legs(g.inbound) : []), lowest = Math.min.apply(null, ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].map(function (m) { return self.pr.Adult[m] || Infinity; }));
             var legRow = function (l, lab) {
                 var dd = pd(l.depDate), bag = String(l.baggage || '').replace(/\s*kg\s*$/i, '');
-                return '<div class="fr"><div class="lbl">' + lab + '</div><div><small>FLIGHT</small><b>' + e(l.flightCode) + ' ' + e(l.flightNo) + '</b></div><div><small>' + e(l.depCode) + ' &rarr; ' + e(l.destCode) + '</small><span class="tm">' + e(l.depTime || '') + (l.arrTime ? ' &rarr; ' + e(l.arrTime) : '') + '</span></div><div><small>' + e(dd.w) + '</small><b>' + e(dd.t) + '</b></div><div class="bg2">' + (bag ? e(bag) + ' KG' : '') + '</div></div>';
+                return '<div class="fr"><div class="lbl">' + lab + '</div><div><small>FLIGHT</small><b>' + e(l.flightCode) + ' ' + e(l.flightNo) + '</b></div><div><small>' + e(l.depCode) + ' &rarr; ' + e(l.destCode) + '</small><span class="tm">' + e(l.depTime || '') + (l.arrTime ? ' &rarr; ' + e(l.arrTime) : '') + '</span></div><div><small>DATE</small><b>' + e(self.fdate(l.depDate)) + '</b></div><div class="bg2">' + (bag ? e(bag) + ' KG' : '') + '</div></div>';
             };
             var inb = g.groupType === 'Return/Two way' ? this.legs(g.inbound) : [];
             var sector = out.map(function (l) { return legRow(l, 'DEPARTURE'); }).concat(inb.map(function (l) { return legRow(l, 'RETURN'); })).join('');
@@ -184,7 +184,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
             this.airLogo(g);
             var pkgCard = (function () {
                 var codes = rt.slice(); if (codes.length === 2 && (inb.length || /return|two/i.test(String(g.groupType || '')))) { codes.push(codes[0]); }
-                return '<div class="pk"><small>Package' + (nts ? '<span class="chip">' + nts + ' NIGHTS</span>' : '') + (visa ? '<span class="chip">VISA INCLUDED</span>' : '') + '</small><b>' + (codes.length > 1 ? codes.map(e).join('<i>&rarr;</i>') : e(g.name || g.route || '-')) + '</b>' +
+                return '<div class="pk"><small>Sector &amp; Travel Date' + (visa ? '<span class="chip">VISA INCLUDED</span>' : '') + '</small><b>' + (codes.length > 1 ? codes.map(e).join('<i>&rarr;</i>') : e(g.name || g.route || '-')) + '</b>' +
                     '<em><u>DEPARTURE</u>' + e(self.fdate(g.departureDate)) + '</em>' + (rv ? '<em><u>RETURN</u>' + e(self.fdate(inb[0].depDate)) + '</em>' : '') + '</div>';
             }());
             var hn = function (n, d) { return e(hot(n, d)); }, mkN = parseInt(g.makkahNights, 10) || 0, mdN = parseInt(g.madinahNights, 10) || 0;
@@ -192,20 +192,21 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var kinds = [['Adult', 'Adults', '12 years and above'], ['Child', 'Children', '2 to 11 years'], ['Infant', 'Infants', 'under 2 years']];
             var rows = '<div class="rv-g">' + kinds.map(function (k) {
                 var pr = (self.pr[k[0]] || {})[self.room] || 0;
-                return '<div class="rv-r"><div><b>' + k[1] + '</b><small>' + k[2] + '</small></div>' + [['M', 'Male'], ['F', 'Female']].map(function (g) { return '<div class="rv-c"><small>' + g[1] + '</small><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="-1"' + (self.n[k[0]][g[0]] < 1 ? ' disabled' : '') + '>&minus;</button><span>' + self.n[k[0]][g[0]] + '</span><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="1">+</button></div>'; }).join('') + '<div class="rv-p">' + (pr ? pk(pr) + ' each' : '<em>no price for this room</em>') + '</div></div>';
+                return '<div class="rv-r"><div><b>' + k[1] + '</b><small>' + k[2] + '</small></div>' + [['M', '']].map(function (g) { return '<div class="rv-c"><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="-1"' + (self.n[k[0]][g[0]] < 1 ? ' disabled' : '') + '>&minus;</button><span>' + self.n[k[0]][g[0]] + '</span><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="1">+</button></div>'; }).join('') + '<div class="rv-p">' + (pr ? pk(pr) + ' each' : '<em>no price for this room</em>') + '</div></div>';
             }).join('') + '</div>' +
                 '<div class="rv-room"><span class="hkp-lbl">Room type</span><select data-room>' + rooms.map(function (m) { return '<option' + (m === self.room ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
                 '<div class="rv-note"><i class="fas fa-info-circle"></i> No passports or personal details are needed now. After you reserve, use <b>Confirm Reservation</b> to add each passenger.</div>';
             var agentBox = this.locked ? '<div class="lk"><i class="fas fa-user-tie"></i> ' + e(this.agents[0].name) + ' <span>Your account</span></div>' :
                 '<input data-agent="1" data-agentq list="hk-ag-l" placeholder="Type to search the agent..." autocomplete="off" value="' + e((this.agents.filter(function (a) { return a.id === self.agentId; })[0] || {}).name || '') + '"><datalist id="hk-ag-l">' + this.agents.map(function (a) { return '<option value="' + e(a.name) + '"></option>'; }).join('') + '</datalist>';
             var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> Back to Umrah Packages</span><h4>Reserve Package</h4>' +
-                '<div class="sum">' + pkgCard + '<div><small>Airline' + (g.pnr ? ' / PNR' : '') + '</small><span class="al">' + (self.logo ? '<img alt="" src="?entryPoint=image&id=' + e(self.logo) + '">' : '') + '<b>' + e(g.airlineName || '-') + (g.pnr ? ' / ' + e(g.pnr) : '') + '</b></span></div><div><small>Available seats</small><b class="big">' + this.avail + '</b></div><div><small>Price per person</small><b class="big">' + (isFinite(lowest) ? pk(lowest) : '-') + '</b></div></div>' +
+                '<div class="sum">' + pkgCard + '<div><small>Airline' + (g.pnr ? ' / PNR' : '') + '</small><span class="al">' + (self.logo ? '<img alt="" src="?entryPoint=image&id=' + e(self.logo) + '">' : '') + '<b>' + e(g.airlineName || '-') + (g.pnr ? ' / ' + e(g.pnr) : '') + '</b></span></div><div><small>Package nights</small><b class="big">' + (nts ? nts + ' NIGHTS' : '-') + '</b></div><div><small>Price per person</small><b class="big">' + (isFinite(lowest) ? pk(lowest) : '-') + '</b></div></div>' +
                 '<div class="ht"><div><img alt="" src="' + LGK + '"><span><small>MAKKAH' + (mkN ? ' &middot; ' + mkN + ' NIGHTS' : '') + '</small>' + hn(g.makkahHotel, g.makkahDistance) + '</span></div><div><img alt="" src="' + LGM + '"><span><small>MADINAH' + (mdN ? ' &middot; ' + mdN + ' NIGHTS' : '') + '</small>' + hn(g.madinahHotel, g.madinahDistance) + '</span></div></div>' +
                 '<div class="fl">' + sector + '</div>' +
                 (this.locked ? '' : '<h4>Agent</h4><div class="card"><label>Travel Agent</label>' + agentBox + '</div>') +
                 '<h4>Passengers</h4><div class="card">' + rows +
-                '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> of <b>' + this.avail + '</b> available</div><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">Reserve</button></div></div>';
+                '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>) &nbsp;of <b>' + this.avail + '</b> available</div><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">Reserve</button></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
+            (function () { var nb = $('#navbar'), top = nb.length ? Math.round(nb.outerHeight()) : 44, bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } }); $r.find('.sum').css({position: 'sticky', top: top + 'px', zIndex: 30, background: bg, padding: '6px 0 6px', margin: '0 0 6px'}); }());
             $r.find('[data-act="back"]').on('click', function () { window.location.hash = '#CPackage/live'; });
             $r.find('[data-agentq]').on('input change', function () { var v = String($(this).val() || '').trim().toUpperCase(), m = self.agents.filter(function (a) { return String(a.name || '').toUpperCase() === v; })[0]; self.agentId = m ? m.id : ''; $(this).removeClass('hk-bad'); });
             $r.find('[data-n]').on('click', function () { var t = $(this).data('n'), g = $(this).data('g'), d = parseInt($(this).data('d'), 10); self.n[t][g] = Math.max(0, self.n[t][g] + d); self.mk(); self.draw(); });
