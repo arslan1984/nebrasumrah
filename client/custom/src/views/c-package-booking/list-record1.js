@@ -117,6 +117,12 @@ define('custom:views/c-package-booking/list-record1', ['views/record/list'], fun
                         } else if ((m.get('stage') || 'UR') === 'UR' && m.get('flowStatus') === 'Expired') {
                             td.innerHTML = '<span class="hk-cx">Hold expired</span>';
                         }
+                        /* HKTRACK221: the agent can follow every booking step by step */
+                        if (portal && (m.get('stage') === 'UB' || m.get('stage') === 'TV') && m.get('flowStatus') !== 'Cancelled' && m.get('flowStatus') !== 'Expired') {
+                            var tk = document.createElement('a');
+                            tk.className = 'hk-cf'; tk.href = '#CPackageBooking/track/id=' + id; tk.textContent = 'Track'; tk.style.marginLeft = td.firstChild ? '6px' : '0';
+                            td.appendChild(tk);
+                        }
                         tt.parentNode.insertBefore(td, tt.nextSibling);
                     }
                 }

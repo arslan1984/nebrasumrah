@@ -544,6 +544,71 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return ['depts' => is_array($d) ? array_values($d) : [], 'confirm' => (bool) $u->get('cCanConfirmTravel')];
     }
 
+    /** HKTRACK221: GET CPackageBooking/action/track?id= : the agent's own view of where a booking stands (status words only, no staff names, notes or costs) */
+    public function getActionTrack(Request $request, Response $response): array
+    {
+        $id = (string) $request->getQueryParam('id');
+
+        if ($this->user->isPortal()) {
+            $e = $this->mine($id);
+        } else {
+            $e = null;
+
+            if ($id !== '') {
+                $q = $this->scopedUbs()->where(['id' => $id])->build();
+                $e = $this->entityManager->getRDBRepository('CPackageBooking')->clone($q)->findOne();
+            }
+
+            if (!$e) {
+                throw new NotFound('Booking not found.');
+            }
+        }
+
+        if (!in_array((string) $e->get('stage'), ['UB', 'TV'], true)) {
+            throw new BadRequest('Tracking starts when the passenger details are sent (UB).');
+        }
+
+        $dep = $this->depts($e);
+        $dd = $this->deptData($e);
+        $pax = $this->paxOf($e);
+        $n = count($pax);
+        $tv = $e->get('stage') === 'TV';
+        $corr = $e->get('flowStatus') === 'Awaiting Corrections';
+        $cnt = function (array $a, callable $f): int {
+            return count(array_filter($a, $f));
+        };
+        $sv = fn(int $i): string => $tv || $dep[$i]['s'] === 2 ? 'done' : ($dep[$i]['s'] === 1 ? 'prog' : 'wait');
+        $steps = [];
+
+        $fin = $sv(0);
+        $steps[] = ['key' => 'fin', 'name' => 'Payment and credit', 'st' => $fin, 'text' => $fin === 'done' ? (isset($dd['fin']['invoice']['total']) ? 'Invoice confirmed: PKR ' . number_format((float) $dd['fin']['invoice']['total']) : 'Confirmed') : ($fin === 'prog' ? 'Being checked' : 'Waiting for the office')];
+
+        $dc = $sv(2);
+        $ok = $cnt((array) ($dd['docs']['pax'] ?? []), fn($x) => !empty($x['ok']));
+        $steps[] = ['key' => 'docs', 'name' => 'Passports', 'st' => $corr ? 'act' : $dc, 'text' => $corr ? ((string) $e->get('reviewNote') ?: 'Please send the corrected details.') : ($dc === 'done' ? $n . ' of ' . $n . ' verified' : ($dc === 'prog' ? $ok . ' of ' . $n . ' verified' : 'Waiting for the office'))];
+
+        $vs = $sv(1);
+        $iss = $cnt((array) ($dd['visa']['pax'] ?? []), fn($x) => ($x['status'] ?? '') === 'Issued');
+        $steps[] = ['key' => 'visa', 'name' => 'Visa', 'st' => $vs, 'text' => $vs === 'done' ? $iss . ' of ' . $n . ' issued' : ($vs === 'prog' ? $iss . ' of ' . $n . ' issued so far' : 'Starts after passports')];
+
+        $h = $sv(3);
+        $steps[] = ['key' => 'hotel', 'name' => 'Hotel', 'st' => $h, 'text' => $h === 'done' ? 'Hotels confirmed' : ($h === 'prog' ? 'Being arranged' : 'Waiting for the office')];
+
+        $f = $sv(4);
+        $steps[] = ['key' => 'flight', 'name' => 'Flight', 'st' => $f, 'text' => $f === 'done' ? 'Ticket confirmed' : ($f === 'prog' ? 'Being issued' : 'Waiting for the office')];
+
+        $t = $sv(5);
+        $steps[] = ['key' => 'transport', 'name' => 'Transport', 'st' => $t, 'text' => $t === 'done' ? 'Transport assigned' : ($t === 'prog' ? 'Being assigned' : 'Assigned before departure')];
+
+        $steps[] = ['key' => 'ready', 'name' => 'Ready to travel', 'st' => $tv ? 'done' : 'wait', 'text' => $tv ? 'Your travel voucher is ready' : 'Your travel voucher appears here'];
+
+        $done = count(array_filter($steps, fn($s) => $s['st'] === 'done'));
+        $g = $e->get('packageId') ? $this->entityManager->getEntityById('CPackage', $e->get('packageId')) : null;
+
+        return ['id' => $e->getId(), 'name' => (string) $e->get('name'), 'package' => (string) ($e->get('packageName') ?: ($g ? $g->get('name') : '')), 'depart' => $this->departOf($g), 'route' => $g ? (string) $g->get('route') : '',
+            'pax' => $n, 'steps' => $steps, 'done' => $done, 'total' => count($steps), 'action' => $corr, 'voucherNo' => (string) $e->get('voucherNo'), 'cancelled' => in_array($e->get('status'), ['Cancelled', 'Expired'], true)];
+    }
+
     /** HKDEP184 + HKOFFICE219: GET CPackageBooking/action/staffRights : the admin sees every office; a sub admin only his own staff and his own ceiling */
     public function getActionStaffRights(Request $request, Response $response): array
     {

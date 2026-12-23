@@ -3,7 +3,7 @@ define('custom:controllers/c-package-booking2', ['controllers/record'], function
     return Dep.extend({
 
         checkAccess: function (action) {
-            if (action === 'book' || action === 'receipt' || action === 'confirm' || action === 'review' || action === 'rights' || action === 'queue' || action === 'dept') { return true; }
+            if (action === 'book' || action === 'receipt' || action === 'confirm' || action === 'review' || action === 'rights' || action === 'queue' || action === 'dept' || action === 'track') { return true; }
             return Dep.prototype.checkAccess.call(this, action);
         },
 
@@ -26,6 +26,11 @@ define('custom:controllers/c-package-booking2', ['controllers/record'], function
 
         actionDept: function (options) {
             this.main('custom:views/c-package-booking/dept1', {id: (options || {}).id, line: (options || {}).line});
+        },
+
+        /* HKTRACK221 */
+        actionTrack: function (options) {
+            this.main('custom:views/c-package-booking/track1', {id: (options || {}).id});
         },
 
         actionRights: function () {
