@@ -89,6 +89,11 @@ class Prepare implements BeforeSave
             $t = in_array($p['type'] ?? '', ['Adult', 'Child', 'Infant'], true) ? $p['type'] : 'Adult';
             $pax[$i] = ['type' => $t, 'room' => in_array($p['room'] ?? '', $rooms, true) ? $p['room'] : 'Sharing', 'reserved' => true];
 
+            /* HKSHARE238: Gender Sharing / Family Sharing is chosen at the reservation for a Sharing room */
+            if ($pax[$i]['room'] === 'Sharing' && in_array($p['sharing'] ?? '', ['Gender', 'Family'], true)) {
+                $pax[$i]['sharing'] = $p['sharing'];
+            }
+
             /* HKFLOW158: the gender of the place is chosen at the reservation too */
             if (in_array($p['sex'] ?? '', ['M', 'F'], true)) {
                 $pax[$i]['slotSex'] = $p['sex'];
@@ -436,6 +441,10 @@ class Prepare implements BeforeSave
         foreach ($pax as $i => $p) {
             $pax[$i] = ['reserved' => true] + array_intersect_key($p, array_flip($keep));
 
+            if (!empty($old[$i]['sharing'])) {
+                $pax[$i]['sharing'] = $old[$i]['sharing']; /* HKSHARE238 fixed by the reservation */
+            }
+
             /* the type and the gender of a place are fixed by the reservation */
             if (!empty($old[$i]['type'])) {
                 $pax[$i]['type'] = $old[$i]['type'];
@@ -463,6 +472,10 @@ class Prepare implements BeforeSave
         foreach ($pax as $i => $p) {
             $w = 'Passenger ' . ($i + 1) . ': ';
             $slot = $old[$i]['type'] ?? null;
+
+            if (!empty($old[$i]['sharing'])) {
+                $pax[$i]['sharing'] = $old[$i]['sharing']; /* HKSHARE238 */
+            }
             $dob = (string) ($p['dob'] ?? '');
             $t = null;
 

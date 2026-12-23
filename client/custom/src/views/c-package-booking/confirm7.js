@@ -135,7 +135,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
                 var saved = []; try { saved = JSON.parse(this.bk.passengers || '[]') || []; } catch (x) {}
                 this.pax = saved.map(function (q) {
                     var p = this.blank(); p.type = q.type || 'Adult'; p.room = q.room || 'Sharing';
-                    ['givenName', 'surname', 'passport', 'sex', 'ownTicket', 'ownVisa'].forEach(function (k) { if (q[k]) { p[k] = q[k]; } });
+                    ['givenName', 'surname', 'passport', 'sex', 'ownTicket', 'ownVisa', 'sharing'].forEach(function (k) { if (q[k]) { p[k] = q[k]; } });
                     if (q.passportExpiry) { p.expiry = q.passportExpiry; p.expiryTxt = q.passportExpiry.split('-').reverse().join('-'); }
                     if (q.scan && typeof q.scan === 'object') { p.scan = q.scan; }
                     if (q.slotSex === 'M' || q.slotSex === 'F') { p.slotSex = q.slotSex; if (!p.sex) { p.sex = q.slotSex; } }
@@ -338,7 +338,7 @@ var rows = this.pax.map(function (p, i) {
         restart: function () { this.pax = [this.blank()]; if (!this.locked) { this.agentId = ''; } this.method = 'Cash'; this.draw(); },
 
         payload: function () {
-            return JSON.stringify(this.pax.map(function (p) { return {type: p.type, name: p.name, givenName: p.givenName, surname: p.surname, passport: p.passport, passportExpiry: p.expiry, room: p.room, sex: p.sex, dob: p.dob, scan: p.scan || null, slotSex: p.slotSex || '', ownTicket: !!p.ownTicket, ownVisa: !!p.ownVisa, bed: p.type === 'Infant' ? 'No' : 'Yes'}; }));
+            return JSON.stringify(this.pax.map(function (p) { return {type: p.type, name: p.name, givenName: p.givenName, surname: p.surname, passport: p.passport, passportExpiry: p.expiry, room: p.room, sex: p.sex, sharing: p.sharing || '' /* HKSHARE238 */, dob: p.dob, scan: p.scan || null, slotSex: p.slotSex || '', ownTicket: !!p.ownTicket, ownVisa: !!p.ownVisa, bed: p.type === 'Infant' ? 'No' : 'Yes'}; }));
         },
 
         post: function (action, ok) {

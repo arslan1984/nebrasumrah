@@ -184,6 +184,11 @@ class AutoVoucher implements AfterSave
 
             $room = (string) ($p['room'] ?? '');
             $sh = (string) ($p['sharing'] ?? '');
+            if ($sh === 'Gender') { /* HKSHARE238: Gender Sharing becomes Male or Female Sharing from the passport */
+                $sx = (string) ($p['sex'] ?? '');
+                $sh = $room === 'Sharing' ? ($sx === 'F' || $sx === 'Female' ? 'Female Sharing' : ($sx === 'M' || $sx === 'Male' ? 'Male Sharing' : '')) : '';
+            }
+
             $sh = in_array($sh, ['Family', 'Male Sharing', 'Female Sharing'], true) ? $sh : 'Private (Whole Room)';
             $key = $room . '|' . $sh;
             $groups[$key] = ['room' => $room, 'sharing' => $sh, 'n' => ($groups[$key]['n'] ?? 0) + 1];
