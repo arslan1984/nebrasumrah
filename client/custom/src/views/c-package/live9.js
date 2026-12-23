@@ -57,7 +57,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 
         setup: function () { this.q = this.q0(); this.cards = []; },
 
-        defN: function () { var ds = {}, mx = 0; (this.cards || []).forEach(function (g) { ds[g.days] = 1; if (g.days > mx) { mx = g.days; } }); return ds[21] ? 21 : mx; },
+        defN: function () { var ds = {}, mx = 0; (this.cards || []).forEach(function (g) { ds[g.days] = 1; if (g.days > mx) { mx = g.days; } }); return '18-22'; /* HKFILT233 */ },
         q0: function () { return {text: '', m: '', d: '', s: '', p: 0, h: '', md: '', a: '', n: this.defN(), cd: '', fx: 1, cm: '', city: '', dist: 0, t: '', ns: 0, inf: 0, bag: 0, so: 'd', qk: {}, more: false}; },
 
         afterRender: function () {
@@ -94,7 +94,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 '.hk-up .mfb .dd{padding-right:28px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}.hk-up .mfb .dd:after{content:"";position:absolute;right:11px;top:17px;width:7px;height:7px;border-right:2px solid #0b2a5b;border-bottom:2px solid #0b2a5b;transform:rotate(45deg)}' +
                 '.hk-up .mfb .pp{display:none;position:absolute;z-index:30;top:48px;left:0;min-width:min(400px,92vw);background:#fff;border:1px solid #d9b25f;border-radius:12px;box-shadow:0 14px 30px rgba(11,42,91,.2);padding:6px;max-height:360px;overflow:auto}.hk-up .mfb .pp.open{display:block}.hk-up .mfb .pp.rt{left:auto;right:0}' +
                 '.hk-up .ri{display:flex;width:100%;align-items:center;gap:8px;border:0;background:#fff;border-radius:8px;padding:8px 10px;cursor:pointer;font:700 12px Segoe UI,sans-serif;color:#0b2a5b;text-transform:uppercase;text-align:left}.hk-up .ri:hover{background:#f6e7c1}.hk-up .ri.on{background:#0b2a5b;color:#fff}.hk-up .ri[disabled]{opacity:.4;cursor:default}.hk-up .ri .nm{flex:1;min-width:0}.hk-up .ri .ch{min-width:64px;text-align:center;box-sizing:border-box}' +
-                '.hk-up .ri .ch{font-size:10px;font-weight:800;background:#f6e7c1;border-radius:6px;padding:2px 7px;white-space:nowrap}.hk-up .ri .ch.sh{background:#0b2a5b;color:#d9b25f}.hk-up .ri .ch.pr{background:#fff;border:1px solid #d9b25f;color:#9a6f12}.hk-up .ri.on .ch{background:#d9b25f;color:#0b2a5b}.hk-up .ri.on .ch.pr{background:#0b2a5b;color:#d9b25f}.hk-up .ri small{color:#6b7690;font-weight:700;min-width:16px;text-align:right}.hk-up .ri.on small{color:#d9b25f}' +
+                '.hk-up .ri .ch{font-size:10px;font-weight:800;background:#f6e7c1;border-radius:6px;padding:2px 7px;white-space:nowrap}.hk-up .ri .ch.sh{background:#f6e7c1}.hk-up .ri .ch.pr{background:#fff;border:1px solid #d9b25f;color:#9a6f12}.hk-up .ri.on .ch{background:#d9b25f;color:#0b2a5b}.hk-up .ri.on .ch.pr{background:#0b2a5b;color:#d9b25f}.hk-up .ri small{color:#6b7690;font-weight:700;min-width:16px;text-align:right}.hk-up .ri.on small{color:#d9b25f}' +
                 '.hk-up .mfb .clr{height:44px;flex:0 0 auto;margin-left:6px;white-space:nowrap;border-radius:10px;padding:0 16px;font-weight:700;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1px solid #d9b25f;cursor:pointer;text-transform:uppercase}' +
                 '.hk-up .mfb .fld.cf{flex:1.4 1 200px}.hk-up .mfb .dtb{width:100%;min-height:44px;border:1px solid #d9dfeb;border-radius:10px;padding:5px 28px 5px 10px;background:#fff;font:600 13px Segoe UI,sans-serif;color:#0b2a5b;text-transform:uppercase;cursor:pointer;text-align:left;white-space:normal;line-height:1.25;position:relative}.hk-up .mfb .dtb:after{content:"";position:absolute;right:11px;top:50%;margin-top:-6px;width:7px;height:7px;border-right:2px solid #0b2a5b;border-bottom:2px solid #0b2a5b;transform:rotate(45deg)}.hk-up .mfb .dtb.has{border-color:#0b2a5b;box-shadow:0 0 0 1px #0b2a5b}' +
                 '.hk-up .cpp{display:none;position:absolute;z-index:30;top:48px;left:0;width:min(520px,92vw);background:#fff;border:1px solid #d9b25f;border-radius:12px;box-shadow:0 14px 30px rgba(11,42,91,.2);padding:10px;text-transform:uppercase}.hk-up .cpp.open{display:block}' +
@@ -290,7 +290,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             if (q.qk.few && g.seats > 10) { return false; }
             if (q.qk.meal && !g.meal) { return false; }
             if (q.a && g.airline !== q.a) { return false; }
-            if (q.n && g.days !== q.n) { return false; }
+            if (q.n) { var rg = ({'18-22': [18, 22], '14-17': [14, 17], '28-29': [28, 29]})[q.n]; if (rg && (g.days < rg[0] || g.days > rg[1])) { return false; } }
             if (q.t) { var h = parseInt(String((g.out[0] || {}).depTime || '').split(':')[0], 10); if (isNaN(h)) { return false; } var bk = h >= 5 && h < 12 ? 'm' : (h >= 12 && h < 18 ? 'e' : 'n'); if (bk !== q.t) { return false; } }
             if (q.ns && (g.out.length > 1 || g.inn.length > 1)) { return false; }
             if (q.inf && !g.infant) { return false; }
@@ -304,7 +304,8 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             return true;
         },
 
-        CITY: {ISB: 'Islamabad', KHI: 'Karachi', LHE: 'Lahore', PEW: 'Peshawar', MUX: 'Multan', SKT: 'Sialkot', UET: 'Quetta', FSD: 'Faisalabad'},
+        CITY: {ISB: 'Islamabad', KHI: 'Karachi', LHE: 'Lahore', PEW: 'Peshawar', MUX: 'Multan', SKT: 'Sialkot', UET: 'Quetta', FSD: 'Faisalabad', LYP: 'Faisalabad', DXB: 'Dubai', SHJ: 'Sharjah', AUH: 'Abu Dhabi', DOH: 'Doha', JED: 'Jeddah', MED: 'Madinah', RUH: 'Riyadh', DMM: 'Dammam', KWI: 'Kuwait', BAH: 'Bahrain', MCT: 'Muscat', IST: 'Istanbul', SKZ: 'Sukkur', GWD: 'Gwadar', RYK: 'Rahim Yar Khan', BHV: 'Bahawalpur'},
+        cityName: function (k) { var self = this; return String(k).split('-').map(function (c) { return (self.CITY[c] || c) + ' (' + c + ')'; }).join(' - '); },
 
         filterHtml: function (list) {
             var self = this, e = this.esc.bind(this), q = this.q, MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -354,14 +355,15 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             var dtf = '<div class="fld cf"><label>DATE</label><button type="button" class="dtb has" data-calbtn>' + e(fl(q.cd || today) + (q.cd && q.fx ? ' ±2 days' : '')) /* HKFULLDATE232 */ + '</button>' + cal + '</div>';
             /* packages (days) default 21, departing city, airline, hotels */
             var dset = {}; self.cards.forEach(function (g) { dset[g.days] = 1; });
-            var dh2 = Object.keys(dset).map(Number).sort(function (a, b) { return a - b; }).map(function (v) { return op(v, v + ' days', q.n); }).join('');
+            var dh2 = [['18-22', '18 – 22 days'], ['14-17', '14 – 17 days'], ['28-29', '28 – 29 days'], ['all', 'All durations']].map(function (x) { return op(x[0], x[1], q.n); }).join('');
             var pcty = pass('city'), ct = {}; pcty.forEach(function (g) { var c = (g.out[0] || {}).depCode; if (c) { ct[c] = (ct[c] || 0) + 1; } });
             if (q.city && !ct[q.city]) { ct[q.city] = 0; }
-            var cth = op('', 'Any city', q.city) + Object.keys(ct).sort().map(function (k) { return op(k, (self.CITY[k] || k) + ' (' + k + ')', q.city); }).join('');
-            var as = {}, ms = {}, mdd = {}; self.cards.forEach(function (g) { as[g.airline] = 1; g.opts.forEach(function (o) { if (o.md) { var k0 = self.hkey(o.md); ms[k0] = o.md; if (o.mdD && !mdd[k0]) { mdd[k0] = o.mdD; } } }); });
+            var cth = op('', 'Any city', q.city) + Object.keys(ct).sort().map(function (k) { return op(k, self.cityName(k), q.city); }).join('');
+            var as = {}, ac = {}, ms = {}, mdd = {}; self.cards.forEach(function (g) { as[g.airline] = 1; if (!ac[g.airline]) { ac[g.airline] = (g.out[0] || {}).flightCode || ''; } g.opts.forEach(function (o) { if (o.md) { var k0 = self.hkey(o.md); ms[k0] = o.md; if (o.mdD && !mdd[k0]) { mdd[k0] = o.mdD; } } }); });
             var mch = function (k) { var m = hm(ms[k]); if (m) { return m.shuttle ? [['Shuttle', 'sh']] : (m.m ? [[m.m + ' M', '']] : []); } var d = String(mdd[k] || '').trim(); if (!d) { return []; } var n = d.match(/^(\d[\d,.]*)\s*(m|meters?|metres?)?$/i); return [[n ? n[1].replace(/,/g, '') + ' M' : d.toUpperCase(), '']]; };
             hItems[0].name = 'Any hotel'; this._cm = cm;
-            var main = '<div class="mfb">' + dtf + sel('n', 'PACKAGES', dh2, 0) + sel('city', 'DEPARTING CITY', cth, q.city) + sel('a', 'AIRLINE', op('', 'Any airline', q.a) + Object.keys(as).sort().map(function (k) { return op(k, k, q.a); }).join(''), q.a) + dd('h', 'MAKKAH HOTEL', hItems, q.h) +
+            var aname = function (k) { return (/^PAKISTAN INTERNATIONAL/.test(k) ? 'PIA' : k) + (ac[k] ? ' (' + ac[k] + ')' : ''); }, arank = function (k) { return /^SAUDI/.test(k) ? 0 : (/^PAKISTAN INTERNATIONAL/.test(k) ? 1 : 2); };
+            var main = '<div class="mfb">' + dtf + sel('n', 'PACKAGE DURATION', dh2, 0) + sel('city', 'DEPARTING CITY', cth, q.city) + sel('a', 'AIRLINE', op('', 'Any airline', q.a) + Object.keys(as).sort(function (x, y) { return arank(x) - arank(y) || (aname(x) < aname(y) ? -1 : 1); }).map(function (k) { return op(k, aname(k), q.a); }).join(''), q.a) + dd('h', 'MAKKAH HOTEL', hItems, q.h) +
                 dd('md', 'MADINAH HOTEL', [{v: '', name: 'Any hotel'}].concat(Object.keys(ms).sort().map(function (k) { return {v: k, name: ms[k], ch: mch(k)}; })), q.md, true) + '<button class="clr" data-act="clear"><i class="fas fa-times-circle"></i> Clear</button></div>';
             var Q = [['soon', 'Leaving soon'], ['few', 'Few seats left'], ['meal', 'Meal included'], ['shuttle', 'Free shuttle'], ['near', 'Walking distance']];
             var qk = '<div class="qk"><span class="lab">Quick picks</span>' + Q.map(function (x) { return '<button class="pill' + (q.qk[x[0]] ? ' on' : '') + '" data-qk="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<span style="flex:1"></span><button class="mbtn" data-more>' + (q.more ? 'Fewer filters &#9652;' : 'More filters &#9662;') + '</button></div>';
@@ -374,7 +376,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 '<label class="chk"><input type="checkbox" data-act="past"' + (this.showPast ? ' checked' : '') + '> Show past</label></div>';
             var bits = []; if (q.m) { bits.push(ml(q.m)); } if (q.d) { bits.push(this.wday(q.d) + ' ' + q.d.slice(8) + ' ' + MN[+q.d.slice(5, 7) - 1]); } if (q.s && lab[q.s]) { bits.push(lab[q.s]); } if (q.p) { bits.push('up to ' + kk(q.p)); }
             if (this.rowOn()) { var hb = []; if (q.h && hot[q.h]) { hb.push(hot[q.h].name); } if (q.qk.shuttle) { hb.push('free shuttle'); } if (q.qk.near) { hb.push('walking distance'); } if (q.dist) { hb.push('up to ' + q.dist + ' M'); } if (q.md) { hb.push(ms[q.md] || q.md); } bits.push(hb.join(' · ')); }
-            if (q.qk.soon) { bits.push('leaving soon'); } if (q.qk.few) { bits.push('few seats'); } if (q.qk.meal) { bits.push('meal included'); } if (q.a) { bits.push(q.a); } if (q.n) { bits.push(q.n + ' days'); } if (q.t) { bits.push({m: 'morning', e: 'afternoon', n: 'night'}[q.t] + ' flight'); } if (q.ns) { bits.push('non-stop'); } if (q.inf) { bits.push('infant price'); } if (q.bag) { bits.push('30 KG+'); } if (q.city) { bits.push((self.CITY[q.city] || q.city) + ' departures'); } if (q.cd) { bits.push(q.fx ? 'around ' + q.cd.slice(8) + ' ' + MN[+q.cd.slice(5, 7) - 1] : q.cd.slice(8) + ' ' + MN[+q.cd.slice(5, 7) - 1]); }
+            if (q.qk.soon) { bits.push('leaving soon'); } if (q.qk.few) { bits.push('few seats'); } if (q.qk.meal) { bits.push('meal included'); } if (q.a) { bits.push(q.a); } if (q.n) { bits.push(q.n === 'all' ? 'all durations' : q.n.replace('-', ' – ') + ' days'); } if (q.t) { bits.push({m: 'morning', e: 'afternoon', n: 'night'}[q.t] + ' flight'); } if (q.ns) { bits.push('non-stop'); } if (q.inf) { bits.push('infant price'); } if (q.bag) { bits.push('30 KG+'); } if (q.city) { bits.push((self.CITY[q.city] || q.city) + ' departures'); } if (q.cd) { bits.push(q.fx ? 'around ' + q.cd.slice(8) + ' ' + MN[+q.cd.slice(5, 7) - 1] : q.cd.slice(8) + ' ' + MN[+q.cd.slice(5, 7) - 1]); }
             this._hnote = this.rowOn() ? bits.filter(function (b, i) { return i >= (q.m ? 1 : 0) + (q.d ? 1 : 0) + (q.s && lab[q.s] ? 1 : 0) + (q.p ? 1 : 0); })[0] || '' : '';
             var sortSel = '<div class="msb"><div class="say"><b>' + list.length + ' package' + (list.length === 1 ? '' : 's') + '</b>' + (bits.length ? ' · ' + e(bits.join(' · ')) : '') + '</div><div class="fld"><label>SORT BY</label><select data-sel="so">' +
                 [['d', 'Soonest first'], ['p', 'Cheapest first'], ['n', 'Nearest to Haram'], ['s', 'Most seats']].map(function (x) { return op(x[0], x[1], q.so); }).join('') + '</select></div></div>';
@@ -398,7 +400,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 }).join('') + (list.length > lim ? '<div class="em" data-act="more" style="padding:22px;cursor:pointer;font-weight:700">Showing ' + lim + ' of ' + list.length + ' - scroll or click for more</div>' : '') : '<div class="em">No packages found. Try another month or press Clear.</div>');
             var $r = this.$el.find('.hk-up').html(h);
             var set = function (k, v) {
-                if (['p', 'n', 'dist'].indexOf(k) > -1) { v = +v || 0; } q[k] = v;
+                if (['p', 'dist'].indexOf(k) > -1) { v = +v || 0; } q[k] = v;
                 if (k === 'm' && q.d && q.m && q.d.slice(0, 7) !== q.m) { q.d = ''; }
                 if (k === 'd' && q.d) { q.m = q.d.slice(0, 7); }
                 self.draw();
