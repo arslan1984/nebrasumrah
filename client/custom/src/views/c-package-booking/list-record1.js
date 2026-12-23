@@ -55,20 +55,22 @@ define('custom:views/c-package-booking/list-record1', ['views/record/list'], fun
             var self = this, c = tr.querySelector('td[data-name="name"]');
             if (!c) { return; }
             self.hkTrk = self.hkTrk || {}; self.hkTrkBusy = self.hkTrkBusy || {};
-            var key = (m.get('stage') || '') + '|' + (m.get('flowStatus') || ''), t = self.hkTrk[id];
+            var t = self.hkTrk[id], key = 'x';
+            if (t && Date.now() - t.at > 30000) { t = null; }
             var box = c.querySelector('.hk-ph');
+            if (t && t.none) { if (box) { box.remove(); } return; }
             if (!box) { box = document.createElement('div'); box.className = 'hk-ph'; box.style.cssText = 'margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center'; c.appendChild(box); }
             var chip = function (txt, bg, fg) { return '<span style="display:inline-block;border-radius:12px;padding:3px 12px;font-size:12px;font-weight:700;background:' + bg + ';color:' + fg + '">' + txt + '</span>'; };
             var h = '';
-            if (t && t.key === key) {
+            if (t && !t.none) {
                 h = t.action ? chip('ACTION NEEDED', '#fef3c7', '#b45309') : (t.done >= t.total ? chip('READY TO TRAVEL', '#dcfce7', '#166534') : chip('IN PROGRESS &middot; ' + t.done + ' OF ' + t.total, '#e0e7ff', '#1e3a8a'));
             }
             h += '<a href="#CPackageBooking/track/id=' + id + '" style="display:inline-block;border-radius:12px;padding:3px 14px;font-size:12px;font-weight:700;background:#0b2a5b;color:#f3d98b;text-decoration:none">Track</a>';
             if (box.getAttribute('data-h') !== h) { box.innerHTML = h; box.setAttribute('data-h', h); }
             $(box).find('a').off('click.hkph').on('click.hkph', function (ev) { ev.stopPropagation(); });
-            if ((!t || t.key !== key) && !self.hkTrkBusy[id]) {
+            if (!t && !self.hkTrkBusy[id]) {
                 self.hkTrkBusy[id] = true;
-                Espo.Ajax.getRequest('CPackageBooking/action/track', {id: id}).then(function (r) { self.hkTrk[id] = {key: key, done: r.done, total: r.total, action: r.action}; }).catch(function (x) { if (x) { x.errorIsHandled = true; } self.hkTrk[id] = {key: key, done: 0, total: 7, action: false}; }).then(function () { self.hkTrkBusy[id] = false; self.hkRun(); });
+                Espo.Ajax.getRequest('CPackageBooking/action/track', {id: id}).then(function (r) { self.hkTrk[id] = {at: Date.now(), done: r.done, total: r.total, action: r.action, none: !!r.cancelled}; }).catch(function (x) { if (x) { x.errorIsHandled = true; } self.hkTrk[id] = {at: Date.now(), none: true}; }).then(function () { self.hkTrkBusy[id] = false; self.hkRun(); });
             }
         },
 
@@ -118,7 +120,7 @@ define('custom:views/c-package-booking/list-record1', ['views/record/list'], fun
                     var ba = tr.querySelector('td[data-name="name"] a');
                     if (ba) { ba.setAttribute('href', '#CPackageBooking/receipt/id=' + id); }
                 }
-                if (portal && !root.querySelector('thead th[data-name="totalAmount"]') && (m.get('stage') === 'UB' || m.get('stage') === 'TV') && m.get('flowStatus') !== 'Cancelled' && m.get('flowStatus') !== 'Expired') { self.hkPhone(tr, id, m); }
+                if (portal && !root.querySelector('thead th[data-name="totalAmount"]') && true) { self.hkPhone(tr, id, m); } /* HKPHONE223 */
                 if (!tr.querySelector('td.hk-act')) {
                     var tt = tr.querySelector('td[data-name="totalAmount"]');
                     if (tt) {
