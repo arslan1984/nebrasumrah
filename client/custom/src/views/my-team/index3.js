@@ -90,8 +90,8 @@ define('custom:views/my-team/index3', ['view'], function (Dep) {
                 var lk = 'https://nebrasumrah.com/?apply=1&ref=' + encodeURIComponent(d.myUserName);
                 h += '<div class="tbl" style="margin-bottom:12px;padding:12px 16px"><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#6b7b99;margin-bottom:6px">MY SIGN-UP LINK</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input class="form-control hk-nocaps" readonly value="' + this.esc(lk) + '" style="flex:1;min-width:260px;text-transform:none!important">' +
                     '<button class="btn btn-primary" data-copylink="1">COPY</button><a class="btn btn-default" target="_blank" href="https://wa.me/?text=' + encodeURIComponent('Register with Nebras Umrah: ' + lk) + '">SHARE ON WHATSAPP</a></div>' +
-                    '<div style="font-size:12px;color:#5f7391;margin-top:6px">Anyone who registers through this link ' + (d.level === 'Agent' ? 'applies as your SUB AGENT' : 'applies as an AGENT under you') + '. The admin approves, then they appear in your team.</div></div>';
-                h += '<div class="tbl" style="margin-bottom:12px"><div style="padding:10px 16px;font-size:11px;font-weight:800;letter-spacing:.6px;color:#6b7b99">MY APPLICATIONS (ONLY THE ONES FROM MY LINK)</div>' + (d.apps && d.apps.length ? '<table><thead><tr><th>Agency</th><th>City</th><th>Status</th></tr></thead><tbody>' + d.apps.map(function (a) { return '<tr><td><b>' + self.esc(a.agency) + '</b></td><td>' + self.esc(a.city) + '</td><td>' + self.esc(a.status) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty" style="padding:14px">No one has applied through your link yet.</div>') + '</div>';
+                    '<div style="font-size:12px;color:#5f7391;margin-top:6px">Anyone who registers through this link ' + (d.level === 'Agent' ? 'applies as your SUB AGENT' : 'applies as an AGENT under you') + (d.level === 'Sub Admin' ? '. You approve them here and they appear in your team. The admin sees every approval.' : '. The admin approves, then they appear in your team.') + '</div></div>';
+                h += '<div class="tbl" style="margin-bottom:12px"><div style="padding:10px 16px;font-size:11px;font-weight:800;letter-spacing:.6px;color:#6b7b99">MY APPLICATIONS (ONLY THE ONES FROM MY LINK)</div>' + (d.apps && d.apps.length ? '<table><thead><tr><th>Agency</th><th>City</th><th>Status</th>' + (d.level === 'Sub Admin' ? '<th></th>' : '') + '</tr></thead><tbody>' + d.apps.map(function (a) { return '<tr><td><b>' + self.esc(a.agency) + '</b></td><td>' + self.esc(a.city) + '</td><td>' + self.esc(a.status) + '</td>' + (d.level === 'Sub Admin' ? '<td class="act">' + (a.canAct ? '<button data-app="approve" data-id="' + a.id + '">Approve</button><button data-app="reject" data-id="' + a.id + '">Reject</button>' : '') + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table>' : '<div class="empty" style="padding:14px">No one has applied through your link yet.</div>') + '</div>';
             }
             if (!d.canCreate.length) { h += '<div class="none">Your level cannot add people. Ask your agent or the office to add a login for you.</div>'; }
             h += '<div class="tbl">';
@@ -107,6 +107,7 @@ define('custom:views/my-team/index3', ['view'], function (Dep) {
             }
             h += '</div></div>';
             this.$el.html(h);
+            this.$el.find('[data-app]').on('click', function () { self.appAct($(this).attr('data-app'), $(this).attr('data-id')); });
             this.$el.find('[data-mode]').on('click', function () { self.mode = $(this).attr('data-mode'); self.draw(); });
             this.$el.find('[data-vs]').on('click', function () { self.voucherSettings(); });
             this.$el.find('[data-add]').on('click', function () { self.form($(this).attr('data-add')); });
@@ -118,6 +119,27 @@ define('custom:views/my-team/index3', ['view'], function (Dep) {
             });
         },
 
+
+        /* HKSUBAPP220: a Sub Admin approves or rejects the applications that came through his own link */
+        appAct: function (act, id) {
+            var self = this, esc = function (x) { return String(x || '').replace(/[&<>]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]; }); };
+            if (act === 'reject') {
+                Espo.Ui.confirm('Reject this application?', {confirmText: 'Reject', cancelText: 'Cancel'}, function () {
+                    Espo.Ajax.postRequest('AgentApply/Reject', {leadId: id}).then(function () { Espo.Ui.success('Rejected'); self.load ? self.load() : self.reRender(); });
+                });
+                return;
+            }
+            Espo.Ui.notify('Creating account...');
+            Espo.Ajax.postRequest('AgentApply/Approve', {leadId: id}).then(function (r) {
+                Espo.Ui.notify(false);
+                var wa = (r.phone || '').replace(/\D/g, '').replace(/^00/, ''); if (/^0/.test(wa)) { wa = '92' + wa.replace(/^0+/, ''); } else if (/^3\d{9}$/.test(wa)) { wa = '92' + wa; }
+                var html = '<div style="font-size:14px"><p><b>Agent approved.</b> The agent is now in your team. Send the login below.</p><textarea class="hk-nocaps" readonly rows="11" style="width:100%;font-size:13px;padding:10px;text-transform:none!important;border:1px solid #cbd5e1;border-radius:8px">' + esc(r.message) + '</textarea></div>';
+                var b = [{name: 'copy', label: 'Copy message', style: 'primary', onClick: function () { try { navigator.clipboard.writeText(r.message); Espo.Ui.success('Copied'); } catch (e) { Espo.Ui.warning('Select the text and copy it'); } }}];
+                if (wa) { b.push({name: 'wa', label: 'Send on WhatsApp', onClick: function () { window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(r.message), '_blank'); }}); }
+                b.push({name: 'close', label: 'Close'});
+                self.createView('hkApproved', 'views/modal', {headerText: 'Agent approved', templateContent: html, buttonList: b}, function (v) { v.render(); v.once('remove', function () { self.load ? self.load() : self.reRender(); }); });
+            });
+        },
 
         loginCell: function (u) {
             /* HKLINK87: agents sign in at crm.nebrasumrah.com/portal, office staff and Sub Admins at crm.nebrasumrah.com, the administrator at nebrasumrah.com */

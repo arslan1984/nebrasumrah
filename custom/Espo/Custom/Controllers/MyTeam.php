@@ -59,6 +59,7 @@ class MyTeam
     }
 
     /** HKAPP83: the sign-up applications that came through THIS person's own link (Sub Admin and Agent only) */
+    /* HKSUBAPP220 */
     private function applications(): array
     {
         $lv = $this->me();
@@ -71,7 +72,7 @@ class MyTeam
 
         foreach ($this->em->getRDBRepository('Lead')->where(['source' => 'Web Site', 'description*' => '%Referral owner: ' . $this->user->getId() . '%'])->order('createdAt', 'DESC')->limit(0, 100)->find() as $l) {
             $st = (string) $l->get('status');
-            $out[] = ['agency' => strtoupper((string) $l->get('accountName')), 'city' => strtoupper((string) $l->get('addressCity')), 'status' => $st === 'Converted' ? 'APPROVED' : ($st === 'Dead' ? 'REJECTED' : 'WAITING FOR ADMIN'), 'at' => (string) $l->get('createdAt')];
+            $out[] = ['agency' => strtoupper((string) $l->get('accountName')), 'city' => strtoupper((string) $l->get('addressCity')), 'id' => $l->getId(), 'canAct' => $lv === 'Sub Admin' && $st !== 'Converted' && $st !== 'Dead', 'status' => $st === 'Converted' ? 'APPROVED' : ($st === 'Dead' ? 'REJECTED' : ($lv === 'Sub Admin' ? 'WAITING FOR YOU' : 'WAITING FOR ADMIN')), 'at' => (string) $l->get('createdAt')];
         }
 
         return $out;

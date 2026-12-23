@@ -161,9 +161,6 @@ class AgentApply
 
     private function lead(Request $request): \Espo\ORM\Entity
     {
-        if (!$this->user->isAdmin()) {
-            throw new Forbidden('Only the admin can approve agent applications.');
-        }
         $b = $request->getParsedBody();
         $id = is_object($b) ? (string) ($b->leadId ?? '') : (string) ($b['leadId'] ?? '');
         $lead = $this->em->getEntityById('Lead', $id);
@@ -171,7 +168,37 @@ class AgentApply
             throw new BadRequest('Application not found.');
         }
 
+        /* HKSUBAPP220: the admin for every application; a Sub Admin only for the ones that came through his own link */
+        if (!$this->user->isAdmin() && !($this->subAdminOwns($lead))) {
+            throw new Forbidden('You can approve only the applications that came through your own link.');
+        }
+
         return $lead;
+    }
+
+    private function subAdminOwns(\Espo\ORM\Entity $lead): bool
+    {
+        return \Espo\Custom\Classes\HotelKurki\Approval\Rules::levelOf($this->user) === 'Sub Admin'
+            && trim(self::line((string) $lead->get('description'), 'Referral owner')) === $this->user->getId();
+    }
+
+    /** a Sub Admin's approval or rejection is told to the admin and written to the change log */
+    private function audit(\Espo\ORM\Entity $lead, string $what): void
+    {
+        if ($this->user->isAdmin()) {
+            return;
+        }
+
+        $who = (string) ($this->user->get('name') ?: $this->user->get('userName'));
+        $ag = strtoupper((string) $lead->get('accountName'));
+
+        try {
+            $this->em->createEntity('CChangeLog', ['name' => 'Agent application ' . $ag . ' - ' . $what, 'actor' => $who, 'actorId' => $this->user->getId(), 'level' => 'Sub Admin',
+                'action' => 'Updated', 'targetType' => 'Agent application', 'targetId' => $lead->getId(), 'targetName' => $ag, 'details' => $who . ' ' . $what . ' the application of ' . $ag, 'changes' => '[]']);
+        } catch (\Throwable $x) {
+        }
+
+        $this->notify($this->adminIds(), strtoupper($who) . ' ' . strtoupper($what) . ' THE APPLICATION OF ' . $ag . '.');
     }
 
     private static function line(string $d, string $label): string
@@ -233,6 +260,7 @@ class AgentApply
         $lead = $this->lead($request);
         $lead->set('status', 'Dead');
         $this->em->saveEntity($lead);
+        $this->audit($lead, 'rejected');
 
         return ['ok' => true];
     }
@@ -280,6 +308,10 @@ class AgentApply
         $body = $request->getParsedBody();
         $pick = is_object($body) ? (string) ($body->parentId ?? '') : (string) ($body['parentId'] ?? '');
 
+        if (!$this->user->isAdmin()) {
+            $pick = $this->user->getId(); /* a Sub Admin's approval always lands in his own team */
+        }
+
         if ($pick !== '' && $pick !== $this->user->getId()) {
             $own = $this->em->getEntityById('User', $pick);
 
@@ -292,6 +324,11 @@ class AgentApply
 
         if ($own) {
             $parent = $own->getId();
+        }
+
+        if (!$this->user->isAdmin()) {
+            $own = null;
+            $parent = $this->user->getId();
         }
 
         $sub = $own && (string) $own->get('title') === 'Agent';
@@ -340,6 +377,7 @@ class AgentApply
         $lead->set('status', 'Converted');
         try { $lead->set('createdAccountId', $account->getId()); } catch (\Throwable $e) {}
         $this->em->saveEntity($lead);
+        $this->audit($lead, 'approved');
 
         if ($own) {
             $this->notify([$own->getId()], strtoupper($full) . ' IS NOW IN YOUR MY TEAM' . ($sub ? ' AS A SUB AGENT.' : '.'));
