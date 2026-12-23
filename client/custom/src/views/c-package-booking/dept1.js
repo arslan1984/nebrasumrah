@@ -85,9 +85,10 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
                 h += '<table><thead><tr><th>#</th><th>Passenger</th><th>Passport</th><th>Visa status</th><th>Visa number</th><th>Reason (if no visa)</th><th></th></tr></thead><tbody>';
                 s.pax.forEach(function (p, k) {
                     var v = (d.visa && d.visa.pax && d.visa.pax[k]) || {};
-                    h += '<tr data-k="' + k + '"><td>' + (k + 1) + '</td><td>' + e(p.name) + '</td><td>' + e(p.passport) + '</td><td><select class="vs">' + ['Submitted', 'Issued', 'Rejected'].map(function (o) { return '<option' + ((v.status || 'Submitted') === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></td><td><input class="vn" value="' + e(v.number || '') + '" placeholder="Visa number"></td><td><input class="vr" value="' + e(v.reason || '') + '"></td><td><button class="bt n" data-a="visa">Save</button></td></tr>';
+                    h += '<tr data-k="' + k + '"><td>' + (k + 1) + '</td><td>' + e(p.name) + '</td><td>' + e(p.passport) + '</td><td><select class="vs">' + ['Submitted', 'Issued', 'Rejected'].map(function (o) { return '<option' + ((v.status || 'Submitted') === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></td><td><input class="vn" value="' + e(v.number || '') + '" placeholder="Visa number">' + (function () { var m = (s.mofa || {})[k]; /* HKMOFA228 */ return m ? (m.applied ? '<div class="nt y">FROM MOFA ✓</div>' : '<div class="nt">MOFA register: <b>' + e(m.number) + '</b> ' + (m.date ? '(' + me.day(m.date) + ') ' : '') + '<button class="bt" data-a="mofa" data-mk="' + k + '">Accept</button></div>') : ''; })() + '</td><td><input class="vr" value="' + e(v.reason || '') + '"></td><td><button class="bt n" data-a="visa">Save</button></td></tr>';
                 });
-                h += '</tbody></table><p class="nt">The visa is applied outside the CRM (MOFA). Record the result for each passenger here.</p>';
+                var mo = s.mofa || {}, mopen = Object.keys(mo).filter(function (q) { return !mo[q].applied; }).length;
+                h += '</tbody></table>' + (mopen ? '<div style="margin:8px 0"><span class="nt">' + mopen + ' passenger' + (mopen === 1 ? '' : 's') + ' found in the MOFA register (matched on passport number).</span> <button class="bt" data-a="mofa" data-mk="-1">Accept all</button></div>' : '') + '<p class="nt">The visa is applied outside the CRM (MOFA). Record the result for each passenger here.</p>';
             } else if (i === 2) {
                 var lim = ''; if (s.depart) { var dt = new Date(s.depart + 'T00:00:00'); dt.setMonth(dt.getMonth() + 6); lim = dt.toISOString().slice(0, 10); }
                 h += '<table><thead><tr><th>#</th><th>Passenger</th><th>Passport</th><th>Expiry</th><th>6 months at departure</th><th>Verified</th></tr></thead><tbody>';
@@ -152,6 +153,7 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
             $r.on('click', '[data-a]', function () {
                 var a = $(this).attr('data-a'), $t = $(this).closest('tr'), k = +$t.attr('data-k');
                 if (a === 'manual') { me.save({act: 'manual', i: +$(this).attr('data-hk'), on: +$(this).attr('data-on') === 1}, ''); }
+                else if (a === 'mofa') { me.save({act: 'mofa', i: +$(this).attr('data-mk')}, 'Visa taken from the MOFA register.'); }
                 else if (a === 'amend') {
                     Espo.Ajax.postRequest('CPackageBooking/action/amend', {id: me.bid, type: $r.find('#amt').val(), amount: String($r.find('#ama').val() || '').replace(/,/g, ''), reason: $r.find('#amr').val()}).then(function (x) { Espo.Ui.success(x.status === 'approved' ? 'Amendment applied.' : 'Sent for approval.'); me.load(); }).catch(function (x) { if (x) { x.errorIsHandled = true; } Espo.Ui.error((x && x.getResponseHeader && x.getResponseHeader('X-Status-Reason')) || 'Could not save.'); });
                 }

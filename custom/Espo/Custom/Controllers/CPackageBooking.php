@@ -944,7 +944,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
         return [
             'id' => $e->getId(), 'name' => (string) $e->get('name'), 'agent' => (string) $e->get('agentName'), 'route' => $g ? (string) $g->get('route') : '', 'depart' => $this->departOf($g),
-            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(), 'tlegs' => $i === 5 ? $this->transportLegs($e) : null, 'amend' => array_slice(array_reverse((array) ($this->deptData($e)['fin']['amend'] ?? [])), 0, 20), 'canDecide' => $this->amendDecider($e), 'profit' => $this->profitOf($e), 'canAmend' => $this->amendAsker($e), 'total' => (float) $e->get('totalAmount'),
+            'flow' => (string) $e->get('flowStatus'), 'pax' => $pax, 'data' => $this->deptData($e), 'depts' => $this->depts($e), 'names' => self::DEPTS, 'mine' => $this->myLines(), 'tlegs' => $i === 5 ? $this->transportLegs($e) : null, 'amend' => array_slice(array_reverse((array) ($this->deptData($e)['fin']['amend'] ?? [])), 0, 20), 'canDecide' => $this->amendDecider($e), 'profit' => $this->profitOf($e), 'mofa' => $i === 1 ? $this->mofaMatches($e) : null, 'canAmend' => $this->amendAsker($e), 'total' => (float) $e->get('totalAmount'),
             'missing' => $this->deptGate($e, $i), 'credit' => $this->creditInfo($e), 'hold' => $this->holdLines($e), 'log' => json_decode((string) $e->get('reviewLog'), true) ?: [],
         ];
     }
@@ -1126,6 +1126,33 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return ['ok' => true, 'total' => (float) $e->get('totalAmount')];
     }
 
+    /** HKMOFA228: visa numbers the MOFA register holds for the passports of this UB (matched on passport number only) */
+    private function mofaMatches(Entity $e): array
+    {
+        $out = [];
+        $dd = $this->deptData($e);
+
+        foreach ($this->paxOf($e) as $k => $p) {
+            $pp = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($p['passport'] ?? '')));
+
+            if (strlen($pp) < 5) {
+                continue;
+            }
+
+            $m = $this->entityManager->getRDBRepository('CMofaEntry')->where(['passportNumber' => $pp, 'visaNumber!=' => [null, '']])->order('importedAt', 'DESC')->findOne();
+
+            if (!$m) {
+                continue;
+            }
+
+            $num = strtoupper(trim((string) $m->get('visaNumber')));
+            $cur = $dd['visa']['pax'][$k] ?? [];
+            $out[$k] = ['number' => $num, 'date' => (string) $m->get('visaIssueDate'), 'applied' => (($cur['status'] ?? '') === 'Issued' && ($cur['number'] ?? '') === $num)];
+        }
+
+        return $out;
+    }
+
     /** HKBUY226: selling total, buying cost (selling less BUY_CUT) and profit, PKR and SAR kept apart */
     private function profitOf(Entity $e): array
     {
@@ -1252,6 +1279,25 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 
             $dd['visa']['pax'][$k] = ['status' => $st, 'number' => strtoupper(trim((string) ($d->number ?? ''))), 'reason' => strtoupper(trim((string) ($d->reason ?? '')))];
             $log = 'Visa, passenger ' . ($k + 1) . ': ' . $st . ($dd['visa']['pax'][$k]['number'] !== '' ? ' ' . $dd['visa']['pax'][$k]['number'] : '');
+        } elseif ($i === 1 && $act === 'mofa') {
+            /* HKMOFA228: the visa officer accepts the MOFA register result (one passenger, or all with i = -1) */
+            $mm = $this->mofaMatches($e);
+            $did = [];
+
+            foreach ($mm as $q => $m) {
+                if ($m['applied'] || ($k >= 0 && $k !== $q)) {
+                    continue;
+                }
+
+                $dd['visa']['pax'][$q] = ['status' => 'Issued', 'number' => $m['number'], 'reason' => '', 'mofa' => true];
+                $did[] = ($q + 1) . ' ' . $m['number'];
+            }
+
+            if (!$did) {
+                throw new BadRequest('There is nothing to accept from the MOFA register.');
+            }
+
+            $log = 'Visa taken from the MOFA register, passenger ' . implode(', ', $did);
         } elseif ($i === 2 && $act === 'pax' && $k >= 0 && $k < $n) {
             $dd['docs']['pax'][$k] = ['ok' => !empty($d->ok), 'by' => (string) $this->user->get('name'), 'at' => gmdate('Y-m-d H:i:s')];
             $log = 'Passport, passenger ' . ($k + 1) . ': ' . (!empty($d->ok) ? 'verified' : 'not verified');
