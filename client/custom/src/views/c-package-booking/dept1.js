@@ -74,7 +74,8 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
                 });
                 h += '</tbody></table><div style="margin-top:10px"><label class="nt">Something wrong? Tell the agent what to correct:</label><textarea id="cn" rows="2"></textarea><button class="bt n" style="margin-top:6px" data-a="corr">Send correction to agent</button></div>';
             } else if (i === 3) {
-                h += (s.hold || []).map(function (l) { return '<div class="kv"><span>' + e(l.hotel) + ' · ' + me.day(l.in) + ' to ' + me.day(l.out) + '</span><span class="' + (l.state === 'Held' ? 'y' : 'n') + '">' + (l.state === 'Held' ? 'Held · rooms ' + e(l.roomNos) : e(l.state)) + '</span></div>'; }).join('') || '<p class="nt">No space held yet.</p>';
+                var man = (d.hotel && d.hotel.manual) || {};
+                h += (s.hold || []).map(function (l, k) { var by = l.state === 'Book by hand', okm = by && man[k]; return '<div class="kv"><span>' + e(l.hotel) + ' · ' + me.day(l.in) + ' to ' + me.day(l.out) + '</span><span class="' + (l.state === 'Held' || okm ? 'y' : 'n') + '">' + (l.state === 'Held' ? 'Held · rooms ' + e(l.roomNos) : okm ? 'Booked by hand' : e(l.state)) + (by ? ' <button class="bt n" data-a="manual" data-hk="' + k + '" data-on="' + (okm ? 0 : 1) + '">' + (okm ? 'Undo' : 'Mark booked by hand') + '</button>' : '') + '</span></div>'; }).join('') || '<p class="nt">No space held yet.</p>';
                 h += '<p class="nt">To check the space again or change the hotel, use the <a href="#CPackageBooking/review/id=' + s.id + '">review page</a>.</p>';
             } else if (i === 4) {
                 h += '<label class="nt">PNR / ticket reference (the airline sends it 2 to 4 days before departure)</label><input id="pnr" value="' + e((d.flight && d.flight.pnr) || '') + '"><button class="bt n" style="margin-top:8px" data-a="pnr">Save PNR</button>';
@@ -100,7 +101,8 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
             var $r = this.$el.find('.hk-dpw').html(h + '</div>');
             $r.on('click', '[data-a]', function () {
                 var a = $(this).attr('data-a'), $t = $(this).closest('tr'), k = +$t.attr('data-k');
-                if (a === 'credit') { me.save({act: 'credit'}, 'Credit check passed.'); }
+                if (a === 'manual') { me.save({act: 'manual', i: +$(this).attr('data-hk'), on: +$(this).attr('data-on') === 1}, ''); }
+                else if (a === 'credit') { me.save({act: 'credit'}, 'Credit check passed.'); }
                 else if (a === 'invoice') { me.save({act: 'invoice'}, 'Invoice confirmed.'); }
                 else if (a === 'visa') { me.save({act: 'pax', i: k, status: $t.find('.vs').val(), number: $t.find('.vn').val(), reason: $t.find('.vr').val()}, 'Saved.'); }
                 else if (a === 'doc') { me.save({act: 'pax', i: k, ok: +$(this).attr('data-ok') === 1}, ''); }

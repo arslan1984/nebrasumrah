@@ -596,10 +596,11 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
             }
         } elseif ($i === 3) {
             $h = $this->holdLines($e);
-            $bad = array_filter($h, fn($l) => ($l['state'] ?? '') !== 'Held');
+            $man = $dd['hotel']['manual'] ?? []; /* HKHOTELMAN217 */
+            $bad = array_filter($h, fn($l, $k) => !(($l['state'] ?? '') === 'Held' || (($l['state'] ?? '') === 'Book by hand' && !empty($man[$k]))), ARRAY_FILTER_USE_BOTH);
 
             if (!$h || $bad) {
-                $m[] = 'Every hotel must be held in the Kurki';
+                $m[] = 'Every hotel must be held in the Kurki, or marked as booked by hand';
             }
         } elseif ($i === 4) {
             if (trim((string) ($dd['flight']['pnr'] ?? '')) === '') {
@@ -748,6 +749,9 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         } elseif ($i === 2 && $act === 'pax' && $k >= 0 && $k < $n) {
             $dd['docs']['pax'][$k] = ['ok' => !empty($d->ok), 'by' => (string) $this->user->get('name'), 'at' => gmdate('Y-m-d H:i:s')];
             $log = 'Passport, passenger ' . ($k + 1) . ': ' . (!empty($d->ok) ? 'verified' : 'not verified');
+        } elseif ($i === 3 && $act === 'manual' && $k >= 0) {
+            $dd['hotel']['manual'][$k] = !empty($d->on);
+            $log = 'Hotel ' . ($k + 1) . ': ' . (!empty($d->on) ? 'booked by hand' : 'not booked by hand');
         } elseif ($i === 4 && $act === 'pnr') {
             $dd['flight']['pnr'] = strtoupper(trim((string) ($d->pnr ?? '')));
             $log = 'Flight PNR: ' . ($dd['flight']['pnr'] ?: 'cleared');
