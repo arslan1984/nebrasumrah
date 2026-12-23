@@ -102,7 +102,7 @@ define('custom:views/my-team/index3', ['view'], function (Dep) {
             } else {
                 h += '<table><thead><tr><th>Name</th><th>Level</th><th>Username</th><th>Login page</th><th>Agent</th>' + (d.level === 'Super Admin' ? '<th>Reports to</th>' : '') + '<th>Status</th><th></th></tr></thead><tbody>' + d.team.map(function (u) {
                     return '<tr><td><div class="nmc">' + self.logoOf(u) + '<span><b>' + self.esc(self.nm(u.name)) + '</b><br><small>' + self.esc(u.email) + '</small></span></div></td><td><span class="pill ' + u.level.replace(' ', '-') + '">' + self.esc(u.level) + '</span></td><td>' + self.esc(u.userName) + '</td><td class="lg">' + self.loginCell(u) + '</td><td>' + self.esc(u.agent) + '</td>' + (d.level === 'Super Admin' ? '<td>' + self.esc(u.reportsTo) + '</td>' : '') +
-                        '<td class="' + (u.active ? 'on' : 'off') + '">' + (u.active ? 'ACTIVE' : 'STOPPED') + '</td><td class="act"><button data-act="toggle" data-id="' + u.id + '" data-on="' + (u.active ? 1 : 0) + '">' + (u.active ? 'Stop' : 'Start') + '</button><button data-act="pass" data-id="' + u.id + '">New password</button>' + (d.canCreate.length ? '<button data-act="level" data-id="' + u.id + '">Change level</button>' : '') + (d.level === 'Super Admin' ? '<button data-act="perm" data-id="' + u.id + '" data-n="' + self.esc(u.name) + '">Permissions</button>' : '') + '<button class="del" data-act="del" data-id="' + u.id + '" data-n="' + self.esc(u.name) + '">Delete</button></td></tr>';
+                        '<td class="' + (u.active ? 'on' : 'off') + '">' + (u.active ? 'ACTIVE' : 'STOPPED') + '</td><td class="act"><button data-act="toggle" data-id="' + u.id + '" data-on="' + (u.active ? 1 : 0) + '">' + (u.active ? 'Stop' : 'Start') + '</button><button data-act="pass" data-id="' + u.id + '">New password</button>' + (d.canCreate.length ? '<button data-act="level" data-id="' + u.id + '">Change level</button>' : '') + (u.level === 'Office Staff' && (d.level === 'Super Admin' || d.level === 'Sub Admin') ? '<button data-act="deptrights" data-id="' + u.id + '">Department rights</button>' : '') + (d.level === 'Super Admin' ? '<button data-act="perm" data-id="' + u.id + '" data-n="' + self.esc(u.name) + '">Permissions</button>' : '') + '<button class="del" data-act="del" data-id="' + u.id + '" data-n="' + self.esc(u.name) + '">Delete</button></td></tr>';
                 }).join('') + '</tbody></table>';
             }
             h += '</div></div>';
@@ -115,7 +115,7 @@ define('custom:views/my-team/index3', ['view'], function (Dep) {
             this.$el.find('[data-act]').on('click', function () {
                 var id = $(this).attr('data-id');
                 var act = $(this).attr('data-act');
-                if (act === 'toggle') { self.toggle(id, $(this).attr('data-on') !== '1'); } else if (act === 'level') { self.levelForm(id); } else if (act === 'perm') { self.perm(id, $(this).attr('data-n')); } else if (act === 'del') { self.remove(id, $(this).attr('data-n')); } else { self.pass(id); }
+                if (act === 'deptrights') { /* HKRIGHTSBTN227 */ Backbone.history.navigate('#CPackageBooking/rights', {trigger: true}); } else if (act === 'toggle') { self.toggle(id, $(this).attr('data-on') !== '1'); } else if (act === 'level') { self.levelForm(id); } else if (act === 'perm') { self.perm(id, $(this).attr('data-n')); } else if (act === 'del') { self.remove(id, $(this).attr('data-n')); } else { self.pass(id); }
             });
         },
 
