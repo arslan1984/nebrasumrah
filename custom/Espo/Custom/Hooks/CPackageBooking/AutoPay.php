@@ -21,6 +21,8 @@ class AutoPay implements BeforeSave
 
     public function beforeSave(Entity $e, SaveOptions $o): void
     {
+        return; /* HKNOAP254: a reservation (UR) is always On Hold for every agent; the booking is charged to the account only at Confirm for Travelling */
+
         if (!$this->user->isPortal() || !$e->isNew() || $o->get('hkSystem') || $e->get('status') !== 'On Hold') {
             return;
         }
