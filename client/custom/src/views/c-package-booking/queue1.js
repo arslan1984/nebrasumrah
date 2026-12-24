@@ -30,7 +30,7 @@ define('custom:views/c-package-booking/queue1', ['view'], function (Dep) {
                 '.hk-q .ub{color:#c0392b;font-weight:700;text-decoration:none}.hk-q .pl{display:inline-block;border-radius:11px;padding:2px 10px;font-size:11px;font-weight:700;white-space:nowrap}' +
                 '.hk-q .s0{background:#eceff3;color:#556}.hk-q .s1{background:#fdf0d5;color:#b36b00}.hk-q .s2{background:#dcfce7;color:#166534}.hk-q .s3{background:#fde2de;color:#b42318}' +
                 '.hk-q .go{background:#d9b25f;color:#111;border:0;border-radius:6px;padding:5px 12px;font-weight:700;cursor:pointer;text-decoration:none;font-size:12px}' +
-                '.hk-q .nt{color:#64748b;font-size:11px;margin-top:8px}.hk-q a.back{color:#0b2a5b;font-weight:700;text-decoration:none}.hk-q td.c{text-align:center}' +
+                '.hk-q .nt{color:#64748b;font-size:11px;margin-top:8px}.hk-q a.back{color:#0b2a5b;font-weight:700;text-decoration:none}.hk-q td.c,.hk-q th.c{text-align:center}.hk-q th,.hk-q td{vertical-align:middle}/* HKQAL260 */' +
                 '</style>');
         },
 
