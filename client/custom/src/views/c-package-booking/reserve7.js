@@ -272,7 +272,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 
         askShare: function () {
             var self = this;
-            X.modal('<h3>Please choose the sharing type</h3><p>This is shown on the booking, the Kurki board and the hotel voucher.</p><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="Gender">GENDER SHARING<small>Men with men, women with women</small></button><button data-v="Family">FAMILY SHARING<small>Family members together</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
+            X.modal('<h3>Please choose the sharing type</h3><!-- HKSHP244 --><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="Gender">GENDER SHARING<small>Men with men, women with women</small></button><button data-v="Family">FAMILY SHARING<small>Family members together</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
                 $o.find('[data-v]').on('click', function () { self.share = String($(this).data('v')); close(); self.mk(); self.draw(); });
                 $o.find('[data-c]').on('click', function () { close(); });
             });
