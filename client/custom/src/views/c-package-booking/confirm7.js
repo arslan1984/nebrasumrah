@@ -223,6 +223,12 @@ var rows = this.pax.map(function (p, i) {
                 '<input type="file" accept="image/*" multiple data-fileall style="display:none">' +
                 '<div class="ft"><div class="rv-s">' + this.pax.length + ' passenger(s) reserved &middot; <b>' + this.pax.filter(function (x) { return x.passport; }).length + ' of ' + this.pax.length + ' passports added</b>. <small style="color:#64748b">Reserved total ' + self.money(this.reservedTotal) + '</small></div><div class="tot">Total: ' + self.money(self.total()) + '</div><div style="display:flex;gap:8px">' + (this.corr() ? '' : '<button class="bg" data-act="save">Save and send passport later</button>') + '<button class="bt" data-act="reserve">' + (this.corr() ? 'Resubmit for review' : 'Submit for confirmation') + '</button></div></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
+            (function () { /* HKSTK249: the header cards stay just under the fixed top bar */
+                var bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } });
+                var $s = $r.find('.sum').css({position: 'sticky', zIndex: 30, background: bg, padding: '6px 0 6px', margin: '0 0 6px'});
+                var fit = function () { var t = 0; $('#header, #navbar, .navbar, .navbar-fixed-top, ul.navbar-nav').each(function () { var c = window.getComputedStyle(this), b = this.getBoundingClientRect(); if (c.position === 'fixed' && b.top <= 2 && b.bottom > 0 && b.width > 300) { t = Math.max(t, Math.round(b.bottom)); } }); $s.css('top', t + 'px'); };
+                fit(); setTimeout(fit, 400); setTimeout(fit, 1500); $(window).off('resize.hkstk').on('resize.hkstk', fit);
+            }());
             $r.find('[data-act="back"]').on('click', function () { window.location.hash = '#CPackageBooking/receipt/id=' + self.bid; });
                         $r.find('[data-agentq]').on('input change', function () { var v = String($(this).val() || '').trim().toUpperCase(), m = self.agents.filter(function (a) { return String(a.name || '').toUpperCase() === v; })[0]; self.agentId = m ? m.id : ''; $(this).removeClass('hk-bad'); });
             $r.find('[data-rmimg]').on('click', function () { self.collect(); var ix = $(this).data('rmimg'), old = self.pax[ix]; try { URL.revokeObjectURL(old.img); } catch (x) {} var nb = self.blank(); nb.room = old.room; self.pax[ix] = nb; self.draw(); }); /* removing the passport clears what was read from it */
