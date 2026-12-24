@@ -166,6 +166,12 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
             return {k: k, full: k.full, pay: pay, sar: Math.round(sar * 100) / 100, pkr: Math.max(0, Math.round((pay - sar * k.R) * 100) / 100)};
         },
         cost: function (x) { var o = this.own(x); return o ? o.pay : this.base(x); },
+        sortPax: function () { /* adults: men first, then women; then children; then infants (older reservations with a fixed gender per place keep their order) */
+            if (this.pax.some(function (p) { return p.slotSex; })) { return; }
+            var tr = {Adult: 0, Child: 1, Infant: 2}, sr = {M: 0, F: 1}, g = function (p) { return sr[p.sex] != null ? sr[p.sex] : 2; };
+            this.pax = this.pax.map(function (p, i) { return {p: p, i: i}; }).sort(function (x, y) { return ((tr[x.p.type] || 0) - (tr[y.p.type] || 0)) || (g(x.p) - g(y.p)) || (x.i - y.i); }).map(function (o) { return o.p; });
+        },
+
         seatN: function () { return this.pax.filter(function (x) { return !x.ownTicket; }).length; },
         split: function (x) {
             var o = this.own(x); if (o && !o.err) { return {pkr: o.pkr, sar: o.sar, price: o.pay}; }
@@ -327,6 +333,7 @@ var rows = this.pax.map(function (p, i) {
                     if (p.slotSex && d.sex && d.sex !== p.slotSex) { bad.push('Passenger ' + (idx + 1) + ': this passport is for a ' + gn(d.sex) + ' but this place was reserved as ' + gn(p.slotSex) + '.'); badI.push({i: idx, field: 'sex'}); }
                     if ((d.sex === 'M' && p.sharing === 'Female Sharing') || (d.sex === 'F' && p.sharing === 'Male Sharing')) { p.sharing = ''; }
                 });
+                if (!badI.length && !none.length) { var tch = idxs.map(function (i) { return self.pax[i]; }); self.sortPax(); idxs = tch.map(function (o) { return self.pax.indexOf(o); }); } /* HKSORT253 */
                 self.draw();
                 var bm = self.bedMsg(idxs);
                 if (badI.length) { X.markErrors(self.$el, badI); }
