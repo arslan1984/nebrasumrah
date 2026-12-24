@@ -14,8 +14,10 @@ define('custom:views/dashlets/sub-admin-dashboard', ['views/dashlets/abstract/ba
             Promise.all([
                 Espo.Ajax.getRequest('MyTeam/Data').catch(function (x) { if (x) { x.errorIsHandled = true; } return null; }),
                 Espo.Ajax.getRequest('CChangeRequest', {maxSize: 6, orderBy: 'createdAt', order: 'desc', select: 'name,status,action,targetLabel,targetName,createdAt'}).catch(function (x) { if (x) { x.errorIsHandled = true; } return null; }),
-                Espo.Ajax.getRequest('CChangeLog', {maxSize: 6, orderBy: 'createdAt', order: 'desc', select: 'name,action,targetType,targetName,createdAt'}).catch(function (x) { if (x) { x.errorIsHandled = true; } return null; })
-            ]).then(function (r) { this.paint({team: r[0], req: r[1], log: r[2]}); }.bind(this));
+                Espo.Ajax.getRequest('CChangeLog', {maxSize: 6, orderBy: 'createdAt', order: 'desc', select: 'name,action,targetType,targetName,createdAt'}).catch(function (x) { if (x) { x.errorIsHandled = true; } return null; }),
+                Espo.Ajax.getRequest('CPackageBooking', {maxSize: 1, select: 'id', where: [{type: 'isNull', attribute: 'seenAt'}]}).catch(function (x) { if (x) { x.errorIsHandled = true; } return null; }), /* HKSAD257 */
+                Espo.Ajax.getRequest('CPackageBooking', {maxSize: 1, select: 'id', where: [{type: 'equals', attribute: 'status', value: 'On Hold'}]}).catch(function (x) { if (x) { x.errorIsHandled = true; } return null; })
+            ]).then(function (r) { this.paint({team: r[0], req: r[1], log: r[2], nb: r[3], hold: r[4]}); }.bind(this));
         }
 
         fmtDate(s) {
@@ -87,6 +89,7 @@ define('custom:views/dashlets/sub-admin-dashboard', ['views/dashlets/abstract/ba
             el.html(css +
                 '<div class="sad-ban"><div><small>Welcome back</small><b>' + e(name) + '</b><em>' + e(d && d.team && d.team.level || 'Sub Admin') + ' &middot; ' + e(today) + '</em></div><div class="sad-gos">' +
                 go('fa-users-cog', 'My Team', 'MyTeam') + go('fa-receipt', 'Travel Vouchers', 'CHotelVoucher') + go('fa-calendar-check', 'Bookings', 'CBooking') + go('fa-passport', 'MOFA Groups', 'CMofaEntry/groups') + go('fa-chart-bar', 'Voucher Report', '?entryPoint=hotelVoucherReport') + go('fa-chart-line', 'Booking Report', '?entryPoint=bookingReport') + '</div></div>' +
+                ((d && ((d.nb && +d.nb.total) || (d.hold && +d.hold.total))) ? '<a href="#CPackageBooking" style="display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 14px;border-radius:10px;background:#fde8e8;border:1px solid #e11d2e;color:#b42323;font-weight:800;text-decoration:none"><span style="background:#e11d2e;color:#fff;border-radius:99px;min-width:22px;height:22px;line-height:22px;text-align:center;padding:0 6px">' + ((d.nb && +d.nb.total) || 0) + '</span> NEW PACKAGE BOOKING(S) FROM YOUR AGENTS' + ((d.hold && +d.hold.total) ? ' &middot; ' + (+d.hold.total) + ' ON HOLD' : '') + '<span style="margin-left:auto">OPEN &rsaquo;</span></a>' : '') +
                 '<div class="sad-tiles">' + tile('fa-user-tie', 'Agents', agents, 'travel agent logins', '') + tile('fa-user', 'Sub Agents', subs, 'under your agents', 'gold') +
                 tile('fa-check-circle', 'Active logins', on, 'can sign in now', 'green') + tile('fa-hourglass-half', 'Waiting for Admin', pend, off ? off + ' login(s) stopped' : 'approvals pending', off || pend ? 'red' : 'green') + '</div>' +
                 '<div class="sad-cols"><div><div class="sad-card"><div class="sad-hd">My team<a href="#MyTeam">View all &rsaquo;</a></div>' + rows + '</div></div>' +

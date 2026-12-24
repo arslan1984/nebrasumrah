@@ -117,7 +117,8 @@
         return ['AGENT', 'ag', 'agent'];
     }
 
-    function navLinks() { return document.querySelectorAll('#navbar a[href="#CPackageBooking"], .navbar a[href="#CPackageBooking"]'); }
+    function navLinks() { return document.querySelectorAll('#navbar a[href="#CPackageBooking"], .navbar a[href="#CPackageBooking"], .popover a[href="#CPackageBooking"], .dropdown-menu a[href="#CPackageBooking"]'); } /* HKBDG257 */
+    var lastGo = 0, navReady = function () { return navLinks().length || document.querySelector('#navbar, .navbar'); };
 
     function paint() {
         css();
@@ -129,7 +130,7 @@
         });
         var hdr = null;
         document.querySelectorAll('#navbar button, #navbar a, .navbar button, .navbar a').forEach(function (el) {
-            if (!hdr && el.getAttribute('href') !== '#CPackageBooking' && /^\s*Manage Packages\s*$/i.test(el.textContent.replace(/\d+\s*$/, ''))) { hdr = el; }
+            if (!hdr && el.getAttribute('href') !== '#CPackageBooking' && /^\s*(Manage|Umrah) Packages\s*$/i.test(el.textContent.replace(/\d+\s*$/, ''))) { hdr = el; }
         });
         document.querySelectorAll('.hk-bn-g').forEach(function (x) { if (!hdr || !hdr.contains(x)) { x.remove(); } });
         if (hdr) {
@@ -145,8 +146,8 @@
     }
 
     function refresh() {
-        if (busy || document.hidden || !window.Espo || !Espo.Ajax || !navLinks().length || !allowed()) { return; }
-        busy = true;
+        if (busy || document.hidden || !window.Espo || !Espo.Ajax || !navReady() || !allowed() || Date.now() - lastGo < 4000) { return; }
+        lastGo = Date.now(); busy = true;
         var a = Espo.Ajax.getRequest('CPackageBooking', {maxSize: 1, select: 'id', where: [{type: 'isNull', attribute: 'seenAt'}]}).then(function (r) { return (r && +r.total) || 0; }, function (x) { if (x) { x.errorIsHandled = true; } return 0; });
         var b = Espo.Ajax.getRequest('Lead', {maxSize: 1, select: 'id', where: [{type: 'isNull', attribute: 'seenAt'}, {type: 'startsWith', attribute: 'description', value: 'WEBSITE '}]}).then(function (r) { return (r && +r.total) || 0; }, function (x) { if (x) { x.errorIsHandled = true; } return 0; });
         Promise.all([a, b]).then(function (v) { count = v[0] + v[1]; paint(); }).then(function () { busy = false; });
@@ -278,5 +279,5 @@
     window.addEventListener('hashchange', function () { setTimeout(refresh, 800); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { refresh(); } });
     setTimeout(refresh, 3000);
-    new MutationObserver(function () { if (navLinks().length && !document.querySelector('.hk-bn')) { paint(); refresh(); } }).observe(document.documentElement, {childList: true, subtree: true});
+    new MutationObserver(function () { if (navReady() && !document.querySelector('.hk-bn')) { paint(); refresh(); } }).observe(document.documentElement, {childList: true, subtree: true});
 }());
