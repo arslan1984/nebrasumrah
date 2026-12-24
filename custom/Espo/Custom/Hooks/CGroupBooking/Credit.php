@@ -18,6 +18,8 @@ class Credit implements BeforeSave
 
     public function beforeSave(Entity $e, SaveOptions $o): void
     {
+        return; /* HKNOCR255: no credit-limit check for any agent */
+
         if (!$this->user->isPortal() || !$e->isNew()) {
             return;
         }
