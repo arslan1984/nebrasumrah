@@ -206,7 +206,12 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 '<h4>Passengers</h4><div class="card">' + rows +
                 '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>)</div><!-- HKSEAT237 --><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">Reserve</button></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
-            (function () { var nb = $('#navbar'), top = nb.length ? Math.round(nb.outerHeight()) : 44, bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } }); $r.find('.sum').css({position: 'sticky', top: top + 'px', zIndex: 30, background: bg, padding: '6px 0 6px', margin: '0 0 6px'}); }());
+            (function () { /* HKSTK247: the cards stay just under the fixed top bar, wherever it ends */
+                var bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } });
+                var $s = $r.find('.sum').css({position: 'sticky', zIndex: 30, background: bg, padding: '6px 0 6px', margin: '0 0 6px'});
+                var fit = function () { var t = 0; $('#header, #navbar, .navbar, .navbar-fixed-top, ul.navbar-nav').each(function () { var c = window.getComputedStyle(this), b = this.getBoundingClientRect(); if (c.position === 'fixed' && b.top <= 2 && b.bottom > 0 && b.width > 300) { t = Math.max(t, Math.round(b.bottom)); } }); $s.css('top', t + 'px'); };
+                fit(); setTimeout(fit, 400); setTimeout(fit, 1500); $(window).off('resize.hkstk').on('resize.hkstk', fit);
+            }());
             $r.find('[data-act="back"]').on('click', function () { window.location.hash = '#CPackage/live'; });
             $r.find('[data-agentq]').on('input change', function () { var v = String($(this).val() || '').trim().toUpperCase(), m = self.agents.filter(function (a) { return String(a.name || '').toUpperCase() === v; })[0]; self.agentId = m ? m.id : ''; $(this).removeClass('hk-bad'); });
             $r.find('[data-n]').on('click', function () { var t = $(this).data('n'), g = $(this).data('g'), d = parseInt($(this).data('d'), 10); self.n[t][g] = Math.max(0, self.n[t][g] + d); self.mk(); self.draw(); });
