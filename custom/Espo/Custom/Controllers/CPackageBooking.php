@@ -326,7 +326,7 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         $e = $this->staffUb((string) $request->getQueryParam('id'));
         $l = json_decode((string) $e->get('reviewLog'), true);
 
-        return ['depts' => $this->depts($e), 'names' => self::DEPTS, 'log' => is_array($l) ? $l : [], 'note' => (string) $e->get('reviewNote'), 'flowStatus' => $e->get('flowStatus'), 'canConfirm' => $this->canConfirmTravel(), 'mine' => $this->myLines(), 'isAdmin' => $this->user->isAdmin(), 'hold' => $this->holdLines($e)];
+        return ['depts' => $this->depts($e), 'names' => self::DEPTS, 'log' => is_array($l) ? $l : [], 'note' => (string) $e->get('reviewNote'), 'flowStatus' => $e->get('flowStatus'), 'canConfirm' => $this->canConfirmTravel(), 'mine' => $this->myLines(), 'isAdmin' => $this->user->isAdmin(), 'hold' => $this->holdLines($e), 'manual' => ($this->deptData($e)['hotel']['manual'] ?? [])]; /* HKMAN263 */
     }
 
     /** HKHOLD190: the space held in the Kurki for this UB, line by line */
