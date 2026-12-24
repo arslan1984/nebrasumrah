@@ -194,7 +194,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
             this.airLogo(g);
             var pkgCard = (function () {
                 var codes = rt.slice(); if (codes.length === 2 && (inb.length || /return|two/i.test(String(g.groupType || '')))) { codes.push(codes[0]); }
-                return '<div class="pk"><small>Package' + (nts ? '<span class="chip">' + nts + ' NIGHTS</span>' : '') + (visa ? '<span class="chip">VISA INCLUDED</span>' : '') + '</small><b>' + (codes.length > 1 ? codes.map(e).join('<i>&rarr;</i>') : e(g.name || g.route || '-')) + '</b>' +
+                return '<div class="pk"><small>Sector &amp; Travel Date' /* HKSEC252 */ + (visa ? '<span class="chip">VISA INCLUDED</span>' : '') + '</small><b>' + (codes.length > 1 ? codes.map(e).join('<i>&rarr;</i>') : e(g.name || g.route || '-')) + '</b>' +
                     '<em><u>DEPARTURE</u>' + e(self.fdate(g.departureDate)) + '</em>' + (rv ? '<em><u>RETURN</u>' + e(self.fdate(inb[0].depDate)) + '</em>' : '') + '</div>';
             }());
             var hn = function (n, d) { return e(hot(n, d)); }, mkN = parseInt(g.makkahNights, 10) || 0, mdN = parseInt(g.madinahNights, 10) || 0;
