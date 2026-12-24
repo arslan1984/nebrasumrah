@@ -45,7 +45,7 @@ define('custom:views/welcome/index', ['view'], function (Dep) {
             /* HKFAST105: the page and the pictures show first; the videos start one after the other afterwards, and are kept playing */
             var vids = $w.find('video').toArray(), alive = true, self = this;
 
-            var pre = null; if (pk) { setTimeout(function () { try { require(['custom:views/c-package/live9'], function () { if (window.hkPkPrefetch) { pre = window.hkPkPrefetch(); } }); } catch (e) {} }, 2500); }
+            var pre = null; if (pk && acl.checkScope('CPackageLot', 'read') && acl.checkScope('CFlight', 'read')) { /* HKWLC259: preload only when the person may read all of it, so staff never get an Access denied pop-up */ setTimeout(function () { try { require(['custom:views/c-package/live9'], function () { if (window.hkPkPrefetch) { pre = window.hkPkPrefetch(); } }); } catch (e) {} }, 2500); }
             var go = function (v) { if (!v.src) { v.src = v.getAttribute('data-src'); v.preload = 'auto'; } var p = v.play(); if (p && p.catch) { p.catch(function () {}); } };
             vids.forEach(function (v, i) {
                 v.addEventListener('playing', function () { v.classList.add('on'); });
