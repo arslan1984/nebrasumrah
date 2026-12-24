@@ -87,7 +87,7 @@ class SubAdminScope implements Filter
                 $or[] = ['agentId' => $agentIds];
             }
 
-            if ($agentNames && in_array($type, ['CHotelVoucher', 'CPackageBooking'], true)) {
+            if ($agentNames && in_array($type, ['CHotelVoucher'], true)) { /* HKSCP258: on a package booking agentName is read from the agent link (no join here), so it is matched by agentId above */
                 $or[] = ['agentName' => $agentNames];
             }
         }
