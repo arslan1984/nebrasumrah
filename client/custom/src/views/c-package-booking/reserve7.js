@@ -193,7 +193,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var kinds = [['Adult', 'Adults', '12 years and above'], ['Child', 'Children', '2 to 11 years'], ['Infant', 'Infants', 'under 2 years']];
             var rows = '<div class="rv-g">' + kinds.map(function (k) {
                 var pr = (self.pr[k[0]] || {})[self.room] || 0;
-                return '<div class="rv-r"><div><b>' + k[1] + '</b><small>' + k[2] + (k[0] === 'Child' ? self.kidTxt() : '') + '</small></div>' + [['M', '']].map(function (g) { return '<div class="rv-c"><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="-1"' + (self.n[k[0]][g[0]] < 1 ? ' disabled' : '') + '>&minus;</button><span>' + self.n[k[0]][g[0]] + '</span><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="1">+</button></div>'; }).join('') + '<div class="rv-p">' + (pr ? pk(pr) + ' each' : '<em>no price for this room</em>') + '</div></div>';
+                return '<div class="rv-r"><div><b>' + k[1] + '</b><small>' + k[2] + (k[0] === 'Child' ? self.kidTxt() : '') + '</small></div>' + [['M', '']].map(function (g) { return '<div class="rv-c"><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="-1"' + (self.n[k[0]][g[0]] < 1 ? ' disabled' : '') + '>&minus;</button><span>' + self.n[k[0]][g[0]] + '</span><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="1">+</button></div>'; }).join('') + '<div class="rv-p">' + (k[0] === 'Child' && self.kids.length ? self.kidPr(pk) : (pr ? pk(pr) + ' each' : '<em>no price for this room</em>')) + '</div></div>';
             }).join('') + '</div>' +
                 '<div class="rv-room"><span class="hkp-lbl">Room type</span><select data-room>' + rooms.map(function (m) { return '<option' + (m === self.room ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' + (this.room === 'Sharing' ? '<span class="hkp-lbl" style="margin-left:18px">Sharing type</span><select data-share><option value="">- Select -</option><option value="Gender"' + (this.share === 'Gender' ? ' selected' : '') + '>Gender Sharing</option><option value="Family"' + (this.share === 'Family' ? ' selected' : '') + '>Family Sharing</option></select>' : '') + '</div>' +
                 '<div class="rv-note"><i class="fas fa-info-circle"></i> No passports or personal details are needed now. After you reserve, use <b>Confirm Reservation</b> to add each passenger.</div>';
@@ -275,6 +275,13 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
         },
 
         restart: function () { this.pax = [this.blank()]; if (!this.locked) { this.agentId = ''; } this.method = 'Cash'; this.draw(); },
+
+        kidPr: function (pk) { /* HKKPR269: the Children price follows the bed choice: with a bed = the adult price, without = the child price */
+            var ad = (this.pr.Adult || {})[this.room] || 0, ch = (this.pr.Child || {})[this.room] || 0, w = this.kids.filter(function (z) { return z === 'With'; }).length, o = this.kids.length - w;
+            if (w && !o) { return pk(ad || ch) + ' each'; }
+            if (o && !w) { return pk(ch) + ' each'; }
+            return pk(ad || ch) + ' With Bed<br>' + pk(ch) + ' Without Bed';
+        },
 
         kidTxt: function () { var w = this.kids.filter(function (z) { return z === 'With'; }).length, o = this.kids.length - w; return (w ? ' \u00b7 ' + w + ' With Bed' : '') + (o ? ' \u00b7 ' + o + ' Without Bed' : ''); },
 
