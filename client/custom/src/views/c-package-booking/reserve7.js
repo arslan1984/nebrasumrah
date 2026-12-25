@@ -287,7 +287,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 
         askKid: function (g) { /* HKKID267: every child added is asked: with a bed (adult price) or without a bed (the package child price) */
             var self = this, nf = function (v) { return 'PKR ' + Math.round(v).toLocaleString('en-US'); }, ad = (this.pr.Adult || {})[this.room] || 0, ch = (this.pr.Child || {})[this.room] || 0, k = this.n.Child[g] + 1;
-            X.modal('<h3>Child ' + k + ': Please Choose</h3><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="With">CHILD WITH BED<small>Pays the adult price' + (ad ? ' \u00b7 ' + nf(ad) : '') + '</small></button><button data-v="Without">CHILD WITHOUT BED<small>Pays the child price' + (ch ? ' \u00b7 ' + nf(ch) : '') + '</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
+            X.modal('<h3>Child ' + k + ': Please Choose</h3><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="With">CHILD WITH BED<small>' + nf(ad || ch) + '</small><!-- HKKRT270 --></button><button data-v="Without">CHILD WITHOUT BED<small>' + nf(ch) + '</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
                 $o.find('[data-v]').on('click', function () { self.kids.push(String($(this).data('v'))); self.n.Child[g] += 1; close(); self.mk(); self.draw(); });
                 $o.find('[data-c]').on('click', function () { close(); });
             });
