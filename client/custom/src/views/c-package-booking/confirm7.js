@@ -67,7 +67,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
                 '.hk-bk .ft{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid #efe6c8}' +
                 '.hk-bk .tot{font-size:18px;font-weight:800;color:#0b2a5b}' +
                 '.hk-bk .sum div.pk b{font-size:18px;letter-spacing:.5px}.hk-bk .sum div.pk i{font-style:normal;color:#f3d98b;margin:0 6px}' +
-                '.hk-bk .sum em{display:block;font-style:normal;font-size:12px;color:#dbe6f7;margin-top:2px}.hk-bk .sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hk-bk .sum small{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hk-bk .sum div{padding:6px 12px;border-bottom-width:2px}.hk-bk .sum b{font-size:15px}.hk-bk .sum div.pk b{font-size:16px;letter-spacing:.3px}.hk-bk .sum em{font-size:12.5px;margin-top:0;line-height:1.45}.hk-bk .sum em u{text-decoration:none;display:inline-block;min-width:74px;font-size:10.5px;letter-spacing:.06em;color:#f3d98b}.hk-bk .sum .al{display:flex;align-items:center;gap:8px;margin-top:2px}.hk-bk .sum .al img{height:30px;max-width:64px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}.hk-bk .sum .big{font-size:20px}.hk-bk .sum .chip{margin:0}' +
+                '.hk-bk .sum em{display:block;font-style:normal;font-size:12px;color:#dbe6f7;margin-top:2px}.hk-bk .sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hk-bk .sum small{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hk-bk .sum div{padding:6px 12px;border-bottom-width:2px}.hk-bk .sum b{font-size:15px}.hk-bk .sum div.pk b{font-size:16px;letter-spacing:.3px}.hk-bk .sum em{font-size:12.5px;margin-top:0;line-height:1.45}.hk-bk .sum em .wd{display:inline-block;min-width:5.3em;text-align:right}.hk-bk .sum em u{text-decoration:none;display:inline-block;min-width:74px;font-size:10.5px;letter-spacing:.06em;color:#f3d98b}.hk-bk .sum .al{display:flex;align-items:center;gap:8px;margin-top:2px}.hk-bk .sum .al img{height:30px;max-width:64px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}.hk-bk .sum .big{font-size:20px}.hk-bk .sum .chip{margin:0}' +
                 '.hk-bk .chip{display:inline-block;background:rgba(243,217,139,.18);border:1px solid #d9b25f;color:#f3d98b;border-radius:10px;padding:0 8px;font-size:11px;font-weight:700;margin:4px 4px 0 0}' +
                 '.hk-bk .ht{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0}.hk-bk .ht>div{background:#fff;border:1px solid #e6dcc0;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:12px;color:#0b2a5b;font-weight:700;font-size:14px}' +
                 '.hk-bk .ht img{height:34px;width:auto;flex:none}.hk-bk .ht small{display:block;color:#b8862d;font-size:11px;letter-spacing:.6px}.hk-bk .ht em{font-style:normal;font-weight:600;color:#64748b;font-size:12px;margin-left:6px}' +
@@ -201,7 +201,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
             var pkgCard = (function () {
                 var codes = rt.slice(); if (codes.length === 2 && (inb.length || /return|two/i.test(String(g.groupType || '')))) { codes.push(codes[0]); }
                 return '<div class="pk"><small>Sector &amp; Travel Date' /* HKSEC252 */ + (visa ? '<span class="chip">VISA INCLUDED</span>' : '') + '</small><b>' + (codes.length > 1 ? codes.map(e).join('<i>&rarr;</i>') : e(g.name || g.route || '-')) + '</b>' +
-                    '<em><u>DEPARTURE</u>' + e(self.fdate(g.departureDate)) + '</em>' + (rv ? '<em><u>RETURN</u>' + e(self.fdate(inb[0].depDate)) + '</em>' : '') + '</div>';
+                    '<em><u>DEPARTURE</u>' + self.fdateH(g.departureDate) + '</em>' + (rv ? '<em><u>RETURN</u>' + self.fdateH(inb[0].depDate) + '</em>' : '') + '</div>';
             }());
             var hn = function (n, d) { return e(hot(n, d)); }, mkN = parseInt(g.makkahNights, 10) || 0, mdN = parseInt(g.madinahNights, 10) || 0;
 var rows = this.pax.map(function (p, i) {
@@ -277,6 +277,7 @@ var rows = this.pax.map(function (p, i) {
 
         paxHead: function () { return String(this.pax.length); },
 
+        fdateH: function (v) { /* HKPIPE265: weekday in a fixed column so the | and the dates line up */ var t = this.fdate(v), q = String(t).split(' | '), x = function (z) { return String(z).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }; return q.length === 2 ? '<span class="wd">' + x(q[0]) + '</span> | ' + x(q[1]) : x(t); },
         fdate: function (v) { /* any date text -> Wednesday 23 December 2026 */
             v = String(v || '').trim(); var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v), d, mo, y;
             if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; } else { m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/.exec(v); if (!m) { return v; } d = +m[1]; mo = +m[2]; y = +m[3]; }
