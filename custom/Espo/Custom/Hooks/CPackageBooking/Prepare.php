@@ -94,6 +94,11 @@ class Prepare implements BeforeSave
                 $pax[$i]['sharing'] = $p['sharing'];
             }
 
+            /* HKKID267: a child is reserved with a bed (adult price) or without a bed (child price) */
+            if ($t === 'Child' && in_array($p['childBed'] ?? '', ['With', 'Without'], true)) {
+                $pax[$i]['childBed'] = $p['childBed'];
+            }
+
             /* HKFLOW158: the gender of the place is chosen at the reservation too */
             if (in_array($p['sex'] ?? '', ['M', 'F'], true)) {
                 $pax[$i]['slotSex'] = $p['sex'];
@@ -311,12 +316,17 @@ class Prepare implements BeforeSave
                     $pax[$i]['type'] = $t;
                 }
             }
-            $pax[$i]['bed'] = $t === 'Infant' ? 'No' : 'Yes';
+            $kidWith = $t === 'Child' && ($p['childBed'] ?? '') === 'With'; /* HKKID267 */
+            $pax[$i]['bed'] = ($t === 'Infant' || ($t === 'Child' && ($p['childBed'] ?? '') === 'Without')) ? 'No' : 'Yes';
+
+            if ($t !== 'Child') {
+                unset($pax[$i]['childBed']);
+            }
 
             if ($t === 'Infant') {
                 $price = $min['infant'] ?? 0.0;
             } else {
-                $price = $min[($t === 'Child' ? 'child' : 'adult') . $room] ?? ($min['adult' . $room] ?? 0.0);
+                $price = $min[($t === 'Child' && !$kidWith ? 'child' : 'adult') . $room] ?? ($min['adult' . $room] ?? 0.0);
             }
 
             if ($price <= 0) {
@@ -372,7 +382,7 @@ class Prepare implements BeforeSave
                 $sar = 0.0;
 
                 if ($roe > 0) {
-                    $pre = $t === 'Child' ? 'child' : 'adult';
+                    $pre = ($t === 'Child' && !$kidWith) ? 'child' : 'adult';
                     $sar = $t === 'Infant'
                         ? (float) $pkg->get('infantVisa')
                         : (float) $pkg->get($pre . 'Visa') + (float) $pkg->get($pre . 'Mk' . $room) + (float) $pkg->get($pre . 'Md' . $room) + (float) $pkg->get($pre . 'MkZiarat') + (float) $pkg->get($pre . 'MdZiarat');
@@ -433,7 +443,7 @@ class Prepare implements BeforeSave
     {
         $this->ownerCheck($e);
         $pax = $this->slots($e);
-        $keep = ['type', 'room', 'givenName', 'surname', 'name', 'passport', 'passportExpiry', 'dob', 'sex', 'scan', 'ownTicket', 'ownVisa'];
+        $keep = ['type', 'room', 'givenName', 'surname', 'name', 'passport', 'passportExpiry', 'dob', 'sex', 'scan', 'ownTicket', 'ownVisa', 'childBed'];
 
         $old = json_decode((string) $e->getFetched('passengers'), true);
         $old = is_array($old) ? array_values($old) : [];
@@ -443,6 +453,10 @@ class Prepare implements BeforeSave
 
             if (!empty($old[$i]['sharing'])) {
                 $pax[$i]['sharing'] = $old[$i]['sharing']; /* HKSHARE238 fixed by the reservation */
+            }
+
+            if (!empty($old[$i]['childBed'])) {
+                $pax[$i]['childBed'] = $old[$i]['childBed']; /* HKKID267 */
             }
 
             /* the type and the gender of a place are fixed by the reservation */
@@ -475,6 +489,10 @@ class Prepare implements BeforeSave
 
             if (!empty($old[$i]['sharing'])) {
                 $pax[$i]['sharing'] = $old[$i]['sharing']; /* HKSHARE238 */
+            }
+
+            if (!empty($old[$i]['childBed'])) {
+                $pax[$i]['childBed'] = $old[$i]['childBed']; /* HKKID267 fixed by the reservation: the client cannot change it */
             }
             $dob = (string) ($p['dob'] ?? '');
             $t = null;

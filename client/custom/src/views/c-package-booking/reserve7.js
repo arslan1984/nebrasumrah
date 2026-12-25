@@ -27,7 +27,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
 
         setup: function () {
             this.gid = this.options.id;
-            this.n = {Adult: {M: 0, F: 0}, Child: {M: 0, F: 0}, Infant: {M: 0, F: 0}}; this.room = 'Quad'; try { var hr = window.HKROOM; window.HKROOM = null; if (hr && String(hr.id) === String(this.gid) && Date.now() - hr.t < 60000 && /^(Sharing|Quad|Triple|Double|Quint)$/.test(hr.room)) { this.room = hr.room; } } catch (e) {} this.pax = [];
+            this.kids = []; /* HKKID267 */ this.n = {Adult: {M: 0, F: 0}, Child: {M: 0, F: 0}, Infant: {M: 0, F: 0}}; this.room = 'Quad'; try { var hr = window.HKROOM; window.HKROOM = null; if (hr && String(hr.id) === String(this.gid) && Date.now() - hr.t < 60000 && /^(Sharing|Quad|Triple|Double|Quint)$/.test(hr.room)) { this.room = hr.room; } } catch (e) {} this.pax = [];
             this.agentId = ''; this.locked = false; this.method = 'Cash'; this.share = ''; this.askedShare = false; this.mk(); /* HKSHARE238 */
         },
 
@@ -101,7 +101,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
             Espo.Ajax.getRequest('CFlight/' + g.airlineId).then(function (f) { self.logo = (f && f.logoId) || ''; self.draw(); }).catch(function () {});
         },
 
-        mk: function () { var a = []; var self = this; ['Adult', 'Child', 'Infant'].forEach(function (t) { ['M', 'F'].forEach(function (g) { for (var i = 0; i < self.n[t][g]; i++) { a.push({type: t, room: self.room, sex: '', sharing: self.room === 'Sharing' ? self.share : ''}); } }); }); this.pax = a; },
+        mk: function () { var a = []; var self = this; ['Adult', 'Child', 'Infant'].forEach(function (t) { ['M', 'F'].forEach(function (g) { for (var i = 0; i < self.n[t][g]; i++) { a.push({type: t, room: self.room, sex: '', sharing: self.room === 'Sharing' ? self.share : '', childBed: t === 'Child' ? (self.kids[a.filter(function (z) { return z.type === 'Child'; }).length] || '') : ''}); } }); }); this.pax = a; },
 
         load: function () {
             Promise.all([
@@ -139,7 +139,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
             }.bind(this));
         },
 
-        base: function (x) { return (this.pr[x.type] || {})[x.room] || 0; },
+        base: function (x) { var t = x.type === 'Child' && x.childBed === 'With' && ((this.pr.Adult || {})[x.room] > 0) ? 'Adult' : x.type; return (this.pr[t] || {})[x.room] || 0; }, /* HKKID267: a child with a bed pays the adult price */
         /* HKOWN145: what the price lists say each part of the package is worth for this passenger (amounts to take off for an own ticket / own visa) */
         ownCalc: function (x) {
             var oq = this.oq || {}, pt = (oq.parts || {})[x.type], c = pt && (x.type === 'Infant' ? pt.Sharing : pt[x.room]), full = this.base(x), R = oq.rate || 75;
@@ -193,7 +193,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var kinds = [['Adult', 'Adults', '12 years and above'], ['Child', 'Children', '2 to 11 years'], ['Infant', 'Infants', 'under 2 years']];
             var rows = '<div class="rv-g">' + kinds.map(function (k) {
                 var pr = (self.pr[k[0]] || {})[self.room] || 0;
-                return '<div class="rv-r"><div><b>' + k[1] + '</b><small>' + k[2] + '</small></div>' + [['M', '']].map(function (g) { return '<div class="rv-c"><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="-1"' + (self.n[k[0]][g[0]] < 1 ? ' disabled' : '') + '>&minus;</button><span>' + self.n[k[0]][g[0]] + '</span><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="1">+</button></div>'; }).join('') + '<div class="rv-p">' + (pr ? pk(pr) + ' each' : '<em>no price for this room</em>') + '</div></div>';
+                return '<div class="rv-r"><div><b>' + k[1] + '</b><small>' + k[2] + (k[0] === 'Child' ? self.kidTxt() : '') + '</small></div>' + [['M', '']].map(function (g) { return '<div class="rv-c"><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="-1"' + (self.n[k[0]][g[0]] < 1 ? ' disabled' : '') + '>&minus;</button><span>' + self.n[k[0]][g[0]] + '</span><button type="button" data-n="' + k[0] + '" data-g="' + g[0] + '" data-d="1">+</button></div>'; }).join('') + '<div class="rv-p">' + (pr ? pk(pr) + ' each' : '<em>no price for this room</em>') + '</div></div>';
             }).join('') + '</div>' +
                 '<div class="rv-room"><span class="hkp-lbl">Room type</span><select data-room>' + rooms.map(function (m) { return '<option' + (m === self.room ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' + (this.room === 'Sharing' ? '<span class="hkp-lbl" style="margin-left:18px">Sharing type</span><select data-share><option value="">- Select -</option><option value="Gender"' + (this.share === 'Gender' ? ' selected' : '') + '>Gender Sharing</option><option value="Family"' + (this.share === 'Family' ? ' selected' : '') + '>Family Sharing</option></select>' : '') + '</div>' +
                 '<div class="rv-note"><i class="fas fa-info-circle"></i> No passports or personal details are needed now. After you reserve, use <b>Confirm Reservation</b> to add each passenger.</div>';
@@ -215,7 +215,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             }());
             $r.find('[data-act="back"]').on('click', function () { window.location.hash = '#CPackage/live'; });
             $r.find('[data-agentq]').on('input change', function () { var v = String($(this).val() || '').trim().toUpperCase(), m = self.agents.filter(function (a) { return String(a.name || '').toUpperCase() === v; })[0]; self.agentId = m ? m.id : ''; $(this).removeClass('hk-bad'); });
-            $r.find('[data-n]').on('click', function () { var t = $(this).data('n'), g = $(this).data('g'), d = parseInt($(this).data('d'), 10); self.n[t][g] = Math.max(0, self.n[t][g] + d); self.mk(); self.draw(); });
+            $r.find('[data-n]').on('click', function () { var t = $(this).data('n'), g = $(this).data('g'), d = parseInt($(this).data('d'), 10); if (t === 'Child' && d > 0) { self.askKid(g); return; } if (t === 'Child' && d < 0) { self.kids.pop(); } self.n[t][g] = Math.max(0, self.n[t][g] + d); self.mk(); self.draw(); });
             $r.find('[data-room]').on('change', function () { self.room = $(this).val(); if (self.room === 'Sharing' && !self.share) { self.askedShare = false; } self.mk(); self.draw(); });
             $r.find('[data-share]').on('change', function () { self.share = String($(this).val() || ''); self.mk(); self.draw(); });
             if (this.room === 'Sharing' && !this.share && !this.askedShare) { this.askedShare = true; setTimeout(function () { self.askShare(); }, 0); }
@@ -276,6 +276,16 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 
         restart: function () { this.pax = [this.blank()]; if (!this.locked) { this.agentId = ''; } this.method = 'Cash'; this.draw(); },
 
+        kidTxt: function () { var w = this.kids.filter(function (z) { return z === 'With'; }).length, o = this.kids.length - w; return (w ? ' \u00b7 ' + w + ' With Bed' : '') + (o ? ' \u00b7 ' + o + ' Without Bed' : ''); },
+
+        askKid: function (g) { /* HKKID267: every child added is asked: with a bed (adult price) or without a bed (the package child price) */
+            var self = this, nf = function (v) { return 'PKR ' + Math.round(v).toLocaleString('en-US'); }, ad = (this.pr.Adult || {})[this.room] || 0, ch = (this.pr.Child || {})[this.room] || 0, k = this.n.Child[g] + 1;
+            X.modal('<h3>Child ' + k + ': Please Choose</h3><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="With">CHILD WITH BED<small>Pays the adult price' + (ad ? ' \u00b7 ' + nf(ad) : '') + '</small></button><button data-v="Without">CHILD WITHOUT BED<small>Pays the child price' + (ch ? ' \u00b7 ' + nf(ch) : '') + '</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
+                $o.find('[data-v]').on('click', function () { self.kids.push(String($(this).data('v'))); self.n.Child[g] += 1; close(); self.mk(); self.draw(); });
+                $o.find('[data-c]').on('click', function () { close(); });
+            });
+        },
+
         askShare: function () {
             var self = this;
             X.modal('<h3>Please choose the sharing type</h3><!-- HKSHP244 --><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="Gender">GENDER SHARING<small>Men with Men, Women with Women</small></button><button data-v="Family">FAMILY SHARING<small>Family with Family</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
@@ -298,7 +308,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             Espo.Ui.notify('Reserving...');
             Espo.Ajax.postRequest('CPackageBooking', {
                 agentId: this.agentId, agentName: agent ? agent.name : '', packageId: this.gid, packageName: this.group.name,
-                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || ''}; })), seats: this.pax.length,
+                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length,
             }).then(function (b) {
                 Espo.Ui.notify(false);
                 window.HKPK = null; Espo.Ui.success('On hold. UR# ' + b.name);
