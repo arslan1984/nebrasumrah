@@ -335,7 +335,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var h = '<div class="rv-g">' + ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return (S.rooms[r] || 0) > 0; }).map(function (r) {
                 var n = S.rooms[r], pr = (self.pr.Adult || {})[r] || 0;
                 return line(n + ' ' + r.toUpperCase() + (r === 'Sharing' ? ' SEAT' : ' ROOM') + (n > 1 ? 'S' : ''), (n * self.tbaSize[r]) + ' seats', pr ? pk(pr) + ' each' : '<em>no price</em>');
-            }).join('') + line(self.pax.length + ' SEATS HELD', 'adults, children and infants are chosen on the UR, when you add the passengers with their passports', '') + '</div>' +
+            }).join('') + line(cnt('Adult') + ' ADULTS &middot; ' + cnt('Child') + ' CHILDREN &middot; ' + cnt('Infant') + ' INFANTS', 'passengers are added later, with passports', '') + '</div>' +
                 '<div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>' +
                 '<div class="rv-note"><i class="fas fa-info-circle"></i> One group, one package: every room is on the same flight and hotel. For a different flight or hotel make a separate TBA group. Add each passenger later, room by room.</div>';
             return h;
@@ -376,7 +376,12 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             }).then(function (b) {
                 Espo.Ui.notify(false);
                 window.HKPK = null; Espo.Ui.success('On hold. UR# ' + b.name);
-                self._pf = null; window.HKTBASNAP = null; window.HKTBASNAPP = null; window.location.hash = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id;
+                self._pf = null; window.HKTBASNAP = null; window.HKTBASNAPP = null; var go = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id;
+                if (!self.tba) { window.location.hash = go; return; }
+                X.modal('<h3>Seats held</h3><p>UR# <b>' + b.name + '</b> is on hold with the package PDF attached. What next?</p><div class="hkp-act"><button class="hkp-g" data-more>Hold more seats<small style="display:block;font-weight:400">another hotel or package</small></button><button class="hkp-b" data-add>Add passengers</button></div>', function ($o, close) {
+                    $o.find('[data-more]').on('click', function () { close(); window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
+                    $o.find('[data-add]').on('click', function () { close(); window.location.hash = go; });
+                }); /* HKTBA284 */
             }, function (xhr) {
                 Espo.Ui.notify(false);
                 var m = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-Status-Reason') : '';
@@ -395,3 +400,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKTBA280 */
 
 /* HKTBA281 */
+
+/* HKTBA284 */
