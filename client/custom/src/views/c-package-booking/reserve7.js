@@ -102,7 +102,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
             Espo.Ajax.getRequest('CFlight/' + g.airlineId).then(function (f) { self.logo = (f && f.logoId) || ''; self.draw(); }).catch(function () {});
         },
 
-        mk: function () { var a = []; var self = this; ['Adult', 'Child', 'Infant'].forEach(function (t) { ['M', 'F'].forEach(function (g) { for (var i = 0; i < self.n[t][g]; i++) { a.push({type: t, room: self.room, sex: '', sharing: self.room === 'Sharing' ? self.share : '', childBed: t === 'Child' ? (self.kids[a.filter(function (z) { return z.type === 'Child'; }).length] || '') : ''}); } }); }); this.pax = a; },
+        mk: function () { if (this.tba) { return this.tbaMk(); } var a = []; var self = this; ['Adult', 'Child', 'Infant'].forEach(function (t) { ['M', 'F'].forEach(function (g) { for (var i = 0; i < self.n[t][g]; i++) { a.push({type: t, room: self.room, sex: '', sharing: self.room === 'Sharing' ? self.share : '', childBed: t === 'Child' ? (self.kids[a.filter(function (z) { return z.type === 'Child'; }).length] || '') : ''}); } }); }); this.pax = a; },
 
         load: function () {
             Promise.all([
@@ -198,10 +198,11 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             }).join('') + '</div>' +
                 '<div class="rv-room"><span class="hkp-lbl">Room type</span><select data-room>' + rooms.map(function (m) { return '<option' + (m === self.room ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' + (this.room === 'Sharing' ? '<span class="hkp-lbl" style="margin-left:18px">Sharing type</span><select data-share><option value="">- Select -</option><option value="Gender"' + (this.share === 'Gender' ? ' selected' : '') + '>Gender Sharing</option><option value="Family"' + (this.share === 'Family' ? ' selected' : '') + '>Family Sharing</option></select>' : '') + '</div>' +
                 '<div class="rv-note"><i class="fas fa-info-circle"></i> No passports or personal details are needed now. After you reserve, use <b>Confirm Reservation</b> to add each passenger.</div>';
+            if (this.tba) { if (!this.lines) { this.tbaMk(); } rows = this.tbaRows(); } /* HKTBA277 */
             var agentBox = this.locked ? '<div class="lk"><i class="fas fa-user-tie"></i> ' + e(this.agents[0].name) + ' <span>Your account</span></div>' :
                 '<input data-agent="1" data-agentq list="hk-ag-l" placeholder="Type to search the agent..." autocomplete="off" value="' + e((this.agents.filter(function (a) { return a.id === self.agentId; })[0] || {}).name || '') + '"><datalist id="hk-ag-l">' + this.agents.map(function (a) { return '<option value="' + e(a.name) + '"></option>'; }).join('') + '</datalist>';
             var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> Back to Umrah Packages</span><h4>' + (this.tba ? 'Hold Seats (TBA Group)' : 'Reserve Package') + '</h4>' +
-                '<div class="sum">' + pkgCard + '<div><small>Airline' + (g.pnr ? ' / PNR' : '') + '</small><span class="al">' + (self.logo ? '<img alt="" src="?entryPoint=image&id=' + e(self.logo) + '">' : '') + '<b>' + e(g.airlineName || '-') + (g.pnr ? ' / ' + e(g.pnr) : '') + '</b></span></div><div><small>Package &amp; room type</small><b>' + (nts ? nts + ' NIGHTS' : '') + (nts ? ' &middot; ' : '') + e(String(this.room).toUpperCase()) + (this.room === 'Sharing' && this.share ? ' &middot; ' + (this.share === 'Gender' ? 'GENDER' : 'FAMILY') : '') + '</b></div><div><small>Price per person</small><b class="big">' + (isFinite(lowest) ? pk(lowest) : '-') + '</b></div></div>' +
+                '<div class="sum">' + pkgCard + '<div><small>Airline' + (g.pnr ? ' / PNR' : '') + '</small><span class="al">' + (self.logo ? '<img alt="" src="?entryPoint=image&id=' + e(self.logo) + '">' : '') + '<b>' + e(g.airlineName || '-') + (g.pnr ? ' / ' + e(g.pnr) : '') + '</b></span></div><div><small>Package &amp; room type</small><b>' + (nts ? nts + ' NIGHTS' : '') + (nts ? ' &middot; ' : '') + e(this.tba ? this.tbaSum() : String(this.room).toUpperCase()) + (this.room === 'Sharing' && this.share ? ' &middot; ' + (this.share === 'Gender' ? 'GENDER' : 'FAMILY') : '') + '</b></div><div><small>Price per person</small><b class="big">' + (isFinite(lowest) ? pk(lowest) : '-') + '</b></div></div>' +
                 '<div class="ht"><div><img alt="" src="' + LGK + '"><span><small>MAKKAH' + (mkN ? ' &middot; ' + mkN + ' NIGHTS' : '') + '</small>' + hn(g.makkahHotel, g.makkahDistance) + '</span></div><div><img alt="" src="' + LGM + '"><span><small>MADINAH' + (mdN ? ' &middot; ' + mdN + ' NIGHTS' : '') + '</small>' + hn(g.madinahHotel, g.madinahDistance) + '</span></div></div>' +
                 '<div class="fl">' + sector + '</div>' +
                 (this.locked ? '' : '<h4>Agent</h4><div class="card"><label>Travel Agent</label>' + agentBox + '</div>') +
@@ -209,6 +210,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 '<h4>Passengers</h4><div class="card">' + rows +
                 '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>)</div><!-- HKSEAT237 --><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">' + (this.tba ? 'Hold Seats' : 'Reserve') + '</button></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
+            if (this.tba) { $r.find('.rv-s').html('Seats held <b>' + this.pax.length + '</b> &nbsp;(' + e(this.tbaSum()) + ')'); }
             (function () { /* HKSTK247: the cards stay just under the fixed top bar, wherever it ends */
                 var bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } });
                 var $s = $r.find('.sum').css({position: 'sticky', zIndex: 30, background: bg, padding: '6px 0 6px', margin: '0 0 6px'});
@@ -221,6 +223,10 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             $r.find('[data-room]').on('change', function () { self.room = $(this).val(); if (self.room === 'Sharing' && !self.share) { self.askedShare = false; } self.mk(); self.draw(); });
             $r.find('[data-share]').on('change', function () { self.share = String($(this).val() || ''); self.mk(); self.draw(); });
             if (this.room === 'Sharing' && !this.share && !this.askedShare) { this.askedShare = true; setTimeout(function () { self.askShare(); }, 0); }
+            $r.find('[data-tl-room]').on('change', function () { self.lines[+$(this).data('tl-room')].room = $(this).val(); self.mk(); self.draw(); });
+            $r.find('[data-tl-n]').on('click', function () { var l = self.lines[+$(this).data('tl-n')]; l.rooms = Math.max(0, l.rooms + parseInt($(this).data('d'), 10)); self.mk(); self.draw(); });
+            $r.find('[data-tl-del]').on('click', function () { self.lines.splice(+$(this).data('tl-del'), 1); self.mk(); self.draw(); });
+            $r.find('[data-tl-add]').on('click', function () { var u = self.lines.map(function (l) { return l.room; }), n = self.tbaOpts().filter(function (m) { return u.indexOf(m) < 0; })[0]; if (n) { self.lines.push({room: n, rooms: 1}); self.mk(); self.draw(); } });
             $r.find('[data-act="reserve"]').on('click', function () { self.reserve(); });
         },
 
@@ -303,6 +309,30 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             });
         },
 
+        /* HKTBA277: a TBA group can hold several room types (e.g. 8 Quad + 6 Triple + 2 Double) on the same package */
+        tbaSize: {Double: 2, Triple: 3, Quad: 4},
+        tbaOpts: function () { var self = this; return ['Double', 'Triple', 'Quad'].filter(function (m) { return (self.pr.Adult || {})[m]; }); },
+        tbaMk: function () {
+            var self = this, a = [];
+            if (!this.lines) { this.lines = [{room: this.tbaSize[this.room] ? this.room : 'Quad', rooms: 1}]; }
+            this.lines.forEach(function (l) { for (var i = 0; i < l.rooms * self.tbaSize[l.room]; i++) { a.push({type: 'Adult', room: l.room, sex: '', sharing: '', childBed: ''}); } });
+            this.pax = a; this.room = this.lines.length ? this.lines[0].room : this.room;
+        },
+        tbaSum: function () { return (this.lines || []).map(function (l) { return l.rooms + ' ' + String(l.room).toUpperCase(); }).join(' + '); },
+        tbaRows: function () {
+            var self = this, pk = function (v) { return 'PKR ' + Math.round(v).toLocaleString('en-US'); }, used = this.lines.map(function (l) { return l.room; }), opts = this.tbaOpts();
+            var h = '<div class="rv-g">' + this.lines.map(function (l, i) {
+                var sz = self.tbaSize[l.room], pr = (self.pr.Adult || {})[l.room] || 0;
+                return '<div class="rv-r" style="grid-template-columns:150px 1fr auto auto"><div><select data-tl-room="' + i + '">' + opts.map(function (m) { return '<option' + (m === l.room ? ' selected' : '') + (m !== l.room && used.indexOf(m) > -1 ? ' disabled' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+                    '<div class="rv-c"><button type="button" data-tl-n="' + i + '" data-d="-1"' + (l.rooms < 1 ? ' disabled' : '') + '>&minus;</button><span>' + l.rooms + '</span><button type="button" data-tl-n="' + i + '" data-d="1">+</button><small style="margin-left:8px">room(s) = <b>' + (l.rooms * sz) + '</b> seats</small></div>' +
+                    '<div class="rv-p">' + (pr ? pk(pr) + ' each' : '<em>no price</em>') + '</div>' +
+                    (self.lines.length > 1 ? '<div><button type="button" class="hkp-g" data-tl-del="' + i + '" title="Remove this room line">&times;</button></div>' : '<div></div>') + '</div>';
+            }).join('') + '</div>' +
+                (used.length < opts.length ? '<div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-add="1">+ Add another room type</button></div>' : '') +
+                '<div class="rv-note"><i class="fas fa-info-circle"></i> One group, one package: every room line below is on the same flight and hotel. For a different flight or hotel make a separate TBA group. No passports are needed now: add each passenger later, room by room.</div>';
+            return h;
+        },
+
         tbaProof: function () {
             var self = this;
             return Promise.resolve(window.HKTBASNAPP).then(function () {
@@ -321,7 +351,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             else if (this.pax.some(function (x) { return !self.cost(x); })) { msg = 'No price is set for this passenger type in this room. Choose another room.'; }
             else if (this.pax.length > this.avail) { msg = 'Only ' + this.avail + ' seat(s) are available.'; }
             /* HKROOMCAP204: a Double / Triple / Quad room must be filled (adults + children in multiples of the room size) */
-            else if ({Double: 2, Triple: 3, Quad: 4}[this.room] && (function () { var n = self.pax.filter(function (x) { return x.type !== 'Infant'; }).length, c = {Double: 2, Triple: 3, Quad: 4}[self.room]; if (n % c) { msg = self.room + ' rooms hold ' + c + ' people: you chose ' + n + '. Add ' + (c - n % c) + ' more passenger(s) or choose another room type.'; return true; } return false; })()) { }
+            else if (!this.tba && {Double: 2, Triple: 3, Quad: 4}[this.room] && (function () { var n = self.pax.filter(function (x) { return x.type !== 'Infant'; }).length, c = {Double: 2, Triple: 3, Quad: 4}[self.room]; if (n % c) { msg = self.room + ' rooms hold ' + c + ' people: you chose ' + n + '. Add ' + (c - n % c) + ' more passenger(s) or choose another room type.'; return true; } return false; })()) { }
             if (msg) { X.info('Check the reservation', msg); return; }
             var agent = this.agents.filter(function (a) { return a.id === this.agentId; }.bind(this))[0];
             if (this.tba && !this._pf && window.HKTBASNAPP) { /* HKTBA275: the proof PDF of the screen the agent picked from goes with the hold */
@@ -345,3 +375,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
         },
     });
 });
+
+/* HKTBA277 */
