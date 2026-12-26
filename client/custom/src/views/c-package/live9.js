@@ -558,7 +558,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 var beds = function () { return rooms.reduce(function (a, r) { return a + st.rooms[r] * size[r]; }, 0); };
                 var stp = function (k, key, v) { return '<button type="button" class="hkp-g" data-s="' + k + '" data-k="' + key + '" data-d="-1" style="min-width:34px">&minus;</button><b style="display:inline-block;min-width:34px;text-align:center;font-size:16px">' + v + '</b><button type="button" class="hkp-g" data-s="' + k + '" data-k="' + key + '" data-d="1" style="min-width:34px">+</button>'; };
                 var row = function (t, sub, ctl) { return '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #e8dfc8"><div><b>' + t + '</b><small style="display:block;color:#6b6b6b">' + sub + '</small></div><div style="white-space:nowrap">' + ctl + '</div></div>'; };
-                X.modal('<div data-tq></div>', function ($o, close) {
+                X.css(); /* HKTBA283: the pop-up styles are loaded here, so the pop-up shows on a fresh login too */ X.modal('<div data-tq></div>', function ($o, close) {
                     var paint = function () {
                         var b = beds(), ad = b - st.child, ok = b > 0;
                         $o.find('[data-tq]').html('<h3>Hold seats for this group</h3><p style="margin:0 0 8px">How many seats of each room type? Adults, children and infants are chosen on the UR when you add the passengers.</p>' +
@@ -668,3 +668,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKTBA281 */
 
 /* HKTBA282 */
+
+/* HKTBA283 */
