@@ -335,7 +335,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var h = '<div class="rv-g">' + ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return (S.rooms[r] || 0) > 0; }).map(function (r) {
                 var n = S.rooms[r], pr = (self.pr.Adult || {})[r] || 0;
                 return line(n + ' ' + r.toUpperCase() + (r === 'Sharing' ? ' SEAT' : ' ROOM') + (n > 1 ? 'S' : ''), (n * self.tbaSize[r]) + ' seats', pr ? pk(pr) + ' each' : '<em>no price</em>');
-            }).join('') + line(cnt('Adult') + ' ADULTS &middot; ' + cnt('Child') + ' CHILDREN &middot; ' + cnt('Infant') + ' INFANTS', 'passengers are added later, with passports', '') + '</div>' +
+            }).join('') + line(self.pax.length + ' SEATS HELD', 'adults, children and infants are chosen on the UR, when you add the passengers with their passports', '') + '</div>' +
                 '<div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>' +
                 '<div class="rv-note"><i class="fas fa-info-circle"></i> One group, one package: every room is on the same flight and hotel. For a different flight or hotel make a separate TBA group. Add each passenger later, room by room.</div>';
             return h;
@@ -389,3 +389,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKTBA278 */
 
 /* HKTBA279 */
+
+/* HKTBA280 */

@@ -315,11 +315,11 @@ var rows = this.pax.map(function (p, i) {
 
         /* HKFLOW158: the first free reserved place with the same type and gender as the passport (a place without a gender takes any) */
         pick: function (d) {
-            var ty = X.typeFromDob(d.dob, this.ref()), pax = this.pax, hit = -1;
+            var ty = X.typeFromDob(d.dob, this.ref()), pax = this.pax, hit = -1, tb = !!(this.bk && this.bk.tba); /* HKTBA280 */
             if (!ty) { return -1; }
             [true, false].forEach(function (exact) {
                 pax.forEach(function (p, n) {
-                    if (hit < 0 && !(p.passport && p.dob) && p.type === ty && (exact ? p.slotSex && p.slotSex === d.sex : !p.slotSex)) { hit = n; }
+                    if (hit < 0 && !(p.passport && p.dob) && (p.type === ty || tb) && (exact ? p.slotSex && p.slotSex === d.sex : !p.slotSex)) { hit = n; }
                 });
             });
             return hit;
@@ -343,7 +343,7 @@ var rows = this.pax.map(function (p, i) {
                     p.locked = true; p.bedSeen = false; idxs.push(idx); placed++;
                     p.givenName = d.givenName; p.surname = d.surname; p.passport = d.passport; p.expiry = d.expiry; p.expiryTxt = X.isoToTyped(d.expiry); p.sex = d.sex; p.dob = d.dob; p.dobTxt = X.isoToTyped(d.dob);
                     p.scan = {passport: d.passport, dob: d.dob, expiry: d.expiry, sex: d.sex};
-                    if (ty && ty !== p.type) { bad.push('Passenger ' + (idx + 1) + ': this passport is for a ' + ty + ' but this place was reserved as ' + art(p.type) + p.type + '.'); badI.push({i: idx, field: 'type'}); }
+                    if (ty && ty !== p.type && self.bk && self.bk.tba) { p.type = ty; } else if (ty && ty !== p.type) { bad.push('Passenger ' + (idx + 1) + ': this passport is for a ' + ty + ' but this place was reserved as ' + art(p.type) + p.type + '.'); badI.push({i: idx, field: 'type'}); }
                     if (p.slotSex && d.sex && d.sex !== p.slotSex) { bad.push('Passenger ' + (idx + 1) + ': this passport is for a ' + gn(d.sex) + ' but this place was reserved as ' + gn(p.slotSex) + '.'); badI.push({i: idx, field: 'sex'}); }
                     if ((d.sex === 'M' && p.sharing === 'Female Sharing') || (d.sex === 'F' && p.sharing === 'Male Sharing')) { p.sharing = ''; }
                 });
@@ -427,3 +427,5 @@ var rows = this.pax.map(function (p, i) {
         },
     });
 });
+
+/* HKTBA280 */

@@ -594,11 +594,13 @@ class Prepare implements BeforeSave
                 $t = $age < 0 || $age >= 120 ? null : ($age < 2 ? 'Infant' : ($age < 12 ? 'Child' : 'Adult'));
             }
 
-            if ($slot && $t && $t !== $slot) {
+            if ($slot && $t && $t !== $slot && !$e->get('tba')) { /* HKTBA280 */
                 throw new BadRequest($w . 'this passport is for a ' . $t . ' but this place was reserved as ' . (in_array($slot, ['Adult', 'Infant'], true) ? 'an ' : 'a ') . $slot . '.');
             }
 
-            if ($slot) {
+            if ($e->get('tba') && $t) {
+                $pax[$i]['type'] = $t;
+            } elseif ($slot) {
                 $pax[$i]['type'] = $slot;
             }
 
