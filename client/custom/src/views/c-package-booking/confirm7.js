@@ -85,6 +85,19 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
                 '</style>');
         },
 
+        /* HKTBA271 */
+        tdate: function (iso) { if (!iso) { return '-'; } var d = new Date(String(iso).replace(' ', 'T') + 'Z'), o = {timeZone: 'Asia/Karachi'}, f = function (k, v) { return d.toLocaleString('en-GB', Object.assign({}, o, v)); }; return f('', {weekday: 'long'}) + ' | ' + f('', {day: '2-digit', month: 'long', year: 'numeric'}) + ' &middot; ' + f('', {hour: '2-digit', minute: '2-digit', hour12: false}); },
+        tcd: function () { var b = this.bk || {}; if (b.tbaClosed || !b.tbaDeadline) { return 'DEADLINE REACHED'; } var ms = new Date(String(b.tbaDeadline).replace(' ', 'T') + 'Z').getTime() - Date.now(); if (ms <= 0) { return 'DEADLINE REACHED'; } var s = Math.floor(ms / 1000), p = function (n) { return (n < 10 ? '0' : '') + n; }; return Math.floor(s / 86400) + 'D ' + p(Math.floor(s % 86400 / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60); },
+        tbaBox: function () {
+            var self = this, b = this.bk, e = this.esc; if (!b || !b.tba) { return ''; }
+            var held = this.pax.length, got = this.pax.filter(function (x) { return x.passport; }).length, closed = !!b.tbaClosed || this.tcd() === 'DEADLINE REACHED';
+            if (!this._tbaT) { this._tbaT = setInterval(function () { var $c = $('.hk-tba-cd'); if (!$c.length) { clearInterval(self._tbaT); self._tbaT = null; return; } $c.text(self.tcd()); }, 1000); }
+            var cell = function (l, v, c) { return '<div style="background:linear-gradient(135deg,#0b2a5b,#16438c);border-bottom:3px solid #d9b25f;border-radius:10px;padding:8px 14px;color:#fff"><small style="display:block;color:#f3d98b;font-size:11px;letter-spacing:.5px">' + l + '</small><b class="' + (c || '') + '" style="font-size:15px">' + v + '</b></div>'; };
+            return '<div style="margin:8px 0 12px">' + '<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1.6fr;gap:8px">' + cell(closed ? 'STATUS' : 'HOLD ENDS', this.tcd(), 'hk-tba-cd') + cell('SEATS HELD', held) + cell('PASSENGERS ADDED', got) + cell('STILL FREE', closed ? 0 : held - got) + cell('DEADLINE', this.tdate(b.tbaDeadline)) + '</div>' +
+                '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-weight:700;color:#7a5200">' + (closed ? 'The deadline has passed. Unused seats were released. Confirm the passengers below.' : 'TBA GROUP ' + e(b.tbaName || '') + ': add passengers with their passports. A seat without a passenger is released at the deadline.') + '</span>' +
+                (b.tbaPdf ? '<a class="bg" style="text-decoration:none;display:inline-block" href="?entryPoint=download&id=' + e(b.tbaPdf) + '" target="_blank"><i class="fas fa-download"></i> UR-' + e(b.name) + '-PACKAGE.pdf</a>' : '') + '</div></div>';
+        },
+
         corr: function () { return !!(this.bk && this.bk.stage === 'UB' && this.bk.flowStatus === 'Awaiting Corrections'); },
 
         esc: function (s) { return $('<div>').text(s == null ? '' : s).html(); },
@@ -220,7 +233,7 @@ var rows = this.pax.map(function (p, i) {
             }).join('');
             var agentBox = this.locked ? '<div class="lk"><i class="fas fa-user-tie"></i> ' + e(this.agents[0].name) + ' <span>Your account</span></div>' :
                 '<input data-agent="1" data-agentq list="hk-ag-l" placeholder="Type to search the agent..." autocomplete="off" value="' + e((this.agents.filter(function (a) { return a.id === self.agentId; })[0] || {}).name || '') + '"><datalist id="hk-ag-l">' + this.agents.map(function (a) { return '<option value="' + e(a.name) + '"></option>'; }).join('') + '</datalist>';
-            var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> Back to reservation</span><h4>' + (this.corr() ? 'Correction &middot; UB# ' : 'Confirm Reservation &middot; UR# ') + e(this.bk.name) + '</h4>' + (this.corr() ? '<div style="margin:8px 0 12px;border:1.5px solid #b91c1c;background:#fff5f5;border-radius:10px;padding:10px 14px;color:#7f1d1d"><b>Nebras asks you to correct:</b><div style="margin-top:4px;font-weight:700">' + e(this.bk.reviewNote || 'PLEASE CHECK THE PASSENGER DETAILS.') + '</div></div>' : '') +
+            var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> Back to reservation</span><h4>' + (this.corr() ? 'Correction &middot; UB# ' : 'Confirm Reservation &middot; UR# ') + e(this.bk.name) + '</h4>' + this.tbaBox() + (this.corr() ? '<div style="margin:8px 0 12px;border:1.5px solid #b91c1c;background:#fff5f5;border-radius:10px;padding:10px 14px;color:#7f1d1d"><b>Nebras asks you to correct:</b><div style="margin-top:4px;font-weight:700">' + e(this.bk.reviewNote || 'PLEASE CHECK THE PASSENGER DETAILS.') + '</div></div>' : '') +
                 '<div class="sum">' + pkgCard + '<div><small>Airline' + (g.pnr ? ' / PNR' : '') + '</small><span class="al">' + (self.logo ? '<img alt="" src="?entryPoint=image&id=' + e(self.logo) + '">' : '') + '<b>' + e(g.airlineName || '-') + (g.pnr ? ' / ' + e(g.pnr) : '') + '</b></span></div><div><small>Reserved seats, package &amp; room type</small><b>' + (function (px, bk) { var n = parseInt((bk || {}).seats, 10) || px.length, rm = [], sh = ''; px.forEach(function (x) { if (x.room && rm.indexOf(x.room) < 0) { rm.push(x.room); } if (x.room === 'Sharing' && x.sharing && !sh) { sh = x.sharing === 'Gender' ? 'GENDER' : 'FAMILY'; } }); return n + (n === 1 ? ' SEAT' : ' SEATS') + (nts ? ' &middot; ' + nts + ' NIGHTS' : '') + (rm.length ? ' &middot; ' + rm.join(' / ').toUpperCase() : '') + (sh ? ' &middot; ' + sh : ''); }(this.pax, this.bk)) + '</b></div><!--HKURR251--><div><small>Price per person</small><b class="big">' + (isFinite(lowest) ? pk(lowest) : '-') + '</b></div></div>' +
                 '<div class="ht"><div><img alt="" src="' + LGK + '"><span><small>MAKKAH' + (mkN ? ' &middot; ' + mkN + ' NIGHTS' : '') + '</small>' + hn(g.makkahHotel, g.makkahDistance) + '</span></div><div><img alt="" src="' + LGM + '"><span><small>MADINAH' + (mdN ? ' &middot; ' + mdN + ' NIGHTS' : '') + '</small>' + hn(g.madinahHotel, g.madinahDistance) + '</span></div></div>' +
                 '<div class="fl">' + sector + '</div>' +
@@ -393,9 +406,18 @@ var rows = this.pax.map(function (p, i) {
             });
             if (!this.corr() && this.seatN() > this.avail) { errs.push({i: -1, field: 'seats', where: 'Seats', msg: 'Only ' + this.avail + ' seat(s) are available.'}); }
             errs = errs.concat(X.validate(this.pax, {departure: this.group.departureDate, today: today, refDate: this.ref()}).filter(function (x) { return x.field !== 'sharing'; }));
+            var empT = []; /* HKTBA271: a TBA group confirms only the passengers added; a place with no passport is given up */
+            if (this.bk && this.bk.tba) { this.pax.forEach(function (x, i) { if (!x.passport && !x.dob && !x.givenName && !x.surname) { empT.push(i); } }); errs = errs.filter(function (z) { return empT.indexOf(z.i) < 0 && z.field !== 'seats'; }); if (empT.length === this.pax.length) { X.info('Add a passenger', 'Add at least one passenger with a passport before you confirm.'); return; } }
             if (errs.length) {
                 X.markErrors(this.$el, errs);
                 X.info(mm.length ? 'Does not match the passport' : 'Details missing', mm.length ? mm.join(' ') : 'Please complete all mandatory passenger details before submitting this reservation for confirmation.');
+                return;
+            }
+            if (empT.length && !this.tbaOk) { /* HKTBA271 */
+                X.modal('<h3>' + empT.length + ' seat(s) without a passenger</h3><div style="margin:6px 0 12px">These seats will be released. Confirm the other ' + (this.pax.length - empT.length) + ' passenger(s)?</div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button data-y>Confirm Passengers</button></div>', function ($o, close) {
+                    $o.find('[data-c]').on('click', function () { close(); });
+                    $o.find('[data-y]').on('click', function () { close(); self.tbaOk = true; self.reserve(); self.tbaOk = false; });
+                });
                 return;
             }
             this.post(this.corr() ? 'resubmit' : 'confirmReservation', function (b) {

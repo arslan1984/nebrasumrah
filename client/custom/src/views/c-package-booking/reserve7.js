@@ -26,12 +26,13 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
         templateContent: '<div class="hk-bk"></div>',
 
         setup: function () {
-            this.gid = this.options.id;
+            this.gid = this.options.id; this.tba = String(this.options.tba || '') === '1'; this.tbaName = ''; /* HKTBA271 */
             this.kids = []; /* HKKID267 */ this.n = {Adult: {M: 0, F: 0}, Child: {M: 0, F: 0}, Infant: {M: 0, F: 0}}; this.room = 'Quad'; try { var hr = window.HKROOM; window.HKROOM = null; if (hr && String(hr.id) === String(this.gid) && Date.now() - hr.t < 60000 && /^(Sharing|Quad|Triple|Double|Quint)$/.test(hr.room)) { this.room = hr.room; } } catch (e) {} this.pax = [];
             this.agentId = ''; this.locked = false; this.method = 'Cash'; this.share = ''; this.askedShare = false; this.mk(); /* HKSHARE238 */
         },
 
         afterRender: function () {
+            var me = this; this.$el.off('input.tba').on('input.tba', '[data-tbaname]', function () { me.tbaName = String($(this).val() || '').toUpperCase(); }); /* HKTBA271 */
             this.css();
             this.load();
         },
@@ -199,13 +200,14 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 '<div class="rv-note"><i class="fas fa-info-circle"></i> No passports or personal details are needed now. After you reserve, use <b>Confirm Reservation</b> to add each passenger.</div>';
             var agentBox = this.locked ? '<div class="lk"><i class="fas fa-user-tie"></i> ' + e(this.agents[0].name) + ' <span>Your account</span></div>' :
                 '<input data-agent="1" data-agentq list="hk-ag-l" placeholder="Type to search the agent..." autocomplete="off" value="' + e((this.agents.filter(function (a) { return a.id === self.agentId; })[0] || {}).name || '') + '"><datalist id="hk-ag-l">' + this.agents.map(function (a) { return '<option value="' + e(a.name) + '"></option>'; }).join('') + '</datalist>';
-            var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> Back to Umrah Packages</span><h4>Reserve Package</h4>' +
+            var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> Back to Umrah Packages</span><h4>' + (this.tba ? 'Hold Seats (TBA Group)' : 'Reserve Package') + '</h4>' +
                 '<div class="sum">' + pkgCard + '<div><small>Airline' + (g.pnr ? ' / PNR' : '') + '</small><span class="al">' + (self.logo ? '<img alt="" src="?entryPoint=image&id=' + e(self.logo) + '">' : '') + '<b>' + e(g.airlineName || '-') + (g.pnr ? ' / ' + e(g.pnr) : '') + '</b></span></div><div><small>Package &amp; room type</small><b>' + (nts ? nts + ' NIGHTS' : '') + (nts ? ' &middot; ' : '') + e(String(this.room).toUpperCase()) + (this.room === 'Sharing' && this.share ? ' &middot; ' + (this.share === 'Gender' ? 'GENDER' : 'FAMILY') : '') + '</b></div><div><small>Price per person</small><b class="big">' + (isFinite(lowest) ? pk(lowest) : '-') + '</b></div></div>' +
                 '<div class="ht"><div><img alt="" src="' + LGK + '"><span><small>MAKKAH' + (mkN ? ' &middot; ' + mkN + ' NIGHTS' : '') + '</small>' + hn(g.makkahHotel, g.makkahDistance) + '</span></div><div><img alt="" src="' + LGM + '"><span><small>MADINAH' + (mdN ? ' &middot; ' + mdN + ' NIGHTS' : '') + '</small>' + hn(g.madinahHotel, g.madinahDistance) + '</span></div></div>' +
                 '<div class="fl">' + sector + '</div>' +
                 (this.locked ? '' : '<h4>Agent</h4><div class="card"><label>Travel Agent</label>' + agentBox + '</div>') +
+                (this.tba ? '<h4>Group</h4><div class="card"><label>Group Name / Reference</label><input data-tbaname="1" maxlength="60" style="text-transform:uppercase" value="' + e(this.tbaName) + '"><div style="margin-top:10px;background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:8px 12px;font-weight:600;color:#7a5200">Passport is required for every passenger you add. The seats keep the rates of today. A PDF of this package and its rates is attached to the group as proof. Seats without a passenger are released at the deadline.</div></div>' : '') +
                 '<h4>Passengers</h4><div class="card">' + rows +
-                '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>)</div><!-- HKSEAT237 --><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">Reserve</button></div></div>';
+                '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>)</div><!-- HKSEAT237 --><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">' + (this.tba ? 'Hold Seats' : 'Reserve') + '</button></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
             (function () { /* HKSTK247: the cards stay just under the fixed top bar, wherever it ends */
                 var bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } });
@@ -303,6 +305,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 
         reserve: function () {
             var self = this, msg = '';
+            if (this.tba) { this.tbaName = String(this.$el.find('[data-tbaname]').val() || this.tbaName || '').trim().toUpperCase(); if (!this.tbaName) { X.info('Check the group', 'Enter the group name.'); return; } } /* HKTBA271 */
             if (this.room === 'Sharing' && !this.share) { this.askShare(); return; }
             if (!this.agentId) { msg = 'Select the travel agent.'; }
             else if (!this.pax.length) { msg = 'Add at least one passenger.'; }
@@ -315,11 +318,11 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             Espo.Ui.notify('Reserving...');
             Espo.Ajax.postRequest('CPackageBooking', {
                 agentId: this.agentId, agentName: agent ? agent.name : '', packageId: this.gid, packageName: this.group.name,
-                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length,
+                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length, tba: this.tba, tbaName: this.tbaName || '',
             }).then(function (b) {
                 Espo.Ui.notify(false);
                 window.HKPK = null; Espo.Ui.success('On hold. UR# ' + b.name);
-                window.location.hash = '#CPackageBooking/receipt/id=' + b.id;
+                window.location.hash = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id;
             }, function (xhr) {
                 Espo.Ui.notify(false);
                 var m = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-Status-Reason') : '';

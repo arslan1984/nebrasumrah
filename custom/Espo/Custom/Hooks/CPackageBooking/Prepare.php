@@ -126,6 +126,15 @@ class Prepare implements BeforeSave
 
         $min = $this->minPrices($pkg);
         $now = time();
+
+        /* HKTBA271: a TBA group keeps the rates of the day the seats were held, and an agent can hold only so many seats */
+        if ($e->get('tba')) {
+            $this->tbaGuard($e, count($pax));
+            $e->set('tbaRates', json_encode($min));
+            $e->set('tbaName', strtoupper(trim((string) $e->get('tbaName'))));
+        } else {
+            $e->set('tba', false);
+        }
         $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, '');
 
         if (count($pax) > $avail) {
@@ -191,6 +200,78 @@ class Prepare implements BeforeSave
         }
 
         $e->set('holdExpiry', gmdate('Y-m-d H:i:s', $expiry));
+
+        if ($e->get('tba')) { /* HKTBA271 */
+            $dl = \Espo\Custom\Classes\HotelKurki\Tba::deadline($dep, $now);
+            $end = $dl + \Espo\Custom\Classes\HotelKurki\Tba::WINDOW_H * 3600;
+            $e->set('tbaDeadline', gmdate('Y-m-d H:i:s', $dl));
+            $e->set('tbaClosed', false);
+            $e->set('holdExpiry', gmdate('Y-m-d H:i:s', $dep !== null ? min($end, $dep) : $end));
+        }
+    }
+
+    /** HKTBA271: the group needs a name and an agent cannot hold more than the allowed seats at once */
+    private function tbaGuard(Entity $e, int $n): void
+    {
+        if (trim((string) $e->get('tbaName')) === '') {
+            throw new BadRequest('Enter the group name.');
+        }
+
+        $held = 0;
+
+        foreach ($this->em->getRDBRepository('CPackageBooking')->where(['agentId' => $e->get('agentId'), 'tba' => true, 'stage' => 'UR', 'status' => 'On Hold'])->find() as $o) {
+            $held += (int) $o->get('seats');
+        }
+
+        $max = \Espo\Custom\Classes\HotelKurki\Tba::MAX_SEATS;
+
+        if ($held + $n > $max) {
+            throw new BadRequest('You can hold up to ' . $max . ' seats in TBA groups at one time. You hold ' . $held . ' now.');
+        }
+    }
+
+    /** HKTBA271: the rates held with the group (kept at the hold), otherwise the package rates today */
+    private function ratesFor(Entity $e, Entity $pkg): array
+    {
+        $r = $e->get('tba') ? json_decode((string) $e->get('tbaRates'), true) : null;
+
+        return is_array($r) && $r ? $r : $this->minPrices($pkg);
+    }
+
+    /** HKTBA271: Confirm keeps the passengers that have a passport; a place without one is given up */
+    private function tbaTrim(Entity $e): void
+    {
+        if (!$e->get('tba')) {
+            return;
+        }
+
+        $old = json_decode((string) $e->getFetched('passengers'), true);
+        $new = json_decode((string) $e->get('passengers'), true);
+        $old = is_array($old) ? array_values($old) : [];
+        $new = is_array($new) ? array_values($new) : [];
+
+        if (count($old) !== count($new)) {
+            return;
+        }
+
+        $ko = [];
+        $kn = [];
+
+        foreach ($new as $i => $p) {
+            if (is_array($p) && trim((string) ($p['passport'] ?? '')) !== '') {
+                $ko[] = $old[$i];
+                $kn[] = $p;
+            }
+        }
+
+        if (!$kn) {
+            throw new BadRequest('Add at least one passenger with a passport before you confirm.');
+        }
+
+        if (count($kn) < count($new)) {
+            $e->setFetched('passengers', json_encode($ko));
+            $e->set('passengers', json_encode($kn));
+        }
     }
 
     /** the lowest price of every passenger type / room over the package's lots */
@@ -410,6 +491,17 @@ class Prepare implements BeforeSave
 
     private function ownerCheck(Entity $e): void
     {
+        /* HKTBA271: at the deadline the unused seats are given back; the agent reopens the group to see what is left */
+        if ($e->get('tba') && !$e->get('tbaClosed') && $e->get('tbaDeadline') && strtotime($e->get('tbaDeadline') . ' UTC') < time()) {
+            $f = $this->em->getEntityById('CPackageBooking', $e->getId());
+
+            if ($f) {
+                \Espo\Custom\Classes\HotelKurki\Tba::release($this->em, $f);
+            }
+
+            throw new BadRequest('The holding deadline has passed. Unused seats were released. Open the group again to see the passengers that remain.');
+        }
+
         if ($e->get('stage') !== 'UR' || $e->get('status') !== 'On Hold') {
             throw new BadRequest('This reservation can no longer be changed here.');
         }
@@ -546,6 +638,7 @@ class Prepare implements BeforeSave
     private function confirmReservation(Entity $e): void
     {
         $this->ownerCheck($e);
+        $this->tbaTrim($e); /* HKTBA271 */
         $pax = $this->slots($e);
         $pkg = $e->get('packageId') ? $this->em->getEntityById('CPackage', $e->get('packageId')) : null;
 
@@ -556,7 +649,7 @@ class Prepare implements BeforeSave
         $this->validatePax($pax);
         $this->matchReservation($e, $pkg, $pax);
         $rooms = ['Sharing', 'Quad', 'Triple', 'Double'];
-        $min = $this->minPrices($pkg);
+        $min = $this->ratesFor($e, $pkg);
         $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, (string) $e->getId());
         $seatPax = count(array_filter($pax, fn($p) => empty($p['ownTicket'])));
 

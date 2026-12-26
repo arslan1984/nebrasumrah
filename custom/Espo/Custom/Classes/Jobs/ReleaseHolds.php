@@ -15,6 +15,14 @@ class ReleaseHolds
         $n = 0;
         $now = gmdate('Y-m-d H:i:s');
 
+        /* HKTBA271: TBA groups at their deadline: seats without a passenger go back to the flight */
+        foreach ($this->em->getRDBRepository('CPackageBooking')->where(['tba' => true, 'tbaClosed' => false, 'status' => 'On Hold', 'stage' => 'UR', 'tbaDeadline<' => $now])->find() as $t) {
+            if (\Espo\Custom\Classes\HotelKurki\Tba::release($this->em, $t)) {
+                $n++;
+                $this->seats->package((string) $t->get('packageId'));
+            }
+        }
+
         foreach ([['CPackageBooking', 'packageId', 'package'], ['CGroupBooking', 'groupId', 'group']] as [$scope, $key, $fn]) {
             $touch = [];
 
