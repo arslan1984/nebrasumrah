@@ -217,7 +217,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 var fit = function () { var t = 0; $('#header, #navbar, .navbar, .navbar-fixed-top, ul.navbar-nav').each(function () { var c = window.getComputedStyle(this), b = this.getBoundingClientRect(); if (c.position === 'fixed' && b.top <= 2 && b.bottom > 0 && b.width > 300) { t = Math.max(t, Math.round(b.bottom)); } }); $s.css('top', t + 'px'); };
                 fit(); setTimeout(fit, 400); setTimeout(fit, 1500); $(window).off('resize.hkstk').on('resize.hkstk', fit);
             }());
-            $r.find('[data-act="back"]').on('click', function () { window.location.hash = '#CPackage/live'; });
+            $r.find('[data-act="back"]').on('click', function () { if (self.tba) { window.HKTBAMODE = Date.now(); } /* HKTBA278 */ window.location.hash = '#CPackage/live'; });
             $r.find('[data-agentq]').on('input change', function () { var v = String($(this).val() || '').trim().toUpperCase(), m = self.agents.filter(function (a) { return String(a.name || '').toUpperCase() === v; })[0]; self.agentId = m ? m.id : ''; $(this).removeClass('hk-bad'); });
             $r.find('[data-n]').on('click', function () { var t = $(this).data('n'), g = $(this).data('g'), d = parseInt($(this).data('d'), 10); if (t === 'Child' && d > 0) { self.askKid(g); return; } if (t === 'Child' && d < 0) { self.kids.pop(); } self.n[t][g] = Math.max(0, self.n[t][g] + d); self.mk(); self.draw(); });
             $r.find('[data-room]').on('change', function () { self.room = $(this).val(); if (self.room === 'Sharing' && !self.share) { self.askedShare = false; } self.mk(); self.draw(); });
@@ -377,3 +377,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 });
 
 /* HKTBA277 */
+
+/* HKTBA278 */

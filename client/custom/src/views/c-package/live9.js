@@ -530,7 +530,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             var at = new Date(), f = function (o) { return at.toLocaleString('en-GB', Object.assign({timeZone: 'Asia/Karachi'}, o)); };
             $c.find('.bx').prepend('<div style="background:#0b2a5b;color:#f3d98b;border:2px solid #d9b25f;border-radius:10px;padding:10px 16px;margin:0 0 10px;font:700 15px Arial,sans-serif;letter-spacing:.3px">SEATS HELD: ' + $('<div>').text(names.join(' + ') + (rm ? ' \u00b7 ' + rm.toUpperCase() : '')).html() + ' &nbsp;\u00b7&nbsp; ' + f({weekday: 'long'}) + ' | ' + f({day: '2-digit', month: 'long', year: 'numeric'}) + ', ' + f({hour: '2-digit', minute: '2-digit', hour12: false}) + '</div>');
             window.HKTBASNAP = null;
-            window.HKTBASNAPP = Promise.all([lib('/client/custom/lib/html2canvas.min.js'), lib('/client/custom/lib/jspdf.umd.min.js')]).then(function () {
+            window.HKTBASNAPP = Promise.all([lib('/client/custom/lib/html2canvas.min.js'), lib('/client/custom/lib/jspdf.umd.min.js')]).then(function () { return new Promise(function (ok) { var n = 0, t = setInterval(function () { if (document.querySelector('[data-tbaname]') || ++n > 40) { clearInterval(t); setTimeout(ok, 250); } }, 100); }); }).then(function () { /* HKTBA278 */
                 $('body').append($c);
                 return window.html2canvas($c[0], {scale: 1.4, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1400});
             }).then(function (cv) {
