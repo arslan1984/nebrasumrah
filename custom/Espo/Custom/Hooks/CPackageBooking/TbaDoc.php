@@ -17,7 +17,7 @@ class TbaDoc implements AfterSave
 
     public function afterSave(Entity $e, SaveOptions $options): void
     {
-        if ($e->isNew() && $e->get('tba') && !$e->get('tbaPdf')) {
+        if ($e->isNew() && $e->get('tba') && !$e->get('tbaPdf') && !$e->get('tbaProofId')) { /* HKTBA275: the picked screen is the proof; the plain page is only a fallback */
             Tba::makePdf($this->em, $e);
         }
     }

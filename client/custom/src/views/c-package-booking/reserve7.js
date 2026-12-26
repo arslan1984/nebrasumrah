@@ -303,6 +303,15 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             });
         },
 
+        tbaProof: function () {
+            var self = this;
+            return Promise.resolve(window.HKTBASNAPP).then(function () {
+                var s = window.HKTBASNAP;
+                if (!s || String(s.pkg) !== String(self.gid) || Date.now() - s.t > 3600000) { return ''; }
+                return Espo.Ajax.postRequest('Attachment', {name: 'PACKAGE-PROOF.pdf', type: 'application/pdf', role: 'Attachment', field: 'tbaProof', relatedType: 'CPackageBooking', file: s.data}).then(function (r) { return (r && r.id) || ''; });
+            }).catch(function () { return ''; });
+        },
+
         reserve: function () {
             var self = this, msg = '';
             if (this.tba) { this.tbaName = String(this.$el.find('[data-tbaname]').val() || this.tbaName || '').trim().toUpperCase(); if (!this.tbaName) { X.info('Check the group', 'Enter the group name.'); return; } } /* HKTBA271 */
@@ -315,14 +324,19 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             else if ({Double: 2, Triple: 3, Quad: 4}[this.room] && (function () { var n = self.pax.filter(function (x) { return x.type !== 'Infant'; }).length, c = {Double: 2, Triple: 3, Quad: 4}[self.room]; if (n % c) { msg = self.room + ' rooms hold ' + c + ' people: you chose ' + n + '. Add ' + (c - n % c) + ' more passenger(s) or choose another room type.'; return true; } return false; })()) { }
             if (msg) { X.info('Check the reservation', msg); return; }
             var agent = this.agents.filter(function (a) { return a.id === this.agentId; }.bind(this))[0];
+            if (this.tba && !this._pf && window.HKTBASNAPP) { /* HKTBA275: the proof PDF of the screen the agent picked from goes with the hold */
+                Espo.Ui.notify('Preparing the package PDF...');
+                this.tbaProof().then(function (id) { self._pf = id || ' '; self.reserve(); });
+                return;
+            }
             Espo.Ui.notify('Reserving...');
             Espo.Ajax.postRequest('CPackageBooking', {
                 agentId: this.agentId, agentName: agent ? agent.name : '', packageId: this.gid, packageName: this.group.name,
-                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length, tba: this.tba, tbaName: this.tbaName || '',
+                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length, tba: this.tba, tbaName: this.tbaName || '', tbaProofId: (this._pf && this._pf.trim()) ? this._pf : null,
             }).then(function (b) {
                 Espo.Ui.notify(false);
                 window.HKPK = null; Espo.Ui.success('On hold. UR# ' + b.name);
-                window.location.hash = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id;
+                self._pf = null; window.HKTBASNAP = null; window.HKTBASNAPP = null; window.location.hash = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id;
             }, function (xhr) {
                 Espo.Ui.notify(false);
                 var m = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-Status-Reason') : '';
