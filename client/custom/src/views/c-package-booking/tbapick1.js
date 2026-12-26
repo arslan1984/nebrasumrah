@@ -10,8 +10,12 @@ define('custom:views/c-package-booking/tbapick1', ['view'], function (Dep) {
             var me = this;
             Promise.all([
                 Espo.Ajax.getRequest('CPackage', {maxSize: 200, orderBy: 'departureDate', order: 'asc', where: [{type: 'equals', attribute: 'status', value: 'Opened'}]}),
-                Espo.Ajax.getRequest('CPackageLot', {maxSize: 500}).catch(function () { return {list: []}; })
+                me.allLots()
             ]).then(function (r) { me.pk = r[0].list || []; me.lots = r[1].list || []; me.draw(); }, function () { me.pk = []; me.lots = []; me.draw(); });
+        },
+        allLots: function () { /* the portal allows at most 200 rows a request: read them in pages */
+            var all = [], get = function (off) { return Espo.Ajax.getRequest('CPackageLot', {maxSize: 200, offset: off}).then(function (r) { var l = r.list || []; all = all.concat(l); return l.length >= 200 && off < 2000 ? get(off + 200) : {list: all}; }); };
+            return get(0).catch(function () { return {list: all}; });
         },
         css: function () {
             if ($('#hk-tbp-css').length) { return; }
@@ -24,7 +28,7 @@ define('custom:views/c-package-booking/tbapick1', ['view'], function (Dep) {
             h += this.pk.map(function (p) {
                 var out = []; try { out = JSON.parse(p.outbound || '[]') || []; } catch (x) {}
                 var l = out[0] || {}, o = lot[p.id] || {seats: 0, low: Infinity};
-                return '<div class="c"><div class="hd">' + e(p.name) + '</div><div class="bd">' + e(pd(l.depDate || p.departureDate)) + '<br>' + e(((l.flightCode || '') + ' ' + (l.flightNo || '')).trim() || p.airlineName || '') + (l.depCode ? ' &middot; ' + e(l.depCode) + ' &rarr; ' + e(l.destCode || '') : '') + '<br>' + (isFinite(o.low) ? 'QUAD &middot; ADULT <b>PKR ' + Math.round(o.low).toLocaleString('en-US') + '</b> &middot; ' : '') + o.seats + ' seats open<br><button class="bt" data-id="' + e(p.id) + '">Hold Seats (TBA)</button></div></div>';
+                return '<div class="c"><div class="hd">' + e(p.name) + '</div><div class="bd">' + e(pd(l.depDate || p.departureDate)) + '<br>' + e(((l.flightCode || '') + ' ' + (l.flightNo || '')).trim() || p.airlineName || '') + (l.depCode ? ' &middot; ' + e(l.depCode) + ' &rarr; ' + e(l.destCode || '') : '') + '<br>' + (isFinite(o.low) ? 'QUAD &middot; ADULT <b>PKR ' + Math.round(o.low).toLocaleString('en-US') + '</b> &middot; ' : '') + (p.seatsLeft != null && p.seatsLeft !== '' ? p.seatsLeft : o.seats) + ' seats open<br><button class="bt" data-id="' + e(p.id) + '">Hold Seats (TBA)</button></div></div>';
             }).join('') + '</div>';
             if (!this.pk.length) { h = '<span class="bk" data-back><i class="fas fa-arrow-left"></i> Back to TBA Groups</span><h4>Choose a Package to Hold</h4><div class="sub">No package is open for seats right now.</div>'; }
             this.$el.find('.hk-tbp').html(h);
