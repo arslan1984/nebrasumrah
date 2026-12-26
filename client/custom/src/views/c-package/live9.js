@@ -60,7 +60,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         defN: function () { var ds = {}, mx = 0; (this.cards || []).forEach(function (g) { ds[g.days] = 1; if (g.days > mx) { mx = g.days; } }); return '18-22'; /* HKFILT233 */ },
         q0: function () { return {text: '', m: '', d: '', s: '', p: 0, h: '', md: '', a: '', n: this.defN(), cd: '', fx: 1, cm: '', city: '', dist: 0, t: '', ns: 0, inf: 0, bag: 0, so: 'd', qk: {}, more: false}; },
 
-        onRemove: function () { window.HKTBAON = false; $('#hk-tba-bar').remove(); },
+        onRemove: function () { window.HKTBAON = false; $('#hk-tba-bar').remove(); $('.hkp-ov').remove(); /* HKTBA281: no pop-up is left over the next screen */ },
 
         afterRender: function () {
             var self = this; this.css(); this.load();
@@ -640,7 +640,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             });
             $m.on('click', '.cl', closeM); $(window).off('hashchange.hkpd').one('hashchange.hkpd', function () { try { closeM(); } catch (x) { $('#hk-pd').remove(); } });
             $m.on('click', function (ev) { if (ev.target === $m[0]) { closeM(); } });
-            $m.on('click', '.bk', function () { if (window.HKTBAON) { self.tbaAsk($m, $(this), closeM); return; } /* HKTBA279: the agent is asked how many seats of each room and passenger type first */ /* HKTBA275 */ var rm = $(this).attr('data-room'), id = $(this).data('b'); window.HKROOM = rm ? {id: String(id), room: rm, t: Date.now()} : null; window.location.hash = '#CPackageBooking/book/id=' + id + (window.HKTBAON ? '&tba=1' : ''); /* HKTBA274 */ closeM(); });
+            $m.on('click', '.bk', function () { $('.hkp-ov').remove(); if (window.HKTBAON) { self.tbaAsk($m, $(this), closeM); return; } /* HKTBA279: the agent is asked how many seats of each room and passenger type first */ /* HKTBA275 */ var rm = $(this).attr('data-room'), id = $(this).data('b'); window.HKROOM = rm ? {id: String(id), room: rm, t: Date.now()} : null; window.location.hash = '#CPackageBooking/book/id=' + id + (window.HKTBAON ? '&tba=1' : ''); /* HKTBA274 */ closeM(); });
             $m.on('click', '.pp', function () { window.print(); });
             document.body.style.overflow = 'hidden';
             $('body').append($m);
@@ -663,3 +663,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKTBA279 */
 
 /* HKTBA280 */
+
+/* HKTBA281 */

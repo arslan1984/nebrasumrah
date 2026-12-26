@@ -222,7 +222,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             $r.find('[data-n]').on('click', function () { var t = $(this).data('n'), g = $(this).data('g'), d = parseInt($(this).data('d'), 10); if (t === 'Child' && d > 0) { self.askKid(g); return; } if (t === 'Child' && d < 0) { self.kids.pop(); } self.n[t][g] = Math.max(0, self.n[t][g] + d); self.mk(); self.draw(); });
             $r.find('[data-room]').on('change', function () { self.room = $(this).val(); if (self.room === 'Sharing' && !self.share) { self.askedShare = false; } self.mk(); self.draw(); });
             $r.find('[data-share]').on('change', function () { self.share = String($(this).val() || ''); self.mk(); self.draw(); });
-            if (this.room === 'Sharing' && !this.share && !this.askedShare) { this.askedShare = true; setTimeout(function () { self.askShare(); }, 0); }
+            if (!this.tba && this.room === 'Sharing' && !this.share && !this.askedShare) { this.askedShare = true; setTimeout(function () { self.askShare(); }, 0); }
             $r.find('[data-tl-chg]').on('click', function () { window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
             $r.find('[data-tl-room]').on('change', function () { self.lines[+$(this).data('tl-room')].room = $(this).val(); self.mk(); self.draw(); });
             $r.find('[data-tl-n]').on('click', function () { var l = self.lines[+$(this).data('tl-n')]; l.rooms = Math.max(0, l.rooms + parseInt($(this).data('d'), 10)); self.mk(); self.draw(); });
@@ -341,6 +341,8 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             return h;
         },
 
+        onRemove: function () { $('.hkp-ov').remove(); /* HKTBA281: a pop-up of this screen never stays over the packages page */ },
+
         tbaProof: function () {
             var self = this;
             return Promise.resolve(window.HKTBASNAPP).then(function () {
@@ -391,3 +393,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKTBA279 */
 
 /* HKTBA280 */
+
+/* HKTBA281 */
