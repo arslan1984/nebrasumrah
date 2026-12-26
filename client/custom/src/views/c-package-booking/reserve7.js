@@ -223,6 +223,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             $r.find('[data-room]').on('change', function () { self.room = $(this).val(); if (self.room === 'Sharing' && !self.share) { self.askedShare = false; } self.mk(); self.draw(); });
             $r.find('[data-share]').on('change', function () { self.share = String($(this).val() || ''); self.mk(); self.draw(); });
             if (this.room === 'Sharing' && !this.share && !this.askedShare) { this.askedShare = true; setTimeout(function () { self.askShare(); }, 0); }
+            $r.find('[data-tl-chg]').on('click', function () { window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
             $r.find('[data-tl-room]').on('change', function () { self.lines[+$(this).data('tl-room')].room = $(this).val(); self.mk(); self.draw(); });
             $r.find('[data-tl-n]').on('click', function () { var l = self.lines[+$(this).data('tl-n')]; l.rooms = Math.max(0, l.rooms + parseInt($(this).data('d'), 10)); self.mk(); self.draw(); });
             $r.find('[data-tl-del]').on('click', function () { self.lines.splice(+$(this).data('tl-del'), 1); self.mk(); self.draw(); });
@@ -309,27 +310,34 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             });
         },
 
-        /* HKTBA277: a TBA group can hold several room types (e.g. 8 Quad + 6 Triple + 2 Double) on the same package */
-        tbaSize: {Double: 2, Triple: 3, Quad: 4},
-        tbaOpts: function () { var self = this; return ['Double', 'Triple', 'Quad'].filter(function (m) { return (self.pr.Adult || {})[m]; }); },
+        /* HKTBA279: the seats come from the pop-up the agent answered on the package screen (rooms, children, infants) */
+        tbaSize: {Sharing: 1, Double: 2, Triple: 3, Quad: 4},
         tbaMk: function () {
-            var self = this, a = [];
-            if (!this.lines) { this.lines = [{room: this.tbaSize[this.room] ? this.room : 'Quad', rooms: 1}]; }
-            this.lines.forEach(function (l) { for (var i = 0; i < l.rooms * self.tbaSize[l.room]; i++) { a.push({type: 'Adult', room: l.room, sex: '', sharing: '', childBed: ''}); } });
-            this.pax = a; this.room = this.lines.length ? this.lines[0].room : this.room;
+            var self = this, S = this.tbaSel;
+            if (!S) { var w = window.HKTBALINES; if (w && String(w.pkg) === String(this.gid) && Date.now() - w.t < 3600000) { S = this.tbaSel = w; } }
+            if (!S) { S = this.tbaSel = {rooms: {Quad: 1}, child: 0, infant: 0}; setTimeout(function () { window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; }, 0); }
+            var beds = [], pax = [], i;
+            ['Sharing', 'Quad', 'Triple', 'Double'].forEach(function (r) { for (i = 0; i < (S.rooms[r] || 0) * self.tbaSize[r]; i++) { beds.push(r); } });
+            var ch = Math.min(S.child || 0, beds.length);
+            beds.forEach(function (r, ix) { pax.push({type: ix >= beds.length - ch ? 'Child' : 'Adult', room: r, sex: '', sharing: '', childBed: ''}); });
+            for (i = 0; i < (S.infant || 0); i++) { pax.push({type: 'Infant', room: 'Sharing', sex: '', sharing: '', childBed: ''}); }
+            this.pax = pax; this.room = beds[0] || this.room;
         },
-        tbaSum: function () { return (this.lines || []).map(function (l) { return l.rooms + ' ' + String(l.room).toUpperCase(); }).join(' + '); },
+        tbaSum: function () {
+            var S = this.tbaSel || {rooms: {}}, p = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return (S.rooms[r] || 0) > 0; }).map(function (r) { return S.rooms[r] + ' ' + r.toUpperCase(); });
+            if (S.child) { p.push(S.child + ' CHILD'); } if (S.infant) { p.push(S.infant + ' INFANT'); }
+            return p.join(' + ');
+        },
         tbaRows: function () {
-            var self = this, pk = function (v) { return 'PKR ' + Math.round(v).toLocaleString('en-US'); }, used = this.lines.map(function (l) { return l.room; }), opts = this.tbaOpts();
-            var h = '<div class="rv-g">' + this.lines.map(function (l, i) {
-                var sz = self.tbaSize[l.room], pr = (self.pr.Adult || {})[l.room] || 0;
-                return '<div class="rv-r" style="grid-template-columns:150px 1fr auto auto"><div><select data-tl-room="' + i + '">' + opts.map(function (m) { return '<option' + (m === l.room ? ' selected' : '') + (m !== l.room && used.indexOf(m) > -1 ? ' disabled' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
-                    '<div class="rv-c"><button type="button" data-tl-n="' + i + '" data-d="-1"' + (l.rooms < 1 ? ' disabled' : '') + '>&minus;</button><span>' + l.rooms + '</span><button type="button" data-tl-n="' + i + '" data-d="1">+</button><small style="margin-left:8px">room(s) = <b>' + (l.rooms * sz) + '</b> seats</small></div>' +
-                    '<div class="rv-p">' + (pr ? pk(pr) + ' each' : '<em>no price</em>') + '</div>' +
-                    (self.lines.length > 1 ? '<div><button type="button" class="hkp-g" data-tl-del="' + i + '" title="Remove this room line">&times;</button></div>' : '<div></div>') + '</div>';
-            }).join('') + '</div>' +
-                (used.length < opts.length ? '<div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-add="1">+ Add another room type</button></div>' : '') +
-                '<div class="rv-note"><i class="fas fa-info-circle"></i> One group, one package: every room line below is on the same flight and hotel. For a different flight or hotel make a separate TBA group. No passports are needed now: add each passenger later, room by room.</div>';
+            var self = this, pk = function (v) { return 'PKR ' + Math.round(v).toLocaleString('en-US'); }, S = this.tbaSel || {rooms: {}};
+            var cnt = function (t) { return self.pax.filter(function (x) { return x.type === t; }).length; };
+            var line = function (t, sub, pr) { return '<div class="rv-r" style="grid-template-columns:1fr auto"><div><b>' + t + '</b><small>' + sub + '</small></div><div class="rv-p">' + pr + '</div></div>'; };
+            var h = '<div class="rv-g">' + ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return (S.rooms[r] || 0) > 0; }).map(function (r) {
+                var n = S.rooms[r], pr = (self.pr.Adult || {})[r] || 0;
+                return line(n + ' ' + r.toUpperCase() + (r === 'Sharing' ? ' SEAT' : ' ROOM') + (n > 1 ? 'S' : ''), (n * self.tbaSize[r]) + ' seats', pr ? pk(pr) + ' each' : '<em>no price</em>');
+            }).join('') + line(cnt('Adult') + ' ADULTS &middot; ' + cnt('Child') + ' CHILDREN &middot; ' + cnt('Infant') + ' INFANTS', 'passengers are added later, with passports', '') + '</div>' +
+                '<div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>' +
+                '<div class="rv-note"><i class="fas fa-info-circle"></i> One group, one package: every room is on the same flight and hotel. For a different flight or hotel make a separate TBA group. Add each passenger later, room by room.</div>';
             return h;
         },
 
@@ -345,7 +353,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
         reserve: function () {
             var self = this, msg = '';
             if (this.tba) { this.tbaName = String(this.$el.find('[data-tbaname]').val() || this.tbaName || '').trim().toUpperCase(); if (!this.tbaName) { X.info('Check the group', 'Enter the group name.'); return; } } /* HKTBA271 */
-            if (this.room === 'Sharing' && !this.share) { this.askShare(); return; }
+            if (!this.tba && this.room === 'Sharing' && !this.share) { this.askShare(); return; }
             if (!this.agentId) { msg = 'Select the travel agent.'; }
             else if (!this.pax.length) { msg = 'Add at least one passenger.'; }
             else if (this.pax.some(function (x) { return !self.cost(x); })) { msg = 'No price is set for this passenger type in this room. Choose another room.'; }
@@ -379,3 +387,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKTBA277 */
 
 /* HKTBA278 */
+
+/* HKTBA279 */

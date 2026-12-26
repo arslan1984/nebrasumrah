@@ -514,7 +514,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 
         /* HKTBA275: the Options & Prices screen the agent picked from, with the chosen hotel row and room highlighted, is turned into a PDF (the proof of the held rates) */
         /* HKTBA275: the Options & Prices screen the agent picked from, with the chosen hotel row and room highlighted, is turned into a PDF (the proof of the held rates) */
-        tbaSnap: function ($m, $b) {
+        tbaSnap: function ($m, $b, L) {
             var rm = String($b.attr('data-room') || ''), pid = String($b.data('b')), self = this;
             var lib = function (u) { /* the page uses RequireJS: a plain library must be loaded with define switched off, one at a time */ window.__hkLibP = window.__hkLibP || {}; return window.__hkLibP[u] || (window.__hkLibP[u] = new Promise(function (ok, no) { var d = window.define, s = document.createElement('script'); window.define = undefined; s.src = u; s.onload = function () { window.define = d; ok(); }; s.onerror = function () { window.define = d; no(); }; document.head.appendChild(s); })); };
             $b.attr('data-hkpick', '1');
@@ -526,10 +526,10 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $tr.find('td.hn .nm span').each(function () { names.push($(this).text().trim()); });
             $tr.find('td').css('background', '#fff0b8');
             $tr.find('td.hn').first().css('box-shadow', 'inset 8px 0 0 #b8862d');
-            $p.css({outline: '4px solid #b8862d', outlineOffset: '-2px', background: 'linear-gradient(135deg,#d9b25f,#f3d98b)', color: '#0b2a5b'}).find('b,small').css('color', '#0b2a5b');
-            $c.find('th').filter(function () { return $(this).text().trim().toUpperCase() === rm.toUpperCase(); }).css({background: '#d9b25f', color: '#0b2a5b'});
+            $tr.find('.bk').filter(function () { return (L.rooms[$(this).attr('data-room')] || 0) > 0; }).css({outline: '4px solid #b8862d', outlineOffset: '-2px', background: 'linear-gradient(135deg,#d9b25f,#f3d98b)', color: '#0b2a5b'}).find('b,small').css('color', '#0b2a5b');
+            $c.find('th').filter(function () { var tx = $(this).text().trim(); return (L.rooms[tx.charAt(0).toUpperCase() + tx.slice(1).toLowerCase()] || 0) > 0; }).css({background: '#d9b25f', color: '#0b2a5b'});
             var at = new Date(), f = function (o) { return at.toLocaleString('en-GB', Object.assign({timeZone: 'Asia/Karachi'}, o)); };
-            $c.find('.bx').prepend('<div style="background:#0b2a5b;color:#f3d98b;border:2px solid #d9b25f;border-radius:10px;padding:10px 16px;margin:0 0 10px;font:700 15px Arial,sans-serif;letter-spacing:.3px">SEATS HELD: ' + $('<div>').text(names.join(' + ') + (rm ? ' \u00b7 ' + rm.toUpperCase() : '')).html() + ' &nbsp;\u00b7&nbsp; ' + f({weekday: 'long'}) + ' | ' + f({day: '2-digit', month: 'long', year: 'numeric'}) + ', ' + f({hour: '2-digit', minute: '2-digit', hour12: false}) + '</div>');
+            $c.find('.bx').prepend('<div style="background:#0b2a5b;color:#f3d98b;border:2px solid #d9b25f;border-radius:10px;padding:10px 16px;margin:0 0 10px;font:700 15px Arial,sans-serif;letter-spacing:.3px">SEATS HELD: ' + $('<div>').text(names.join(' + ') + ' \u00b7 ' + L.txt).html() + ' &nbsp;\u00b7&nbsp; ' + f({weekday: 'long'}) + ' | ' + f({day: '2-digit', month: 'long', year: 'numeric'}) + ', ' + f({hour: '2-digit', minute: '2-digit', hour12: false}) + '</div>');
             window.HKTBASNAP = null;
             window.HKTBASNAPP = lib('/client/custom/lib/html2canvas.min.js').then(function () { return lib('/client/custom/lib/jspdf.umd.min.js'); }).then(function () { return new Promise(function (ok) { var n = 0, t = setInterval(function () { if (document.querySelector('[data-tbaname]') || ++n > 40) { clearInterval(t); setTimeout(ok, 250); } }, 100); }); }).then(function () { /* HKTBA278 */
                 $('body').append($c);
@@ -545,6 +545,48 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 for (i = 0; i < u8.length; i += 8192) { s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); }
                 window.HKTBASNAP = {pkg: pid, room: rm, data: 'data:application/pdf;base64,' + btoa(s), t: Date.now()};
             }).catch(function () { $c.remove(); window.HKTBASNAP = null; });
+        },
+
+        /* HKTBA279: pop-up asked when a price is picked: how many seats of each room type and each passenger type */
+        tbaAsk: function ($m, $b, closeM) {
+            var self = this, id = String($b.data('b')), size = {Sharing: 1, Quad: 4, Triple: 3, Double: 2}, found = [];
+            $b.closest('tr').find('.bk').each(function () { var r = $(this).attr('data-room'); if (size[r] && found.indexOf(r) < 0) { found.push(r); } });
+            var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {rooms: {}, child: 0, infant: 0}, first = $b.attr('data-room');
+            rooms.forEach(function (r) { st.rooms[r] = 0; }); if (size[first]) { st.rooms[first] = 1; }
+            require(['custom:hk-pax3'], function (X) {
+                var beds = function () { return rooms.reduce(function (a, r) { return a + st.rooms[r] * size[r]; }, 0); };
+                var stp = function (k, key, v) { return '<button type="button" class="hkp-g" data-s="' + k + '" data-k="' + key + '" data-d="-1" style="min-width:34px">&minus;</button><b style="display:inline-block;min-width:34px;text-align:center;font-size:16px">' + v + '</b><button type="button" class="hkp-g" data-s="' + k + '" data-k="' + key + '" data-d="1" style="min-width:34px">+</button>'; };
+                var row = function (t, sub, ctl) { return '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #e8dfc8"><div><b>' + t + '</b><small style="display:block;color:#6b6b6b">' + sub + '</small></div><div style="white-space:nowrap">' + ctl + '</div></div>'; };
+                X.modal('<div data-tq></div>', function ($o, close) {
+                    var paint = function () {
+                        var b = beds(), ad = b - st.child, ok = b > 0 && ad >= 1;
+                        $o.find('[data-tq]').html('<h3>Hold seats for this group</h3><p style="margin:0 0 8px">How many of each room type, and how many children and infants?</p>' +
+                            '<div style="font-weight:700;color:#0b2a5b;margin:8px 0 2px">ROOMS</div>' + rooms.map(function (r) { return row(r === 'Sharing' ? 'SHARING' : r.toUpperCase(), r === 'Sharing' ? 'seats, one person each' : size[r] + ' people in a room', stp('r', r, st.rooms[r])); }).join('') +
+                            '<div style="font-weight:700;color:#0b2a5b;margin:12px 0 2px">PASSENGERS</div>' +
+                            row('ADULTS', '12 years and above (the rest of the beds)', '<b style="display:inline-block;min-width:34px;text-align:center;font-size:16px">' + Math.max(ad, 0) + '</b>') +
+                            row('CHILDREN', '2 to 11 years, on a bed', stp('c', 'child', st.child)) + row('INFANTS', 'under 2 years, no bed', stp('c', 'infant', st.infant)) +
+                            '<div style="margin:10px 0;background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:8px 12px;font-weight:700;color:#7a5200">Seats held: ' + (b + st.infant) + ' &nbsp;(beds ' + b + ' + infants ' + st.infant + ')' + (b > 0 && ad < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '') + '</div>' +
+                            '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-go' + (ok ? '' : ' disabled') + '>Continue</button></div>');
+                        $o.find('[data-s]').on('click', function () {
+                            var k = $(this).data('k'), d = parseInt($(this).data('d'), 10), t = $(this).data('s');
+                            if (t === 'r') { st.rooms[k] = Math.max(0, st.rooms[k] + d); if (st.child > beds()) { st.child = beds(); } } else { st[k] = Math.max(0, st[k] + d); if (k === 'child' && st.child > beds()) { st.child = beds(); } }
+                            paint();
+                        });
+                        $o.find('[data-c]').on('click', function () { close(); });
+                        $o.find('[data-go]').on('click', function () {
+                            var parts = rooms.filter(function (r) { return st.rooms[r] > 0; }).map(function (r) { return st.rooms[r] + ' ' + r.toUpperCase(); }), L = {rooms: {}};
+                            rooms.forEach(function (r) { if (st.rooms[r] > 0) { L.rooms[r] = st.rooms[r]; } });
+                            if (st.child) { parts.push(st.child + (st.child > 1 ? ' CHILDREN' : ' CHILD')); } if (st.infant) { parts.push(st.infant + (st.infant > 1 ? ' INFANTS' : ' INFANT')); }
+                            L.txt = parts.join(' + ');
+                            window.HKTBALINES = {pkg: id, rooms: L.rooms, child: st.child, infant: st.infant, t: Date.now()};
+                            var fr = Object.keys(L.rooms)[0]; window.HKROOM = {id: id, room: fr, t: Date.now()};
+                            try { self.tbaSnap($m, $b, L); } catch (x) {}
+                            window.location.hash = '#CPackageBooking/book/id=' + id + '&tba=1'; close(); closeM();
+                        });
+                    };
+                    paint();
+                });
+            });
         },
 
         details: function (key) {
@@ -601,7 +643,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             });
             $m.on('click', '.cl', closeM); $(window).off('hashchange.hkpd').one('hashchange.hkpd', function () { try { closeM(); } catch (x) { $('#hk-pd').remove(); } });
             $m.on('click', function (ev) { if (ev.target === $m[0]) { closeM(); } });
-            $m.on('click', '.bk', function () { if (window.HKTBAON) { try { self.tbaSnap($m, $(this)); } catch (x) {} } /* HKTBA275 */ var rm = $(this).attr('data-room'), id = $(this).data('b'); window.HKROOM = rm ? {id: String(id), room: rm, t: Date.now()} : null; window.location.hash = '#CPackageBooking/book/id=' + id + (window.HKTBAON ? '&tba=1' : ''); /* HKTBA274 */ closeM(); });
+            $m.on('click', '.bk', function () { if (window.HKTBAON) { self.tbaAsk($m, $(this), closeM); return; } /* HKTBA279: the agent is asked how many seats of each room and passenger type first */ /* HKTBA275 */ var rm = $(this).attr('data-room'), id = $(this).data('b'); window.HKROOM = rm ? {id: String(id), room: rm, t: Date.now()} : null; window.location.hash = '#CPackageBooking/book/id=' + id + (window.HKTBAON ? '&tba=1' : ''); /* HKTBA274 */ closeM(); });
             $m.on('click', '.pp', function () { window.print(); });
             document.body.style.overflow = 'hidden';
             $('body').append($m);
@@ -620,3 +662,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 });
 
 /* HKTBA276 */
+
+/* HKTBA279 */
