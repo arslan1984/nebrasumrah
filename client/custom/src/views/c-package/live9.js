@@ -553,6 +553,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $b.closest('tr').find('.bk').each(function () { var r = $(this).attr('data-room'); if (size[r] && found.indexOf(r) < 0) { found.push(r); } });
             var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {rooms: {}, child: 0, infant: 0}, first = $b.attr('data-room');
             rooms.forEach(function (r) { st.rooms[r] = 0; }); if (size[first]) { st.rooms[first] = 1; }
+            if (!$('#hk-ovz').length) { $('head').append('<style id="hk-ovz">.hkp-ov{z-index:20100!important}</style>'); } /* HKTBA282: the pop-up always sits above the options screen, even if that screen is redrawn by the live refresh */
             require(['custom:hk-pax3'], function (X) {
                 var beds = function () { return rooms.reduce(function (a, r) { return a + st.rooms[r] * size[r]; }, 0); };
                 var stp = function (k, key, v) { return '<button type="button" class="hkp-g" data-s="' + k + '" data-k="' + key + '" data-d="-1" style="min-width:34px">&minus;</button><b style="display:inline-block;min-width:34px;text-align:center;font-size:16px">' + v + '</b><button type="button" class="hkp-g" data-s="' + k + '" data-k="' + key + '" data-d="1" style="min-width:34px">+</button>'; };
@@ -665,3 +666,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKTBA280 */
 
 /* HKTBA281 */
+
+/* HKTBA282 */
