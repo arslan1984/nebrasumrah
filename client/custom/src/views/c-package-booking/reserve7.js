@@ -318,14 +318,15 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             if (!S) { S = this.tbaSel = {rooms: {Quad: 1}, child: 0, infant: 0}; setTimeout(function () { window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; }, 0); }
             var beds = [], pax = [], i;
             ['Sharing', 'Quad', 'Triple', 'Double'].forEach(function (r) { for (i = 0; i < (S.rooms[r] || 0) * self.tbaSize[r]; i++) { beds.push(r); } });
-            var ch = Math.min(S.child || 0, beds.length);
-            beds.forEach(function (r, ix) { pax.push({type: ix >= beds.length - ch ? 'Child' : 'Adult', room: r, sex: '', sharing: '', childBed: ''}); });
+            var ch = Math.min(S.childWith || S.child || 0, beds.length); /* HKTBA285: children with a bed sit in a room (adult price); children without a bed and infants take a seat but no bed */
+            beds.forEach(function (r, ix) { var kid = ix >= beds.length - ch; pax.push({type: kid ? 'Child' : 'Adult', room: r, sex: '', sharing: r === 'Sharing' ? (S.share || '') : '', childBed: kid ? 'With' : ''}); });
+            for (i = 0; i < (S.childWo || 0); i++) { pax.push({type: 'Child', room: 'Sharing', sex: '', sharing: '', childBed: 'Without'}); }
             for (i = 0; i < (S.infant || 0); i++) { pax.push({type: 'Infant', room: 'Sharing', sex: '', sharing: '', childBed: ''}); }
             this.pax = pax; this.room = beds[0] || this.room;
         },
         tbaSum: function () {
             var S = this.tbaSel || {rooms: {}}, p = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return (S.rooms[r] || 0) > 0; }).map(function (r) { return S.rooms[r] + ' ' + r.toUpperCase(); });
-            if (S.child) { p.push(S.child + ' CHILD'); } if (S.infant) { p.push(S.infant + ' INFANT'); }
+            if (S.childWith || S.child) { p.push((S.childWith || S.child) + ' CHILD WITH BED'); } if (S.childWo) { p.push(S.childWo + ' CHILD WITHOUT BED'); } if (S.infant) { p.push(S.infant + ' INFANT'); }
             return p.join(' + ');
         },
         tbaRows: function () {
@@ -402,3 +403,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKTBA281 */
 
 /* HKTBA284 */
+
+/* HKTBA285 */
