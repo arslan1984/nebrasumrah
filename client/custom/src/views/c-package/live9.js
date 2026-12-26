@@ -513,9 +513,10 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         },
 
         /* HKTBA275: the Options & Prices screen the agent picked from, with the chosen hotel row and room highlighted, is turned into a PDF (the proof of the held rates) */
+        /* HKTBA275: the Options & Prices screen the agent picked from, with the chosen hotel row and room highlighted, is turned into a PDF (the proof of the held rates) */
         tbaSnap: function ($m, $b) {
             var rm = String($b.attr('data-room') || ''), pid = String($b.data('b')), self = this;
-            var lib = function (u) { window.__hkLibP = window.__hkLibP || {}; return window.__hkLibP[u] || (window.__hkLibP[u] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); })); };
+            var lib = function (u) { /* the page uses RequireJS: a plain library must be loaded with define switched off, one at a time */ window.__hkLibP = window.__hkLibP || {}; return window.__hkLibP[u] || (window.__hkLibP[u] = new Promise(function (ok, no) { var d = window.define, s = document.createElement('script'); window.define = undefined; s.src = u; s.onload = function () { window.define = d; ok(); }; s.onerror = function () { window.define = d; no(); }; document.head.appendChild(s); })); };
             $b.attr('data-hkpick', '1');
             var $c = $m.clone(false); $b.removeAttr('data-hkpick');
             $c.attr('id', 'hk-pd').css({position: 'absolute', left: '-20000px', top: '0', width: '1400px', height: 'auto', maxHeight: 'none', overflow: 'visible', background: '#fff', display: 'block', transform: 'none', zIndex: -1});
@@ -530,9 +531,11 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             var at = new Date(), f = function (o) { return at.toLocaleString('en-GB', Object.assign({timeZone: 'Asia/Karachi'}, o)); };
             $c.find('.bx').prepend('<div style="background:#0b2a5b;color:#f3d98b;border:2px solid #d9b25f;border-radius:10px;padding:10px 16px;margin:0 0 10px;font:700 15px Arial,sans-serif;letter-spacing:.3px">SEATS HELD: ' + $('<div>').text(names.join(' + ') + (rm ? ' \u00b7 ' + rm.toUpperCase() : '')).html() + ' &nbsp;\u00b7&nbsp; ' + f({weekday: 'long'}) + ' | ' + f({day: '2-digit', month: 'long', year: 'numeric'}) + ', ' + f({hour: '2-digit', minute: '2-digit', hour12: false}) + '</div>');
             window.HKTBASNAP = null;
-            window.HKTBASNAPP = Promise.all([lib('/client/custom/lib/html2canvas.min.js'), lib('/client/custom/lib/jspdf.umd.min.js')]).then(function () { return new Promise(function (ok) { var n = 0, t = setInterval(function () { if (document.querySelector('[data-tbaname]') || ++n > 40) { clearInterval(t); setTimeout(ok, 250); } }, 100); }); }).then(function () { /* HKTBA278 */
+            window.HKTBASNAPP = lib('/client/custom/lib/html2canvas.min.js').then(function () { return lib('/client/custom/lib/jspdf.umd.min.js'); }).then(function () { return new Promise(function (ok) { var n = 0, t = setInterval(function () { if (document.querySelector('[data-tbaname]') || ++n > 40) { clearInterval(t); setTimeout(ok, 250); } }, 100); }); }).then(function () { /* HKTBA278 */
                 $('body').append($c);
-                return window.html2canvas($c[0], {scale: 1.4, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1400});
+                $c.find('th').css({position: 'static', boxShadow: 'none', top: 'auto'}); /* sticky headers and scroll boxes are opened up so every row is in the picture */
+                $c.find('*').each(function () { var cs = window.getComputedStyle(this); if (/(auto|scroll|hidden)/.test(cs.overflowY) && this.scrollHeight > this.clientHeight + 2) { this.style.overflow = 'visible'; this.style.maxHeight = 'none'; this.style.height = 'auto'; } });
+                return window.html2canvas($c[0], {scale: 1.4, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1400, windowHeight: $c[0].scrollHeight, height: $c[0].scrollHeight});
             }).then(function (cv) {
                 $c.remove();
                 var pdf = new window.jspdf.jsPDF({orientation: 'l', unit: 'mm', format: 'a4'}), W = 297, H = 210, ih = cv.height * W / cv.width, img = cv.toDataURL('image/jpeg', 0.85), y = 0;
@@ -615,3 +618,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         },
     });
 });
+
+/* HKTBA276 */
