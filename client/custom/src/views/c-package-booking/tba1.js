@@ -30,7 +30,7 @@ define('custom:views/c-package-booking/tba1', ['view'], function (Dep) {
                 return '<tr class="r" data-id="' + e(b.id) + '" data-st="' + e(b.stage) + '"><td>' + e(b.name) + '</td><td>' + e(b.tbaName || '') + '</td><td>' + e(b.packageName || '') + '</td><td>' + e(b.seats) + '</td><td>' + me.got(b) + '</td><td class="tl" data-b="' + e(b.id) + '">' + me.left(b) + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td></tr>';
             }).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:#64748b">No TBA groups yet. Press + New TBA Group to hold seats.</td></tr>') + '</table>';
             this.$el.find('.hk-tba').html(h);
-            this.$el.find('[data-new]').on('click', function () { window.location.hash = '#CPackageBooking/tbaPick'; });
+            this.$el.find('[data-new]').on('click', function () { window.HKTBAMODE = Date.now(); /* HKTBA274 */ window.location.hash = '#CPackage/live'; });
             this.$el.find('tr.r').on('click', function () { var $r = $(this); window.location.hash = ($r.data('st') === 'UR' ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + $r.data('id'); });
         },
         pdate: function (iso) { var d = new Date(String(iso).replace(' ', 'T') + 'Z'), o = {timeZone: 'Asia/Karachi'}, f = function (v) { return d.toLocaleString('en-GB', Object.assign({}, o, v)); }; return f({weekday: 'short'}) + ' | ' + f({day: '2-digit', month: 'short', year: 'numeric'}) + ' &middot; ' + f({hour: '2-digit', minute: '2-digit', hour12: false}); },
