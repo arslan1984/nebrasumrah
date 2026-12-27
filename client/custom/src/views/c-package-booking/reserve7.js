@@ -335,9 +335,9 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var line = function (t, sub, pr) { return '<div class="rv-r" style="grid-template-columns:1fr auto"><div><b>' + t + '</b><small>' + sub + '</small></div><div class="rv-p">' + pr + '</div></div>'; };
             var h = '<div class="rv-g">' + ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return (S.rooms[r] || 0) > 0; }).map(function (r) {
                 var n = S.rooms[r], pr = (self.pr.Adult || {})[r] || 0;
-                return line(n + ' ' + r.toUpperCase() + (r === 'Sharing' ? ' SEAT' : ' ROOM') + (n > 1 ? 'S' : ''), (n * self.tbaSize[r]) + ' seats', pr ? pk(pr) + ' each' : '<em>no price</em>');
-            }).join('') + line(cnt('Adult') + ' ADULTS &middot; ' + cnt('Child') + ' CHILDREN &middot; ' + cnt('Infant') + ' INFANTS', 'passengers are added later, with passports', '') + '</div>' +
-                '<div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>' +
+                return line(n + ' ' + r.toUpperCase() + (r === 'Sharing' ? ' BED' : ' ROOM') + (n > 1 ? 'S' : ''), (n * self.tbaSize[r]) + ((n * self.tbaSize[r]) > 1 ? ' beds' : ' bed'), pr ? pk(pr) + ' each' : '<em>no price</em>');
+            }).join('') + line(cnt('Adult') + (cnt('Adult') === 1 ? ' ADULT' : ' ADULTS') + ' &middot; ' + cnt('Child') + (cnt('Child') === 1 ? ' CHILD' : ' CHILDREN') + ' &middot; ' + cnt('Infant') + (cnt('Infant') === 1 ? ' INFANT' : ' INFANTS'), 'passengers are added later, with passports', '') + '</div>' +
+                '<div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change beds</button></div>' +
                 '<div class="rv-note"><i class="fas fa-info-circle"></i> One group, one package: every room is on the same flight and hotel. For a different flight or hotel make a separate TBA group. Add each passenger later, room by room.</div>';
             return h;
         },
@@ -405,3 +405,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKTBA284 */
 
 /* HKTBA285 */
+
+/* HKTBA288 */

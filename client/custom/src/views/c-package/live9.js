@@ -552,7 +552,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             var self = this, id = String($b.data('b')), size = {Sharing: 1, Quad: 4, Triple: 3, Double: 2}, found = [];
             $b.closest('tr').find('.bk').each(function () { var r = $(this).attr('data-room'); if (size[r] && found.indexOf(r) < 0) { found.push(r); } });
             var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {step: 1, adult: 0, childWith: 0, childWo: 0, kids: [], infant: 0, rooms: {}, share: ''}; /* HKTBA286: like the Umrah package, a pop-up asks for every child (bed or not) and for the sharing type */
-            var pk = function (v) { v = $.trim(v || ''); return v && v !== '-' ? 'PKR ' + v : ''; }, adP = pk($b.find('b').first().text()), chP = '', rmN = String($b.attr('data-room') || '').toUpperCase(); /* HKTBA287: the child pop-up shows the prices like the Umrah package */
+            var pk = function (v) { v = $.trim(v || ''); return v && v !== '-' ? 'PKR ' + v : ''; }, adP = pk($b.find('b').first().text()), chP = '', rmN = String($b.attr('data-room') || '').toUpperCase(); /* HKTBA288: the child pop-up shows the prices like the Umrah package */
             $m.find('.ps .ch').each(function () { var t = $(this).text(); if (/Child Without Bed/i.test(t)) { chP = pk(t.replace(/^[^:]*:/, '')); } });
             try { require(['custom:views/c-package-booking/reserve7'], function () {}); } catch (x) {} /* the hold screen code loads while the pop-ups are answered */
             rooms.forEach(function (r) { st.rooms[r] = 0; });
@@ -575,7 +575,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                         } else {
                             h = '<h3>Place the ' + n + ' beds in rooms</h3><p style="margin:0 0 8px">Step 2 of 2. ' + st.adult + ' adult(s), ' + (st.childWith + st.childWo) + ' child(ren), ' + st.infant + ' infant(s).</p>' +
                                 rooms.map(function (r) { return row(r === 'Sharing' ? 'SHARING' : r.toUpperCase(), r === 'Sharing' ? 'seats, one person each' + (st.share ? ' \u00b7 ' + st.share.toUpperCase() + ' SHARING' : '') : size[r] + ' people in a room', stp('r', r, st.rooms[r])); }).join('') +
-                                box('Beds placed ' + p + ' of ' + n + (p > n ? '<br><span style="color:#b00020">Too many beds: remove a room.</span>' : '') + ' &nbsp;&middot;&nbsp; Seats held: ' + (n + st.infant)) +
+                                box('Beds placed ' + p + ' of ' + n + (p > n ? '<br><span style="color:#b00020">Too many beds: remove a room.</span>' : '') + ' &nbsp;&middot;&nbsp; Passengers: ' + (n + st.infant)) +
                                 '<div class="hkp-act"><button class="hkp-g" data-back>Back</button><button class="hkp-b" data-go' + (p === n && n > 0 && (!(st.rooms.Sharing > 0) || st.share) ? '' : ' disabled') + '>Continue</button></div>';
                         }
                         $o.find('[data-tq]').html(h);
@@ -615,9 +615,9 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                             window.HKTBALINES = {pkg: id, rooms: L.rooms, adult: st.adult, childWith: st.childWith, childWo: st.childWo, infant: st.infant, share: st.share, t: Date.now()};
                             window.HKROOM = {id: id, room: Object.keys(L.rooms)[0], t: Date.now()};
                             try { self.tbaSnap($m, $b, L); } catch (x) {}
-                            var tg = '#CPackageBooking/book/id=' + id + '&tba=1'; /* HKTBA287 */
+                            var tg = '#CPackageBooking/book/id=' + id + '&tba=1'; /* HKTBA288 */
                             $('#hk-tbaload').remove(); $('body').append('<div id="hk-tbaload" style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:20200;background:rgba(11,42,91,.45);display:flex;align-items:center;justify-content:center"><div style="background:#fff;border:2px solid #d9b25f;border-radius:12px;padding:18px 28px;font:700 15px Arial,sans-serif;color:#0b2a5b;text-align:center">OPENING THE HOLD SCREEN...<br><small style="font-weight:400;color:#6b6b6b">Please wait a moment</small></div></div>');
-                            var tn = 0, tv = setInterval(function () { if (document.querySelector('[data-tbaname]') || ++tn > 120) { clearInterval(tv); $('#hk-tbaload').remove(); } }, 250);
+                            var tn = 0, tv = setInterval(function () { if (document.querySelector('[data-tbaname]')) { clearInterval(tv); $('#hk-tbaload').remove(); return; } tn++; if (tn === 36) { window.location.hash = '#CPackage/live'; setTimeout(function () { window.location.hash = tg; }, 80); } if (tn > 120) { clearInterval(tv); $('#hk-tbaload div').first().html('The hold screen did not open.<br>Check the internet and press the price again.<br>').append($('<button type=button>OK</button>').css({marginTop: '10px', padding: '6px 18px', border: '1px solid #d9b25f', borderRadius: '8px', background: '#fff', fontWeight: 700, color: '#0b2a5b'}).on('click', function () { $('#hk-tbaload').remove(); })); } }, 250);
                             if (window.location.hash === tg) { window.location.hash = '#CPackage/live'; setTimeout(function () { window.location.hash = tg; }, 40); } else { window.location.hash = tg; }
                             close(); closeM();
                         });
@@ -717,4 +717,4 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 
 /* HKTBA286 */
 
-/* HKTBA287 */
+/* HKTBA288 */
