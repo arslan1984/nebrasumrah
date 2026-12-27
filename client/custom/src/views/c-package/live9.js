@@ -551,9 +551,10 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         tbaAsk: function ($m, $b, closeM) {
             var self = this, id = String($b.data('b')), size = {Sharing: 1, Quad: 4, Triple: 3, Double: 2}, found = [];
             $b.closest('tr').find('.bk').each(function () { var r = $(this).attr('data-room'); if (size[r] && found.indexOf(r) < 0) { found.push(r); } });
-            var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {step: 1, adult: 0, childWith: 0, childWo: 0, kids: [], infant: 0, rooms: {}, share: ''}; /* HKTBA287: like the Umrah package, a pop-up asks for every child (bed or not) and for the sharing type */
+            var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {step: 1, adult: 0, childWith: 0, childWo: 0, kids: [], infant: 0, rooms: {}, share: ''}; /* HKTBA286: like the Umrah package, a pop-up asks for every child (bed or not) and for the sharing type */
             var pk = function (v) { v = $.trim(v || ''); return v && v !== '-' ? 'PKR ' + v : ''; }, adP = pk($b.find('b').first().text()), chP = '', rmN = String($b.attr('data-room') || '').toUpperCase(); /* HKTBA287: the child pop-up shows the prices like the Umrah package */
             $m.find('.ps .ch').each(function () { var t = $(this).text(); if (/Child Without Bed/i.test(t)) { chP = pk(t.replace(/^[^:]*:/, '')); } });
+            try { require(['custom:views/c-package-booking/reserve7'], function () {}); } catch (x) {} /* the hold screen code loads while the pop-ups are answered */
             rooms.forEach(function (r) { st.rooms[r] = 0; });
             if (!$('#hk-ovz').length) { $('head').append('<style id="hk-ovz">.hkp-ov{z-index:20100!important}</style>'); }
             require(['custom:hk-pax3'], function (X) {
@@ -614,7 +615,11 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                             window.HKTBALINES = {pkg: id, rooms: L.rooms, adult: st.adult, childWith: st.childWith, childWo: st.childWo, infant: st.infant, share: st.share, t: Date.now()};
                             window.HKROOM = {id: id, room: Object.keys(L.rooms)[0], t: Date.now()};
                             try { self.tbaSnap($m, $b, L); } catch (x) {}
-                            window.location.hash = '#CPackageBooking/book/id=' + id + '&tba=1'; close(); closeM();
+                            var tg = '#CPackageBooking/book/id=' + id + '&tba=1'; /* HKTBA287 */
+                            $('#hk-tbaload').remove(); $('body').append('<div id="hk-tbaload" style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:20200;background:rgba(11,42,91,.45);display:flex;align-items:center;justify-content:center"><div style="background:#fff;border:2px solid #d9b25f;border-radius:12px;padding:18px 28px;font:700 15px Arial,sans-serif;color:#0b2a5b;text-align:center">OPENING THE HOLD SCREEN...<br><small style="font-weight:400;color:#6b6b6b">Please wait a moment</small></div></div>');
+                            var tn = 0, tv = setInterval(function () { if (document.querySelector('[data-tbaname]') || ++tn > 120) { clearInterval(tv); $('#hk-tbaload').remove(); } }, 250);
+                            if (window.location.hash === tg) { window.location.hash = '#CPackage/live'; setTimeout(function () { window.location.hash = tg; }, 40); } else { window.location.hash = tg; }
+                            close(); closeM();
                         });
                     };
                     paint();
@@ -709,5 +714,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKTBA284 */
 
 /* HKTBA285 */
+
+/* HKTBA286 */
 
 /* HKTBA287 */

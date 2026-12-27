@@ -3,8 +3,7 @@ set -e
 A=/var/www/espocrm; S=$HOME/p287; B=$HOME/p287-bak; W=$B/w
 L=$A/client/custom/src/views/c-package/live9.js
 sudo test -f $L || { echo "STOP: $L not found. Nothing changed."; exit 1; }
-sudo grep -q "HKTBA285" $L || { echo "STOP: run p285 first. Nothing changed."; exit 1; }
-sudo grep -q "HKTBA286" $L && { echo "STOP: p286 is installed: run p286-undo.sh first. Nothing changed."; exit 1; }
+sudo grep -q "HKTBA286" $L || { echo "STOP: run p286 first. Nothing changed."; exit 1; }
 sudo grep -q "HKTBA287" $L && { echo "STOP: already installed. Nothing changed."; exit 1; }
 mkdir -p $W
 sudo cat $L > $W/live9.js
