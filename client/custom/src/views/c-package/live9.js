@@ -551,7 +551,9 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         tbaAsk: function ($m, $b, closeM) {
             var self = this, id = String($b.data('b')), size = {Sharing: 1, Quad: 4, Triple: 3, Double: 2}, found = [];
             $b.closest('tr').find('.bk').each(function () { var r = $(this).attr('data-room'); if (size[r] && found.indexOf(r) < 0) { found.push(r); } });
-            var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {step: 1, adult: 0, childWith: 0, childWo: 0, kids: [], infant: 0, rooms: {}, share: ''}; /* HKTBA286: like the Umrah package, a pop-up asks for every child (bed or not) and for the sharing type */
+            var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {step: 1, adult: 0, childWith: 0, childWo: 0, kids: [], infant: 0, rooms: {}, share: ''}; /* HKTBA287: like the Umrah package, a pop-up asks for every child (bed or not) and for the sharing type */
+            var pk = function (v) { v = $.trim(v || ''); return v && v !== '-' ? 'PKR ' + v : ''; }, adP = pk($b.find('b').first().text()), chP = '', rmN = String($b.attr('data-room') || '').toUpperCase(); /* HKTBA287: the child pop-up shows the prices like the Umrah package */
+            $m.find('.ps .ch').each(function () { var t = $(this).text(); if (/Child Without Bed/i.test(t)) { chP = pk(t.replace(/^[^:]*:/, '')); } });
             rooms.forEach(function (r) { st.rooms[r] = 0; });
             if (!$('#hk-ovz').length) { $('head').append('<style id="hk-ovz">.hkp-ov{z-index:20100!important}</style>'); }
             require(['custom:hk-pax3'], function (X) {
@@ -590,7 +592,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                                 st.rooms[k] = Math.max(0, st.rooms[k] + d); if (k === 'Sharing' && st.rooms.Sharing === 0) { st.share = ''; }
                             } else if (k === 'child') {
                                 if (d > 0) {
-                                    X.modal('<h3>Child ' + (st.childWith + st.childWo + 1) + ': Please Choose</h3><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="With">CHILD WITH BED<small>adult room price</small></button><button data-v="Without">CHILD WITHOUT BED<small>child price</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($c2, closeK) {
+                                    X.modal('<h3>Child ' + (st.childWith + st.childWo + 1) + ': Please Choose</h3>' + (rmN ? '<p style="margin:0 0 6px;color:#6b6b6b;font-size:12px">Prices for the ' + rmN + ' room</p>' : '') + '<div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="With">CHILD WITH BED<small>' + (adP || 'adult room price') + '</small></button><button data-v="Without">CHILD WITHOUT BED<small>' + (chP || 'child price') + '</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($c2, closeK) {
                                         $c2.find('[data-v]').on('click', function () { var v = String($(this).data('v')); if (v === 'With') { st.childWith += 1; } else { st.childWo += 1; } st.kids.push(v); reset(); closeK(); paint(); });
                                         $c2.find('[data-c]').on('click', function () { closeK(); });
                                     });
@@ -708,4 +710,4 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 
 /* HKTBA285 */
 
-/* HKTBA286 */
+/* HKTBA287 */
