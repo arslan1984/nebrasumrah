@@ -551,7 +551,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         tbaAsk: function ($m, $b, closeM) {
             var self = this, id = String($b.data('b')), size = {Sharing: 1, Quad: 4, Triple: 3, Double: 2}, found = [];
             $b.closest('tr').find('.bk').each(function () { var r = $(this).attr('data-room'); if (size[r] && found.indexOf(r) < 0) { found.push(r); } });
-            var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {step: 1, adult: 0, childWith: 0, childWo: 0, infant: 0, rooms: {}, share: ''}; /* HKTBA285 */
+            var rooms = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return found.indexOf(r) > -1; }), st = {step: 1, adult: 0, childWith: 0, childWo: 0, kids: [], infant: 0, rooms: {}, share: ''}; /* HKTBA286: like the Umrah package, a pop-up asks for every child (bed or not) and for the sharing type */
             rooms.forEach(function (r) { st.rooms[r] = 0; });
             if (!$('#hk-ovz').length) { $('head').append('<style id="hk-ovz">.hkp-ov{z-index:20100!important}</style>'); }
             require(['custom:hk-pax3'], function (X) {
@@ -566,20 +566,38 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                         var n = need(), p = placed(), h;
                         if (st.step === 1) {
                             h = '<h3>Who is travelling?</h3><p style="margin:0 0 8px">Step 1 of 2. How many adults, children and infants?</p>' +
-                                row('ADULTS', '12 years and above', stp('p', 'adult', st.adult)) + row('CHILDREN WITH BED', '2 to 11 years, own bed, adult room price', stp('p', 'childWith', st.childWith)) + row('CHILDREN WITHOUT BED', '2 to 11 years, shares a bed, child price', stp('p', 'childWo', st.childWo)) + row('INFANTS', 'under 2 years, no bed', stp('p', 'infant', st.infant)) +
+                                row('ADULTS', '12 years and above', stp('p', 'adult', st.adult)) + row('CHILDREN', '2 to 11 years' + (st.childWith + st.childWo ? ' \u00b7 ' + st.childWith + ' with bed, ' + st.childWo + ' without bed' : ''), stp('p', 'child', st.childWith + st.childWo)) + row('INFANTS', 'under 2 years, no bed', stp('p', 'infant', st.infant)) +
                                 box('Beds needed: ' + n + ' &nbsp;(infants take no bed)' + (n > 0 && st.adult < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '')) +
                                 '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-next' + (n > 0 && st.adult >= 1 ? '' : ' disabled') + '>Next</button></div>';
                         } else {
                             h = '<h3>Place the ' + n + ' beds in rooms</h3><p style="margin:0 0 8px">Step 2 of 2. ' + st.adult + ' adult(s), ' + (st.childWith + st.childWo) + ' child(ren), ' + st.infant + ' infant(s).</p>' +
-                                rooms.map(function (r) { return row(r === 'Sharing' ? 'SHARING' : r.toUpperCase(), r === 'Sharing' ? 'seats, one person each' : size[r] + ' people in a room', stp('r', r, st.rooms[r])); }).join('') +
-                                (st.rooms.Sharing > 0 ? row('SHARING TYPE', 'for the sharing seats', ['Gender', 'Family'].map(function (v) { return '<button type="button" class="' + (st.share === v ? 'hkp-b' : 'hkp-g') + '" data-sh="' + v + '" style="margin-left:6px">' + v.toUpperCase() + '</button>'; }).join('')) : '') +
+                                rooms.map(function (r) { return row(r === 'Sharing' ? 'SHARING' : r.toUpperCase(), r === 'Sharing' ? 'seats, one person each' + (st.share ? ' \u00b7 ' + st.share.toUpperCase() + ' SHARING' : '') : size[r] + ' people in a room', stp('r', r, st.rooms[r])); }).join('') +
                                 box('Beds placed ' + p + ' of ' + n + (p > n ? '<br><span style="color:#b00020">Too many beds: remove a room.</span>' : '') + ' &nbsp;&middot;&nbsp; Seats held: ' + (n + st.infant)) +
                                 '<div class="hkp-act"><button class="hkp-g" data-back>Back</button><button class="hkp-b" data-go' + (p === n && n > 0 && (!(st.rooms.Sharing > 0) || st.share) ? '' : ' disabled') + '>Continue</button></div>';
                         }
                         $o.find('[data-tq]').html(h);
                         $o.find('[data-s]').on('click', function () {
                             var k = $(this).data('k'), d = parseInt($(this).data('d'), 10), t = $(this).data('s');
-                            if (t === 'r') { st.rooms[k] = Math.max(0, st.rooms[k] + d); } else { st[k] = Math.max(0, st[k] + d); if (k === 'childWith' || k === 'adult') { /* rooms are placed again in step 2 */ rooms.forEach(function (r) { st.rooms[r] = 0; }); } }
+                            var reset = function () { rooms.forEach(function (r) { st.rooms[r] = 0; }); st.share = ''; };
+                            if (t === 'r') {
+                                if (k === 'Sharing' && d > 0 && !st.share) {
+                                    X.modal('<h3>Please choose the sharing type</h3><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="Gender">GENDER SHARING<small>Men with Men, Women with Women</small></button><button data-v="Family">FAMILY SHARING<small>Family with Family</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($s, closeS) {
+                                        $s.find('[data-v]').on('click', function () { st.share = String($(this).data('v')); st.rooms.Sharing += 1; closeS(); paint(); });
+                                        $s.find('[data-c]').on('click', function () { closeS(); });
+                                    });
+                                    return;
+                                }
+                                st.rooms[k] = Math.max(0, st.rooms[k] + d); if (k === 'Sharing' && st.rooms.Sharing === 0) { st.share = ''; }
+                            } else if (k === 'child') {
+                                if (d > 0) {
+                                    X.modal('<h3>Child ' + (st.childWith + st.childWo + 1) + ': Please Choose</h3><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="With">CHILD WITH BED<small>adult room price</small></button><button data-v="Without">CHILD WITHOUT BED<small>child price</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($c2, closeK) {
+                                        $c2.find('[data-v]').on('click', function () { var v = String($(this).data('v')); if (v === 'With') { st.childWith += 1; } else { st.childWo += 1; } st.kids.push(v); reset(); closeK(); paint(); });
+                                        $c2.find('[data-c]').on('click', function () { closeK(); });
+                                    });
+                                    return;
+                                }
+                                var last = st.kids.pop(); if (last === 'With') { st.childWith = Math.max(0, st.childWith - 1); } else if (last === 'Without') { st.childWo = Math.max(0, st.childWo - 1); } reset();
+                            } else { st[k] = Math.max(0, st[k] + d); if (k === 'adult') { reset(); } }
                             paint();
                         });
                         $o.find('[data-c]').on('click', function () { close(); });
@@ -689,3 +707,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKTBA284 */
 
 /* HKTBA285 */
+
+/* HKTBA286 */
