@@ -1,6 +1,7 @@
 /* HKAH1 - Agents, Sub Agents and Sub Admins: first page after login = the two big cards (#Welcome); "Home" in the menu is renamed "Dashboard" and opens the dashboard. */
 (function () {
     'use strict';
+    try { sessionStorage.removeItem('hkWelcome'); } catch (e) {} /* HKAH290: every time the portal is opened the cards page is shown first, not only once per login */
     var UT = '', ST = 0, tries = 0, NM = '', NMS = 0; // UT: who is signed in (HKAH55); ST: 0 unknown, 2 loading, 1 yes, -1 no
 
     function canRead(acl, scope) {
@@ -77,6 +78,25 @@
         });
     }
 
+    /* HKAH290: a Home button at the top of the menu opens the cards page; the old Home item stays as Dashboard */
+    function homeBtn() {
+        if (ST !== 1) { return; }
+        var on = (window.location.hash || '') === '#Welcome', dash = document.querySelector('.navbar li[data-name="Home"], #navbar li[data-name="Home"]');
+        if (!dash || !dash.parentNode) { return; }
+        var mine = document.querySelector('.navbar li[data-hkhome], #navbar li[data-hkhome]');
+        if (!mine) {
+            mine = dash.cloneNode(true); mine.setAttribute('data-hkhome', '1'); mine.setAttribute('data-name', 'hk-home'); mine.classList.remove('active');
+            var a = mine.querySelector('a'), ic = mine.querySelector('.short-label .fas, .short-label span'), sl = mine.querySelector('.short-label'), fl = mine.querySelector('.full-label');
+            if (a) { a.setAttribute('href', '#Welcome'); a.classList.remove('active'); }
+            if (ic) { ic.className = 'fas fa-home'; }
+            if (sl) { sl.setAttribute('title', 'Home'); }
+            if (fl) { fl.textContent = 'Home'; }
+            dash.parentNode.insertBefore(mine, dash);
+        }
+        mine.classList.toggle('active', on);
+        var aa = mine.querySelector('a'); if (aa) { aa.classList.toggle('active', on); }
+    }
+
     /* no flash of the dashboard: while this login has not yet been shown the cards page, keep the main area hidden on Home */
     var pendStart = 0;
     (function () {
@@ -105,7 +125,7 @@
     setInterval(function () {
         var g = sig();
         if (g !== lastSig) { lastSig = g; ST = 0; tries = 0; pendStart = 0; } /* signed in (or out, or another user) without a page reload */
-        if (ST === 0) { load(); } else { tidy(); check(); }
+        if (ST === 0) { load(); } else { tidy(); homeBtn(); check(); }
     }, 400);
     /* HKAH47: the address bar is no longer rewritten in the page (it stopped the page router after a login); the server now sends a signed-in agent from /agent-login to /portal/ */
     /* HKAH49 - signed in on the /agent-login address: that page is the public website, whose menu links open the website and drop the session. Move to the real portal page once, with a full page load. */
@@ -143,3 +163,5 @@
         if (bell) { var r = bell.getBoundingClientRect(); if (r.width) { el.style.right = Math.max(8, Math.round(window.innerWidth - r.left + 16)) + 'px'; el.style.top = Math.max(2, Math.round(r.top + r.height / 2 - 15)) + 'px'; } } /* HKAH131: sits to the left of the bell and the menu, never over the logout menu */
     }, 300);
 }());
+
+/* HKAH290 */
