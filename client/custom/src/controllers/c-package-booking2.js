@@ -3,7 +3,7 @@ define('custom:controllers/c-package-booking2', ['controllers/record'], function
     return Dep.extend({
 
         checkAccess: function (action) {
-            if (action === 'book' || action === 'receipt' || action === 'confirm' || action === 'review' || action === 'rights' || action === 'queue' || action === 'dept' || action === 'track' || action === 'tba' || action === 'tbaPick') { return true; }
+            if (action === 'book' || action === 'receipt' || action === 'confirm' || action === 'review' || action === 'rights' || action === 'queue' || action === 'dept' || action === 'track' || action === 'tba' || action === 'tbaPick' || action === 'res' || action === 'bk') { return true; }
             return Dep.prototype.checkAccess.call(this, action);
         },
 
@@ -15,6 +15,10 @@ define('custom:controllers/c-package-booking2', ['controllers/record'], function
         actionTba: function () {
             this.main('custom:views/c-package-booking/tba1', {});
         },
+
+        /* HKRB302: Reservation and Booking lists */
+        actionRes: function (options) { this.main('custom:views/c-package-booking/hklist1', {kind: 'res', st: (options || {}).st}); },
+        actionBk: function (options) { this.main('custom:views/c-package-booking/hklist1', {kind: 'bk', st: (options || {}).st}); },
 
         actionTbaPick: function () {
             this.main('custom:views/c-package-booking/tbapick1', {});

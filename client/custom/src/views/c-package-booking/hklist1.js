@@ -1,0 +1,57 @@
+define('custom:views/c-package-booking/hklist1', ['view'], function (Dep) {
+    /* HKRB302: Reservation (On Hold, Confirmed, Cancelled, All) and Booking (Pending, Approved, Rejected, All): one list for everybody, each user sees only the records the CRM already lets them see (a sub admin sees the agents' too) */
+    var e = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
+    var DEF = {
+        res: {title: 'Reservation', def: 'hold', tabs: [['hold', 'On Hold'], ['confirmed', 'Confirmed'], ['cancelled', 'Cancelled'], ['all', 'All']]},
+        bk: {title: 'Booking', def: 'pending', tabs: [['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['all', 'All']]}
+    };
+    var dead = function (b) { return b.status === 'Cancelled' || b.status === 'Expired' || b.status === 'Voided'; };
+    var cls = {
+        res: function (b) { return dead(b) ? 'cancelled' : (b.stage === 'UR' ? 'hold' : 'confirmed'); },
+        bk: function (b) {
+            if (b.stage === 'UR') { return ''; }
+            if (dead(b)) { return 'cancelled'; }
+            if (b.flowStatus === 'Awaiting Corrections') { return 'rejected'; }
+            if (b.stage !== 'UB' || b.flowStatus === 'Confirmed for Travel') { return 'approved'; }
+            return 'pending';
+        }
+    };
+    var pdate = function (iso) { if (!iso) { return '-'; } var d = new Date(String(iso).replace(' ', 'T') + 'Z'), f = function (v) { return d.toLocaleString('en-GB', Object.assign({timeZone: 'Asia/Karachi'}, v)); }; return f({weekday: 'long'}) + ' | ' + f({day: 'numeric', month: 'long', year: 'numeric'}); };
+    var chip = function (t, bg, fg) { return '<span style="display:inline-block;border-radius:12px;padding:3px 12px;font-size:12px;font-weight:700;background:' + bg + ';color:' + fg + '">' + t + '</span>'; };
+    return Dep.extend({
+        templateContent: '<div class="hk-rb"></div>',
+        setup: function () { this.kind = this.options.kind === 'bk' ? 'bk' : 'res'; this.st = this.options.st || DEF[this.kind].def; this.q = ''; this.asc = false; },
+        afterRender: function () {
+            var me = this; this.css(); this.load();
+            clearInterval(this._t); this._t = setInterval(function () { if (!document.hidden && me.$el.find('.hk-rb').length) { me.load(true); } else if (!me.$el.find('.hk-rb').length) { clearInterval(me._t); } }, 30000); /* the list updates by itself */
+        },
+        onRemove: function () { clearInterval(this._t); },
+        load: function (quiet) {
+            var me = this;
+            Espo.Ajax.getRequest('CPackageBooking', {maxSize: 500, orderBy: 'createdAt', order: 'desc'}).then(function (r) { me.rows = r.list || []; me.draw(); }, function () { if (!quiet) { me.rows = []; me.draw(); } });
+        },
+        css: function () {
+            if ($('#hk-rb-css').length) { return; }
+            $('head').append('<style id="hk-rb-css">.hk-rb{color:#0b2a5b}.hk-rb h4{margin:10px 0 8px;font-weight:700;font-size:19px;display:flex;align-items:center;gap:10px}.hk-rb h4:before{content:"";width:5px;height:22px;border-radius:3px;background:linear-gradient(#f3d98b,#b8862d)}.hk-rb .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.hk-rb .tab{border:1px solid #d9b25f;border-radius:20px;padding:6px 16px;font-weight:700;font-size:13px;cursor:pointer;background:#fff;color:#0b2a5b}.hk-rb .tab b{margin-left:6px;color:#b8862d}.hk-rb .tab.on{background:#0b2a5b;color:#f3d98b}.hk-rb .tab.on b{color:#fff}.hk-rb input{border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-size:13px;min-width:220px;text-transform:uppercase}.hk-rb .srt{border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;background:#fff}.hk-rb table{width:100%;border-collapse:separate;border-spacing:0 6px}.hk-rb th{background:#0b2a5b;color:#f3d98b;font-size:12px;padding:9px 12px;text-align:left;font-weight:700}.hk-rb th:first-child{border-radius:8px 0 0 8px}.hk-rb th:last-child{border-radius:0 8px 8px 0}.hk-rb td{background:#fff;padding:10px 12px;font-size:13px;border-top:1px solid #efe3c4;border-bottom:1px solid #efe3c4}.hk-rb td:first-child{border-left:1px solid #efe3c4;border-radius:8px 0 0 8px;font-weight:700}.hk-rb td:last-child{border-right:1px solid #efe3c4;border-radius:0 8px 8px 0}.hk-rb tr.r{cursor:pointer}.hk-rb tr.r:hover td{background:#fff8e6}</style>');
+        },
+        draw: function () {
+            var me = this, k = this.kind, D = DEF[k], all = (this.rows || []).filter(function (b) { return k === 'bk' ? b.stage !== 'UR' : true; });
+            var n = {all: all.length}; D.tabs.forEach(function (t) { if (t[0] !== 'all') { n[t[0]] = all.filter(function (b) { return cls[k](b) === t[0]; }).length; } });
+            var q = this.q.trim().toUpperCase();
+            var list = all.filter(function (b) { return (me.st === 'all' || cls[k](b) === me.st) && (!q || [b.name, b.agentName, b.packageName, b.tbaName].join(' ').toUpperCase().indexOf(q) > -1); });
+            list.sort(function (a, b) { var x = String(a.createdAt || ''), y = String(b.createdAt || ''); return me.asc ? (x < y ? -1 : 1) : (x < y ? 1 : -1); });
+            var h = '<h4>' + D.title + '</h4><div class="bar">' + D.tabs.map(function (t) { return '<span class="tab' + (t[0] === me.st ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '<b>' + (n[t[0]] || 0) + '</b></span>'; }).join('') + '<input placeholder="SEARCH NUMBER, AGENT, PACKAGE" value="' + e(this.q) + '" data-q><span class="srt" data-s>' + (this.asc ? 'Oldest first' : 'Newest first') + '</span></div>';
+            var head = k === 'res' ? ['UR #', 'AGENT', 'GROUP', 'PACKAGE', 'SEATS', 'STATUS', 'CREATED'] : ['UB #', 'AGENT', 'PACKAGE', 'SEATS', 'TOTAL', 'STAGE', 'STATUS', 'CREATED'];
+            h += '<table><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + (list.length ? list.map(function (b) {
+                var c = cls[k](b), st = k === 'res' ? ({hold: chip('ON HOLD', '#fef3c7', '#b45309'), confirmed: chip('CONFIRMED', '#dcfce7', '#166534'), cancelled: chip('CANCELLED', '#fee2e2', '#991b1b')}[c] || '') : ({pending: chip('PENDING', '#fef3c7', '#b45309'), approved: chip('APPROVED', '#dcfce7', '#166534'), rejected: chip('REJECTED', '#fee2e2', '#991b1b'), cancelled: chip('CANCELLED', '#e5e7eb', '#374151')}[c] || '');
+                var row = k === 'res' ? [e(b.name), e(b.agentName || ''), e(b.tbaName || '-'), e(b.packageName || ''), e(b.seats), st, pdate(b.createdAt)] : [e(b.name), e(b.agentName || ''), e(b.packageName || ''), e(b.seats), 'PKR ' + Number(b.totalPkr || 0).toLocaleString('en-US', {maximumFractionDigits: 0}), e(b.stage), st + (b.flowStatus && c === 'pending' ? ' <small style="color:#64748b">' + e(b.flowStatus) + '</small>' : ''), pdate(b.createdAt)];
+                return '<tr class="r" data-id="' + e(b.id) + '" data-st="' + e(b.stage) + '">' + row.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>';
+            }).join('') : '<tr><td colspan="' + head.length + '" style="text-align:center;padding:24px;color:#64748b;border-radius:8px">Nothing here yet.</td></tr>') + '</table>';
+            this.$el.find('.hk-rb').html(h);
+            this.$el.find('[data-t]').on('click', function () { window.location.hash = '#CPackageBooking/' + k + '/st=' + $(this).data('t'); });
+            this.$el.find('[data-q]').on('input', function () { me.q = $(this).val(); var p = this.selectionStart; me.draw(); var $i = me.$el.find('[data-q]').focus(); try { $i[0].setSelectionRange(p, p); } catch (x) {} });
+            this.$el.find('[data-s]').on('click', function () { me.asc = !me.asc; me.draw(); });
+            this.$el.find('tr.r').on('click', function () { var $r = $(this); window.location.hash = ($r.data('st') === 'UR' ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + $r.data('id'); });
+        }
+    });
+});
