@@ -7,7 +7,7 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
     };
     var dead = function (b) { return b.status === 'Cancelled' || b.status === 'Expired' || b.status === 'Voided'; };
     var cls = {
-        res: function (b) { return dead(b) ? 'cancelled' : (b.stage === 'UR' ? 'hold' : 'confirmed'); },
+        res: function (b) { if (!dead(b) && b.tba && b.tbaClosed && !(parseInt(b.seats, 10) > 0)) { return 'confirmed'; } /* HKGS315: every held seat is booked */ return dead(b) ? 'cancelled' : (b.stage === 'UR' ? 'hold' : 'confirmed'); },
         bk: function (b) {
             if (b.stage === 'UR') { return ''; }
             if (dead(b)) { return 'cancelled'; }
@@ -27,6 +27,14 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
         },
         onRemove: function () { clearInterval(this._t); clearInterval(this._tk); },
         got: function (b) { var a = []; try { a = JSON.parse(b.passengers || '[]') || []; } catch (x) {} return a.filter(function (p) { return p && p.passport; }).length; },
+        /* HKGS315: a group hold shows 25 held, 9 booked, 16 still held; the batches booked from it are its own records (UR 200006-1, 200006-2 ...) */
+        seatsTxt: function (b) {
+            if (!b.tba) { return e(b.seats); }
+            if (!/seatHold/.test(String(b.passengers || ''))) { return this.got(b) + ' of ' + e(b.seats) + ' named'; }
+            var bk = 0; (this.rows || []).forEach(function (x) { if (x.tbaLineOf === b.id && !dead(x)) { bk += parseInt(x.seats, 10) || 0; } });
+            var left = parseInt(b.seats, 10) || 0;
+            return (left + bk) + ' held &middot; ' + bk + ' booked &middot; ' + left + ' still held';
+        },
         left: function (b) { var d = b.tba ? b.tbaDeadline : b.holdExpiry, ms = new Date(String(d || '').replace(' ', 'T') + 'Z').getTime() - Date.now(); if (!d || ms <= 0) { return '-'; } var t = Math.floor(ms / 1000), p = function (n) { return (n < 10 ? '0' : '') + n; }; return Math.floor(t / 86400) + 'D ' + p(Math.floor(t % 86400 / 3600)) + ':' + p(Math.floor(t % 3600 / 60)) + ':' + p(t % 60); },
         load: function (quiet) {
             var me = this;
@@ -75,9 +83,9 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
             var W = k === 'res' ? [10, 11, 32, 12, 12, 12, 11] : [9, 11, 30, 6, 11, 6, 13, 14];
             h += '<table><colgroup>' + W.map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + (list.length ? list.map(function (b) {
                 var c = cls[k](b), st = k === 'res' ? ({hold: chip('ON HOLD', '#fef3c7', '#b45309'), confirmed: chip('CONFIRMED', '#dcfce7', '#166534'), cancelled: chip('CANCELLED', '#fee2e2', '#991b1b')}[c] || '') : ({pending: chip('PENDING', '#fef3c7', '#b45309'), approved: chip('APPROVED', '#dcfce7', '#166534'), rejected: chip('REJECTED', '#fee2e2', '#991b1b'), cancelled: chip('CANCELLED', '#e5e7eb', '#374151')}[c] || '');
-                var tag = b.tba ? '<span class="gtag"><i class="fas fa-users"></i>GROUP</span>' : '', pk = tag + e(me.plabel(b)), eye = (b.tba && (b.tbaProofId || b.tbaPdf)) ? ' <i class="fas fa-eye" title="View package" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package held &middot; UR# ' + e(b.name) + '" style="color:#b8892b;cursor:pointer;margin-left:6px"></i>' : '';
-                var row = k === 'res' ? [e(b.name) + eye, e(b.agentName || ''), pk, b.tba ? me.got(b) + ' of ' + e(b.seats) + ' named' : e(b.seats), (c === 'hold' && (b.tba ? b.tbaDeadline : b.holdExpiry)) ? '<span class="tl" data-id="' + e(b.id) + '">' + me.left(b) + '</span>' : '-', st, pdate(b.createdAt)] : [e(b.name), e(b.agentName || ''), pk, e(b.seats), 'PKR ' + Number(b.totalPkr || 0).toLocaleString('en-US', {maximumFractionDigits: 0}), e(b.stage), st + (b.flowStatus && c === 'pending' ? ' <small style="color:#64748b">' + e(b.flowStatus) + '</small>' : ''), pdate(b.createdAt)];
-                return '<tr class="r' + (b.tba ? ' gr' : '') + '" data-id="' + e(b.id) + '" data-st="' + e(b.stage) + '">' + row.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>';
+                var isG = b.tba || !!b.tbaLineOf, tag = isG ? '<span class="gtag"><i class="fas fa-users"></i>GROUP</span>' : '', pk = tag + e(me.plabel(b)), eye = (b.tba && (b.tbaProofId || b.tbaPdf)) ? ' <i class="fas fa-eye" title="View package" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package held &middot; UR# ' + e(b.name) + '" style="color:#b8892b;cursor:pointer;margin-left:6px"></i>' : '';
+                var row = k === 'res' ? [e(b.name) + eye, e(b.agentName || ''), pk, me.seatsTxt(b), (c === 'hold' && (b.tba ? b.tbaDeadline : b.holdExpiry)) ? '<span class="tl" data-id="' + e(b.id) + '">' + me.left(b) + '</span>' : '-', st, pdate(b.createdAt)] : [e(b.name), e(b.agentName || ''), pk, e(b.seats), 'PKR ' + Number(b.totalPkr || 0).toLocaleString('en-US', {maximumFractionDigits: 0}), e(b.stage), st + (b.flowStatus && c === 'pending' ? ' <small style="color:#64748b">' + e(b.flowStatus) + '</small>' : ''), pdate(b.createdAt)];
+                return '<tr class="r' + (isG ? ' gr' : '') + '" data-id="' + e(b.id) + '" data-st="' + e(b.stage) + '">' + row.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>';
             }).join('') : '<tr><td colspan="' + head.length + '" style="text-align:center;padding:24px;color:#64748b;border-radius:8px">Nothing here yet.</td></tr>') + '</table>';
             this.$el.find('.hk-rb').html(h);
             this.$el.find('[data-t]').on('click', function () { window.location.hash = '#CPackageBooking/' + k + '/st=' + $(this).data('t'); });

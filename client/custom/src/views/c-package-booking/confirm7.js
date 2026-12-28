@@ -239,7 +239,29 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
         totals: function () { var s = this, r = {pkr: 0, sar: 0, price: 0}; this.pax.forEach(function (x) { var t = s.split(x); r.pkr += t.pkr; r.sar += t.sar; r.price += t.price; }); return r; },
         total: function () { var s = this; return this.pax.reduce(function (a, x) { return a + s.cost(x); }, 0); },
 
+        /* HKGS315: a group reservation holds seats only: this page shows the hold and the passengers booked from it */
+        drawHold: function () {
+            var self = this, b = this.bk, e = this.esc.bind(this), $r = this.$el.find('.hk-bk'), seats = parseInt(b.seats, 10) || 0, all = !!b.tbaClosed && seats === 0, closed = !!b.tbaClosed || this.tcd() === 'DEADLINE REACHED';
+            var card = function (l, v, c) { return '<div style="background:linear-gradient(135deg,#0b2a5b,#16438c);border-bottom:3px solid #d9b25f;border-radius:10px;padding:8px 14px;color:#fff"><small style="display:block;color:#f3d98b;font-size:11px;letter-spacing:.5px">' + l + '</small><b class="' + (c || '') + '" style="font-size:15px">' + v + '</b></div>'; };
+            if (!this._tbaT) { this._tbaT = setInterval(function () { var $c = $('.hk-tba-cd'); if (!$c.length) { clearInterval(self._tbaT); self._tbaT = null; return; } $c.text(self.tcd()); }, 1000); }
+            var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> Back to reservations</span><h4>Group Reservation &middot; UR# ' + e(b.name) + '</h4>' +
+                '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px">' + card(all ? 'STATUS' : (closed ? 'STATUS' : 'HOLD ENDS'), all ? 'ALL BOOKED' : this.tcd(), 'hk-tba-cd') + card('SEATS STILL HELD', seats) + card('BOOKED', '<span data-gb>-</span>') + card('DEADLINE', this.tdate(b.tbaDeadline)) + '</div>' +
+                '<div style="background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:8px 12px;font-weight:700;color:#7a5200">' + e(b.tbaName || '') + ' (' + e(b.agentName || '') + '): only seats are held. When the passports are in, book the passengers from this hold at the rates held on the day. Seats not booked by the deadline are released.</div>' +
+                '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' + ((b.tbaProofId || b.tbaPdf) ? '<button type="button" class="bg" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package held &middot; UR# ' + e(b.name) + '" style="display:inline-block;cursor:pointer"><i class="fas fa-eye"></i> View package &middot; UR-' + e(b.name) + '</button>' : '') +
+                (!closed && seats > 0 ? '<button type="button" data-grbook style="border:0;border-radius:8px;padding:8px 18px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#d9b25f,#f3d98b);color:#0b2a5b">Book passengers from this hold</button>' : '') + '</div><div data-gbl style="margin-top:14px"></div>';
+            $r.html(h);
+            $r.find('[data-act="back"]').on('click', function () { window.location.hash = '#CPackageBooking/res/st=hold'; });
+            $r.find('[data-grbook]').on('click', function () { window.HKGRPICK = {id: b.id, name: b.name, seats: seats, pkg: b.packageId, t: Date.now()}; window.HKTBAMODE = 0; window.location.hash = '#CPackage/live'; });
+            Espo.Ajax.getRequest('CPackageBooking', {maxSize: 100, orderBy: 'createdAt', order: 'asc', select: 'name,seats,stage,status,flowStatus', where: [{type: 'equals', attribute: 'tbaLineOf', value: b.id}]}).then(function (r) {
+                var l = r.list || [], dead = function (x) { return x.status === 'Cancelled' || x.status === 'Expired' || x.status === 'Voided'; }, n = 0;
+                l.forEach(function (x) { if (!dead(x)) { n += parseInt(x.seats, 10) || 0; } });
+                $r.find('[data-gb]').text(n);
+                $r.find('[data-gbl]').html(l.length ? '<table style="width:100%;border-collapse:collapse"><tr style="background:#0b2a5b;color:#f3d98b"><th style="padding:6px 10px;text-align:left">BOOKING #</th><th style="padding:6px 10px;text-align:left">SEATS</th><th style="padding:6px 10px;text-align:left">STAGE</th><th style="padding:6px 10px;text-align:left">STATUS</th></tr>' + l.map(function (x) { return '<tr data-bid="' + e(x.id) + '" data-st="' + e(x.stage) + '" style="cursor:pointer;border-bottom:1px solid #e8dfc8"><td style="padding:6px 10px"><b>' + e(x.name) + '</b></td><td style="padding:6px 10px">' + e(x.seats) + '</td><td style="padding:6px 10px">' + e(x.stage) + '</td><td style="padding:6px 10px">' + e(dead(x) ? x.status : (x.flowStatus || x.status)) + '</td></tr>'; }).join('') + '</table>' : '<div style="color:#64748b">No passengers booked from this hold yet.</div>');
+                $r.find('[data-bid]').on('click', function () { window.location.hash = ($(this).attr('data-st') === 'UR' ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + $(this).attr('data-bid'); });
+            }, function () {});
+        },
         draw: function () {
+            if (this.bk && this.bk.tba && /seatHold/.test(String(this.bk.passengers || ''))) { this.drawHold(); return; } /* HKGS315 */
             var self = this, e = this.esc.bind(this), g = this.group, pk = function (n) { return 'PKR ' + Number(n).toLocaleString('en-US'); };
             var out = this.legs(g.outbound), all = out.concat(g.groupType === 'Return/Two way' ? this.legs(g.inbound) : []), lowest = Math.min.apply(null, ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].map(function (m) { return self.pr.Adult[m] || Infinity; }));
             var legRow = function (l, lab) {
@@ -486,3 +508,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKTBA300 */
 
 /* HKTBA301 */
+
+/* HKGS315 */

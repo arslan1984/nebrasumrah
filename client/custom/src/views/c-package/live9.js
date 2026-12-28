@@ -68,14 +68,19 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         defN: function () { var ds = {}, mx = 0; (this.cards || []).forEach(function (g) { ds[g.days] = 1; if (g.days > mx) { mx = g.days; } }); return '18-22'; /* HKFILT233 */ },
         q0: function () { return {text: '', m: '', d: '', s: '', p: 0, h: '', md: '', a: '', n: this.defN(), cd: '', fx: 1, cm: '', city: '', dist: 0, t: '', ns: 0, inf: 0, bag: 0, so: 'd', qk: {}, more: false}; },
 
-        onRemove: function () { window.HKTBAON = false; $('#hk-tba-bar').remove(); $('.hkp-ov').remove(); /* HKTBA281: no pop-up is left over the next screen */ },
+        onRemove: function () { window.HKTBAON = false; $('#hk-tba-bar').remove(); $('#hk-grbar').remove(); $('.hkp-ov').remove(); /* HKTBA281: no pop-up is left over the next screen */ },
 
         /* HKGR309: the group reservation bar, shown when the agent starts a group reservation (list button or the header button of this page) */
         tbaBar: function () {
-            window.HKTBAON = false; $('#hk-tba-bar').remove();
+            window.HKTBAON = false; $('#hk-tba-bar').remove(); $('#hk-grbar').remove();
+            var gp = window.HKGRPICK; /* HKGS315: the agent came from the group page to book passengers from the hold */
+            if (gp && Date.now() - gp.t < 3600000) {
+                $('body').append('<div id="hk-grbar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">BOOK FROM HOLD UR# ' + $('<div>').text(gp.name).html() + ' (' + (parseInt(gp.seats, 10) || 0) + ' seats held): choose the same package and a price.<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
+                $('#hk-grbar [data-x]').on('click', function () { window.HKGRPICK = null; $('#hk-grbar').remove(); });
+            }
             if (window.HKTBAMODE && Date.now() - window.HKTBAMODE < 600000) {
                 window.HKTBAMODE = 0; window.HKTBAON = true;
-                $('body').append('<div id="hk-tba-bar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">' + (window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000 ? (window.HKTBAADD.mode === 'beds' ? 'UR# ' + window.HKTBAADD.name + ': choose a room of the same package to add beds.' : 'UR# ' + window.HKTBAADD.name + ': choose another hotel or package to add to this UR.') : 'GROUP RESERVATION: choose a package, then the room. The seats will be held as a group reservation.') + '<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
+                $('body').append('<div id="hk-tba-bar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">' + (window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000 ? (window.HKTBAADD.mode === 'beds' ? 'UR# ' + window.HKTBAADD.name + ': choose a room of the same package to add beds.' : 'UR# ' + window.HKTBAADD.name + ': choose another hotel or package to add to this UR.') : 'GROUP RESERVATION: choose a package, then a price. Only seats are held; rooms and beds come later.') + '<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
                 $('#hk-tba-bar [data-x]').on('click', function () { window.HKTBAADD = null; window.HKTBAON = false; $('#hk-tba-bar').remove(); });
             }
             $('.hk-up [data-act="grb"]').toggleClass('on', !!window.HKTBAON);
@@ -540,8 +545,6 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $c.find('.bar, .hkm, .hfo').remove(); $c.find('.hkx').removeClass('hkx');
             var $p = $c.find('[data-hkpick]'), $tr = $p.closest('tr'), names = [];
             $tr.find('td.hn .nm span').each(function () { names.push($(this).text().trim()); });
-            $tr.find('td').css('background', '#fff0b8');
-            $tr.find('td.hn').first().css('box-shadow', 'inset 8px 0 0 #b8862d');
             $tr.find('.bk').filter(function () { return (L.rooms[$(this).attr('data-room')] || 0) > 0; }).css({outline: '4px solid #b8862d', outlineOffset: '-2px', background: 'linear-gradient(135deg,#d9b25f,#f3d98b)', color: '#0b2a5b'}).find('b,small').css('color', '#0b2a5b');
             $c.find('th').filter(function () { var tx = $(this).text().trim(); return (L.rooms[tx.charAt(0).toUpperCase() + tx.slice(1).toLowerCase()] || 0) > 0; }).css({background: '#d9b25f', color: '#0b2a5b'});
             var at = new Date(), f = function (o) { return at.toLocaleString('en-GB', Object.assign({timeZone: 'Asia/Karachi'}, o)); };
@@ -564,6 +567,36 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         },
 
         /* HKTBA284: pop-up asked when a price is picked: step 1 who is travelling (adults, children, infants), step 2 the rooms for those beds */
+        /* HKGS315: the agent holds seats on this package: ask whether the passengers are booked from the hold (held rates) or as a new booking (today's rates) */
+        grGo: function ($b, closeM, hold) {
+            var rm = $b.attr('data-room'), id = $b.data('b');
+            window.HKGR = hold ? {id: hold.id, name: hold.name, seats: hold.seats, pkg: String(id), t: Date.now()} : null;
+            window.HKROOM = rm ? {id: String(id), room: rm, t: Date.now()} : null;
+            window.location.hash = '#CPackageBooking/book/id=' + id; closeM();
+        },
+        grCheck: function ($m, $b, closeM) {
+            var self = this, id = String($b.data('b')), pk = window.HKGRPICK;
+            window.HKGR = null;
+            if (pk && String(pk.pkg) === id && Date.now() - pk.t < 3600000) { window.HKGRPICK = null; $('#hk-grbar').remove(); self.grGo($b, closeM, pk); return; }
+            if (!/\/portal(\/|$)/.test(window.location.pathname)) { self.grGo($b, closeM, null); return; }
+            Espo.Ajax.getRequest('CPackageBooking', {maxSize: 20, orderBy: 'createdAt', order: 'asc', select: 'name,seats,tbaName,tbaDeadline,passengers', where: [{type: 'isTrue', attribute: 'tba'}, {type: 'equals', attribute: 'packageId', value: id}, {type: 'equals', attribute: 'stage', value: 'UR'}, {type: 'equals', attribute: 'status', value: 'On Hold'}, {type: 'isFalse', attribute: 'tbaClosed'}]}).then(function (r) {
+                var hs = (r.list || []).filter(function (h) { return (parseInt(h.seats, 10) || 0) > 0 && /seatHold/.test(String(h.passengers || '')); });
+                if (!hs.length) { self.grGo($b, closeM, null); return; }
+                var fd = function (iso) { if (!iso) { return '-'; } var d = new Date(String(iso).replace(' ', 'T') + 'Z'), f = function (o) { return d.toLocaleString('en-GB', Object.assign({timeZone: 'Asia/Karachi'}, o)); }; return f({weekday: 'long'}) + ' | ' + f({day: 'numeric', month: 'long', year: 'numeric'}); };
+                if (!$('#hk-ovz').length) { $('head').append('<style id="hk-ovz">.hkp-ov{z-index:20100!important}</style>'); }
+                require(['custom:hk-pax3'], function (X) {
+                    X.css();
+                    X.modal('<h3>You hold seats on this package</h3><p style="margin:0 0 8px">Book the passengers from your hold, at the rates held on the day, or make a new booking at today\'s rates.</p><div class="hkp-act" style="flex-direction:column;align-items:stretch">' +
+                        hs.map(function (h, i) { return '<button class="hkp-b" data-h="' + i + '">Book passengers from this hold<small style="display:block;font-weight:400">UR# ' + $('<div>').text(h.name).html() + ' &middot; ' + $('<div>').text(h.tbaName || '').html() + ' &middot; ' + (parseInt(h.seats, 10) || 0) + ' seats still held &middot; ends ' + fd(h.tbaDeadline) + '</small></button>'; }).join('') +
+                        '<button class="hkp-g" data-new>New booking at today\'s rates</button><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
+                        $o.find('[data-h]').on('click', function () { var h = hs[parseInt($(this).attr('data-h'), 10)]; close(); self.grGo($b, closeM, {id: h.id, name: h.name, seats: parseInt(h.seats, 10) || 0}); });
+                        $o.find('[data-new]').on('click', function () { close(); self.grGo($b, closeM, null); });
+                        $o.find('[data-c]').on('click', function () { close(); });
+                    });
+                });
+            }, function () { self.grGo($b, closeM, null); });
+        },
+
         tbaAsk: function ($m, $b, closeM) {
             var self = this, id = String($b.data('b')), size = {Sharing: 1, Quad: 4, Triple: 3, Double: 2}, found = [];
             $b.closest('tr').find('.bk').each(function () { var r = $(this).attr('data-room'); if (size[r] && found.indexOf(r) < 0) { found.push(r); } });
@@ -588,10 +621,10 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                     var paint = function () {
                         var n = need(), p = placed(), h;
                         if (st.step === 1) {
-                            h = '<h3>Who is travelling?</h3><p style="margin:0 0 8px">Step 1 of 2. How many adults, children and infants?</p>' +
+                            h = '<h3>How many seats to hold?</h3><p style="margin:0 0 8px">Seats only. Rooms and beds are chosen later, when the passports are in.</p>' +
                                 row('ADULTS', '12 years and above', stp('p', 'adult', st.adult)) + row('CHILDREN', '2 to 11 years' + (st.childWith + st.childWo ? ' \u00b7 ' + st.childWith + ' with bed, ' + st.childWo + ' without bed' : ''), stp('p', 'child', st.childWith + st.childWo)) + row('INFANTS', 'under 2 years, no bed', stp('p', 'infant', st.infant)) +
-                                box('Beds needed: ' + n + ' &nbsp;(infants take no bed)' + (n > 0 && st.adult < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '')) +
-                                '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-next' + (n > 0 && st.adult >= 1 && (!cap || tot() <= cap) ? '' : ' disabled') + '>Next</button></div>';
+                                box('Seats to hold: ' + tot() + (tot() > 0 && st.adult < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '')) + /* HKGS315 */
+                                '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-go' + (tot() > 0 && st.adult >= 1 && (!cap || tot() <= cap) ? '' : ' disabled') + '>Hold seats</button></div>';
                         } else {
                             h = '<h3>Place the ' + n + ' beds in rooms</h3><p style="margin:0 0 8px">Step 2 of 2. ' + st.adult + ' adult(s), ' + (st.childWith + st.childWo) + ' child(ren), ' + st.infant + ' infant(s).</p>' +
                                 rooms.map(function (r) { return row(r === 'Sharing' ? 'SHARING' : r.toUpperCase(), r === 'Sharing' ? 'seats, one person each' + (st.shares.length ? ' \u00b7 ' + shT() : '') : size[r] + ' people in a room', stp('r', r, st.rooms[r])); }).join('') +
@@ -613,6 +646,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                                 }
                                 if (k === 'Sharing' && d < 0 && st.rooms.Sharing > 0) { st.shares.pop(); } st.rooms[k] = Math.max(0, st.rooms[k] + d); st.share = st.shares[0] || '';
                             } else if (k === 'child') {
+                                if (d > 0) { st.childWith += 1; st.kids.push('With'); paint(); return; } /* HKGS315: seats only, no bed question */
                                 if (d > 0) {
                                     X.modal('<h3>Child ' + (st.childWith + st.childWo + 1) + ': Please Choose</h3>' + (rmN ? '<p style="margin:0 0 6px;color:#6b6b6b;font-size:12px">Prices for the ' + rmN + ' room</p>' : '') + '<div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="With">CHILD WITH BED<small>' + (adP || 'adult room price') + '</small></button><button data-v="Without">CHILD WITHOUT BED<small>' + (chP || 'child price') + '</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($c2, closeK) {
                                         $c2.find('[data-v]').on('click', function () { var v = String($(this).data('v')); if (v === 'With') { st.childWith += 1; } else { st.childWo += 1; } st.kids.push(v); reset(); closeK(); paint(); });
@@ -641,7 +675,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                             var L = {rooms: {}}, parts = [];
                             if (st.adult) { parts.push(st.adult + (st.adult > 1 ? ' ADULTS' : ' ADULT')); } if (st.childWith) { parts.push(st.childWith + ' CHILD WITH BED'); } if (st.childWo) { parts.push(st.childWo + ' CHILD WITHOUT BED'); } if (st.infant) { parts.push(st.infant + (st.infant > 1 ? ' INFANTS' : ' INFANT')); }
                             var rp = []; rooms.forEach(function (r) { if (st.rooms[r] > 0) { L.rooms[r] = st.rooms[r]; rp.push(st.rooms[r] + ' ' + r.toUpperCase() + (r === 'Sharing' && st.shares.length ? ' (' + shT() + ')' : '')); } });
-                            L.txt = parts.join(' + ') + ' \u00b7 ' + rp.join(' + ');
+                            L.txt = parts.join(' + ') + (rp.length ? ' \u00b7 ' + rp.join(' + ') : '');
                             var AD = window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000 ? window.HKTBAADD : null; /* HKTBA292 */
                             if (AD && AD.mode === 'beds') {
                                 if (String(AD.pkg) !== String(id)) { X.info('Same package needed', 'To add beds to UR# ' + AD.name + ', choose a room of the same package. For another hotel or package, use Add a different hotel or package to this UR.'); return; }
@@ -727,7 +761,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             });
             $m.on('click', '.cl', closeM); $(window).off('hashchange.hkpd').one('hashchange.hkpd', function () { try { closeM(); } catch (x) { $('#hk-pd').remove(); } });
             $m.on('click', function (ev) { if (ev.target === $m[0]) { closeM(); } });
-            $m.on('click', '.bk', function () { $('.hkp-ov').remove(); if (window.HKTBAON) { self.tbaAsk($m, $(this), closeM); return; } /* HKTBA279: the agent is asked how many seats of each room and passenger type first */ /* HKTBA275 */ var rm = $(this).attr('data-room'), id = $(this).data('b'); window.HKROOM = rm ? {id: String(id), room: rm, t: Date.now()} : null; window.location.hash = '#CPackageBooking/book/id=' + id + (window.HKTBAON ? '&tba=1' : ''); /* HKTBA274 */ closeM(); });
+            $m.on('click', '.bk', function () { $('.hkp-ov').remove(); if (window.HKTBAON) { self.tbaAsk($m, $(this), closeM); return; } self.grCheck($m, $(this), closeM); return; /* HKGS315 */ /* HKTBA279: the agent is asked how many seats of each room and passenger type first */ /* HKTBA275 */ var rm = $(this).attr('data-room'), id = $(this).data('b'); window.HKROOM = rm ? {id: String(id), room: rm, t: Date.now()} : null; window.location.hash = '#CPackageBooking/book/id=' + id + (window.HKTBAON ? '&tba=1' : ''); /* HKTBA274 */ closeM(); });
             $m.on('click', '.pp', function () { window.print(); });
             document.body.style.overflow = 'hidden';
             $('body').append($m);
@@ -768,3 +802,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKSVG291 */
 
 /* HKTBA301 */
+
+/* HKGS315 */

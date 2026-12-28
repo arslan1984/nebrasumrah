@@ -30,7 +30,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
         setup: function () {
             this.gid = this.options.id; this.tba = String(this.options.tba || '') === '1'; this.tbaName = (window.HKTBAADD && window.HKTBAADD.mode === 'line' && Date.now() - window.HKTBAADD.t < 3600000 ? window.HKTBAADD.group : '') || ''; this._tbaPre = !!this.tbaName; /* HKGN311: a line of an existing group keeps that group's name */ /* HKTBA271 */
             this.kids = []; /* HKKID267 */ this.n = {Adult: {M: 0, F: 0}, Child: {M: 0, F: 0}, Infant: {M: 0, F: 0}}; this.room = 'Quad'; try { var hr = window.HKROOM; window.HKROOM = null; if (hr && String(hr.id) === String(this.gid) && Date.now() - hr.t < 60000 && /^(Sharing|Quad|Triple|Double|Quint)$/.test(hr.room)) { this.room = hr.room; } } catch (e) {} this.pax = [];
-            this.agentId = ''; this.locked = false; this.method = 'Cash'; this.share = ''; this.askedShare = false; this.mk(); /* HKSHARE238 */
+            this.gr = (!this.tba && window.HKGR && String(window.HKGR.pkg) === String(this.gid) && Date.now() - window.HKGR.t < 3600000) ? window.HKGR : null; /* HKGS315: booking passengers from a hold */ this.agentId = ''; this.locked = false; this.method = 'Cash'; this.share = ''; this.askedShare = false; this.mk(); /* HKSHARE238 */
         },
 
         afterRender: function () {
@@ -138,7 +138,13 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
                     var me = this.agents.filter(function (a) { return u.accountId && a.accountId === u.accountId; })[0] || (this.agents.length === 1 ? this.agents[0] : null);
                     if (me) { this.agentId = me.id; this.locked = true; this.agents = [me]; }
                 }
-                this.draw();
+                var fin = function () { this.draw(); }.bind(this); /* HKGS315 */
+                if (!this.gr) { fin(); return; }
+                Espo.Ajax.getRequest('CPackageBooking/' + this.gr.id).then(function (pb) { /* the rates held on the day, and only the seats still held */
+                    var r = {}, P = {Adult: {}, Child: {}, Infant: {}}; try { r = JSON.parse(pb.tbaRates || '{}') || {}; } catch (x) {}
+                    ['Sharing', 'Double', 'Triple', 'Quad'].forEach(function (m) { if (parseFloat(r['adult' + m]) > 0) { P.Adult[m] = parseFloat(r['adult' + m]); } if (parseFloat(r['child' + m]) > 0) { P.Child[m] = parseFloat(r['child' + m]); } if (parseFloat(r.infant) > 0) { P.Infant[m] = parseFloat(r.infant); } });
+                    this.pr = P; this.avail = parseInt(pb.seats, 10) || 0; this.grPb = pb; fin();
+                }.bind(this), function () { this.gr = null; fin(); }.bind(this));
             }.bind(this));
         },
 
@@ -213,6 +219,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>)</div><!-- HKSEAT237 --><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">' + (this.tba ? 'Hold Seats' : 'Reserve') + '</button></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
             if (this.tba) { $r.find('.rv-s').html('Seats held <b>' + this.pax.length + '</b> &nbsp;(' + e(this.tbaSum()) + ')'); }
+            if (this.gr) { $r.find('h4').first().after('<div style="background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;margin:0 0 10px;font-weight:700;color:#7a5200">BOOKING FROM HOLD UR# ' + e(this.gr.name) + ' &middot; ' + (parseInt(this.avail, 10) || 0) + ' seats still held &middot; the rates held on the day</div>'); } /* HKGS315 */
             (function () { /* HKSTK247: the cards stay just under the fixed top bar, wherever it ends */
                 var bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } });
                 var $s = $r.find('.sum').css({position: 'sticky', zIndex: 30, background: bg, padding: '6px 0 6px', margin: '0 0 6px'});
@@ -318,13 +325,11 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var self = this, S = this.tbaSel;
             if (!S) { var w = window.HKTBALINES; if (w && String(w.pkg) === String(this.gid) && Date.now() - w.t < 3600000) { S = this.tbaSel = w; } }
             if (!S) { S = this.tbaSel = {rooms: {Quad: 1}, child: 0, infant: 0}; setTimeout(function () { window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; }, 0); }
-            var beds = [], pax = [], i, si = 0; /* HKTBA292 */
-            ['Sharing', 'Quad', 'Triple', 'Double'].forEach(function (r) { for (i = 0; i < (S.rooms[r] || 0) * self.tbaSize[r]; i++) { beds.push(r); } });
-            var ch = Math.min(S.childWith || S.child || 0, beds.length); /* HKTBA285: children with a bed sit in a room (adult price); children without a bed and infants take a seat but no bed */
-            beds.forEach(function (r, ix) { var kid = ix >= beds.length - ch; pax.push({type: kid ? 'Child' : 'Adult', room: r, sex: '', sharing: r === 'Sharing' ? ((S.shares || [])[si++] || S.share || '') : '', childBed: kid ? 'With' : ''}); });
-            for (i = 0; i < (S.childWo || 0); i++) { pax.push({type: 'Child', room: 'Sharing', sex: '', sharing: '', childBed: 'Without'}); }
+            var pax = [], i, kids = (S.childWith || 0) + (S.childWo || 0) + (S.child || 0); /* HKGS315: seats only, no room and no bed */
+            for (i = 0; i < (S.adult || 0); i++) { pax.push({type: 'Adult', room: 'Sharing', sex: '', sharing: '', childBed: ''}); }
+            for (i = 0; i < kids; i++) { pax.push({type: 'Child', room: 'Sharing', sex: '', sharing: '', childBed: 'Without'}); }
             for (i = 0; i < (S.infant || 0); i++) { pax.push({type: 'Infant', room: 'Sharing', sex: '', sharing: '', childBed: ''}); }
-            this.pax = pax; this.room = beds[0] || this.room;
+            this.pax = pax;
         },
         tbaAuto: function () { /* HKGN311: AGENT NAME · SECTOR · DEPARTURE DATE of the package the agent chose, filled in automatically */
             var g = this.group || {}, ag = (this.agents || []).filter(function (a) { return a.id === this.agentId; }.bind(this))[0], codes = [], legs = this.legs(g.outbound);
@@ -341,21 +346,13 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             Espo.Ajax.getRequest('CPackageBooking', {maxSize: 1, orderBy: 'tbaNo', order: 'desc', select: 'tbaNo', where: [{type: 'isTrue', attribute: 'tba'}, {type: 'equals', attribute: 'agentId', value: a}]}).then(function (r) { var l = r.list || []; self._gn[a] = (l.length ? parseInt(l[0].tbaNo, 10) || 0 : 0) + 1; self.$el.find('.hk-gno').text(self._gn[a]); }, function () { self._gn[a] = 1; self.$el.find('.hk-gno').text(1); });
         },
         tbaSum: function () {
-            var S = this.tbaSel || {rooms: {}}, p = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return (S.rooms[r] || 0) > 0; }).map(function (r) { return S.rooms[r] + ' ' + r.toUpperCase(); });
-            if (S.childWith || S.child) { p.push((S.childWith || S.child) + ' CHILD WITH BED'); } if (S.childWo) { p.push(S.childWo + ' CHILD WITHOUT BED'); } if (S.infant) { p.push(S.infant + ' INFANT'); }
-            return p.join(' + ');
+            var self = this, c = function (t, a, b) { var n = self.pax.filter(function (x) { return x.type === t; }).length; return n ? n + ' ' + (n === 1 ? a : b) : ''; };
+            return [c('Adult', 'ADULT', 'ADULTS'), c('Child', 'CHILD', 'CHILDREN'), c('Infant', 'INFANT', 'INFANTS')].filter(Boolean).join(' + ');
         },
         tbaRows: function () {
-            var self = this, pk = function (v) { return 'PKR ' + Math.round(v).toLocaleString('en-US'); }, S = this.tbaSel || {rooms: {}};
-            var cnt = function (t) { return self.pax.filter(function (x) { return x.type === t; }).length; };
-            var line = function (t, sub, pr) { return '<div class="rv-r" style="grid-template-columns:1fr auto"><div><b>' + t + '</b><small>' + sub + '</small></div><div class="rv-p">' + pr + '</div></div>'; };
-            var h = '<div class="rv-g">' + ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (r) { return (S.rooms[r] || 0) > 0; }).map(function (r) {
-                var n = S.rooms[r], pr = (self.pr.Adult || {})[r] || 0;
-                return line(n + ' ' + r.toUpperCase() + (r === 'Sharing' ? ' BED' : ' ROOM') + (n > 1 ? 'S' : ''), (n * self.tbaSize[r]) + ((n * self.tbaSize[r]) > 1 ? ' beds' : ' bed'), pr ? pk(pr) + ' each' : '<em>no price</em>');
-            }).join('') + line(cnt('Adult') + (cnt('Adult') === 1 ? ' ADULT' : ' ADULTS') + ' &middot; ' + cnt('Child') + (cnt('Child') === 1 ? ' CHILD' : ' CHILDREN') + ' &middot; ' + cnt('Infant') + (cnt('Infant') === 1 ? ' INFANT' : ' INFANTS'), 'passengers are added later, with passports', '') + '</div>' +
-                '<div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change beds</button></div>' +
-                '<div class="rv-note"><i class="fas fa-info-circle"></i> One group, one package: every room is on the same flight and hotel. For a different flight or hotel make a separate group reservation. Add each passenger later, room by room.</div>';
-            return h;
+            var line = '<div class="rv-r" style="grid-template-columns:1fr auto"><div><b>' + this.esc(this.tbaSum()) + '</b><small>Seats only. Rooms, beds and rates are chosen when the passports are in.</small></div><div class="rv-p"></div></div>';
+            return '<div class="rv-g">' + line + '</div><div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>' +
+                '<div class="rv-note"><i class="fas fa-info-circle"></i> The package PDF with every room rate is saved with this hold, and these rates stay the same for the whole group. When the passports are in, choose the same package again and book the passengers from this hold.</div>';
         },
 
         onRemove: function () { $('.hkp-ov').remove(); /* HKTBA281: a pop-up of this screen never stays over the packages page */ },
@@ -375,8 +372,8 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             if (!this.tba && this.room === 'Sharing' && !this.share) { this.askShare(); return; }
             if (!this.agentId) { msg = 'Select the travel agent.'; }
             else if (!this.pax.length) { msg = 'Add at least one passenger.'; }
-            else if (this.pax.some(function (x) { return !self.cost(x); })) { msg = 'No price is set for this passenger type in this room. Choose another room.'; }
-            else if (this.pax.length > this.avail) { msg = 'Only ' + this.avail + ' seat(s) are available.'; }
+            else if (!this.tba && this.pax.some(function (x) { return !self.cost(x); })) { msg = 'No price is set for this passenger type in this room. Choose another room.'; }
+            else if (this.pax.length > this.avail) { msg = this.gr ? 'Only ' + this.avail + ' seat(s) are still held for you on this group reservation.' : 'Only ' + this.avail + ' seat(s) are available.'; }
             /* HKROOMCAP204: a Double / Triple / Quad room must be filled (adults + children in multiples of the room size) */
             else if (!this.tba && {Double: 2, Triple: 3, Quad: 4}[this.room] && (function () { var n = self.pax.filter(function (x) { return x.type !== 'Infant'; }).length, c = {Double: 2, Triple: 3, Quad: 4}[self.room]; if (n % c) { msg = self.room + ' rooms hold ' + c + ' people: you chose ' + n + '. Add ' + (c - n % c) + ' more passenger(s) or choose another room type.'; return true; } return false; })()) { }
             if (msg) { X.info('Check the reservation', msg); return; }
@@ -389,19 +386,13 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             Espo.Ui.notify('Reserving...');
             Espo.Ajax.postRequest('CPackageBooking', {
                 agentId: this.agentId, agentName: agent ? agent.name : '', packageId: this.gid, packageName: this.group.name,
-                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length, tba: this.tba, tbaName: this.tbaName || '', tbaLineOf: (this.tbaSel && this.tbaSel.line) || '', tbaProofId: (this._pf && this._pf.trim()) ? this._pf : null,
+                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length, tba: this.tba, tbaName: this.tbaName || '', tbaLineOf: this.tba ? ((this.tbaSel && this.tbaSel.line) || '') : (this.gr ? this.gr.id : ''), tbaProofId: (this._pf && this._pf.trim()) ? this._pf : null,
             }).then(function (b) {
                 Espo.Ui.notify(false);
-                window.HKPK = null; Espo.Ui.success('On hold. UR# ' + b.name);
+                window.HKPK = null; window.HKGR = null; Espo.Ui.success('On hold. UR# ' + b.name);
                 self._pf = null; window.HKTBASNAP = null; window.HKTBASNAPP = null; var go = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id;
                 if (!self.tba) { window.location.hash = go; return; }
-                var hld = self.tbaSel && self.tbaSel.line ? 'Added to the UR' : 'Beds held'; /* HKTBA292 */
-                X.modal('<h3>' + hld + '</h3><p>UR# <b>' + b.name + '</b> is on hold with the package PDF attached. What next?</p><div class="hkp-act" style="flex-direction:column;align-items:stretch"><button class="hkp-g" data-beds>Add more beds to this package<small style="display:block;font-weight:400">same hotel and package, same UR# ' + b.name + '</small></button><button class="hkp-g" data-line>Add a different hotel or package to this UR<small style="display:block;font-weight:400">added to the same UR as another line</small></button><button class="hkp-b" data-add>Add passengers</button></div>', function ($o, close) {
-                    var root = b.tbaLineOf || b.id;
-                    $o.find('[data-beds]').on('click', function () { close(); window.HKTBAADD = {id: b.id, name: b.name, pkg: self.gid, group: self.tbaName, mode: 'beds', t: Date.now()}; window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
-                    $o.find('[data-line]').on('click', function () { close(); window.HKTBAADD = {id: root, name: String(b.name).split('-')[0], pkg: self.gid, group: self.tbaName, mode: 'line', t: Date.now()}; window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
-                    $o.find('[data-add]').on('click', function () { close(); window.location.hash = go; });
-                }); /* HKTBA284 */
+                X.modal('<h3>Seats held</h3><p>UR# <b>' + b.name + '</b> holds <b>' + self.pax.length + '</b> seats, with the package PDF attached. When the passports are in, choose the same package and book the passengers from this hold.</p><div class="hkp-act"><button class="hkp-b" data-ok>OK</button></div>', function ($o, close) { $o.find('[data-ok]').on('click', function () { close(); window.location.hash = '#CPackageBooking/res/st=hold'; }); }); /* HKGS315 */
             }, function (xhr) {
                 Espo.Ui.notify(false);
                 var m = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-Status-Reason') : '';
@@ -428,3 +419,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKTBA288 */
 
 /* HKSVG291 */
+
+/* HKGS315 */

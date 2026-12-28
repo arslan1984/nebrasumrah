@@ -112,6 +112,19 @@ class Prepare implements BeforeSave
             }
         }
 
+        /* HKGS315: a group reservation holds seats only: no room, no bed, no price. Passengers are booked later from the hold, at the held rates */
+        $seatHold = (bool) $e->get('tba') && trim((string) $e->get('tbaLineOf')) === '';
+
+        if ($seatHold) {
+            foreach ($pax as $i => $p) {
+                $pax[$i] = ['type' => $p['type'], 'room' => 'Sharing', 'reserved' => true, 'seatHold' => true];
+
+                if ($p['type'] === 'Child') {
+                    $pax[$i]['childBed'] = 'Without';
+                }
+            }
+        }
+
         /* HKROOMCAP204: a Double / Triple / Quad room must be filled: adults + children (infants take no bed) in multiples of the room size */
         $cap = ['Double' => 2, 'Triple' => 3, 'Quad' => 4];
         $beds = [];
@@ -175,16 +188,35 @@ class Prepare implements BeforeSave
                 $e->set('tbaNo', $mx + 1);
             }
             $e->set('tbaName', strtoupper(trim((string) $e->get('tbaName'))));
+        } elseif (trim((string) $e->get('tbaLineOf')) !== '') {
+            /* HKGS315: passengers booked from a group hold: the held rates, the seats come out of the hold */
+            $gpar = $this->batchParent($e, $pkg, count($pax));
+            $e->set('tba', false);
+            $e->set('tbaName', $gpar->get('tbaName'));
+            $e->set('tbaNo', $gpar->get('tbaNo'));
+            $e->set('tbaRates', $gpar->get('tbaRates'));
+            $pr = json_decode((string) $gpar->get('tbaRates'), true);
+
+            if (is_array($pr) && $pr) {
+                $min = $pr;
+            }
         } else {
             $e->set('tba', false);
         }
-        $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, '');
 
-        if (count($pax) > $avail) {
-            throw new BadRequest('Only ' . max($avail, 0) . ' seat(s) available.');
+        if (empty($gpar)) {
+            $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, '');
+
+            if (count($pax) > $avail) {
+                throw new BadRequest('Only ' . max($avail, 0) . ' seat(s) available.');
+            }
         }
 
-        [$pax, $total, $totalPkr, $totalSar, $anyOwn, $roe] = $this->priceLoop($pkg, $pax, $min, $rooms, false);
+        if ($seatHold) {
+            [$total, $totalPkr, $totalSar, $anyOwn, $roe] = [0, 0, 0, false, 0];
+        } else {
+            [$pax, $total, $totalPkr, $totalSar, $anyOwn, $roe] = $this->priceLoop($pkg, $pax, $min, $rooms, false);
+        }
 
         $e->set('roe', $roe > 0 ? $roe : null);
         $e->set(['totalPkr' => round($totalPkr, 2), 'totalSar' => round($totalSar, 2)]);
@@ -212,6 +244,18 @@ class Prepare implements BeforeSave
             foreach ($this->em->getRDBRepository('CPackageBooking')->select(['name'])->where(['name*' => $base . '-%'])->find() as $ln) {
                 $x = explode('-', (string) $ln->get('name'));
                 $top = max($top, (int) ($x[1] ?? 1));
+            }
+
+            $e->set('name', $base . '-' . ($top + 1));
+        }
+
+        if (!empty($gpar)) { /* HKGS315: UR 200006 gives UB 200006-1, 200006-2 ... one for every batch of passengers */
+            $base = explode('-', (string) $gpar->get('name'))[0];
+            $top = 0;
+
+            foreach ($this->em->getRDBRepository('CPackageBooking')->select(['name'])->where(['name*' => $base . '-%'])->find() as $ln) {
+                $x = explode('-', (string) $ln->get('name'));
+                $top = max($top, (int) ($x[1] ?? 0));
             }
 
             $e->set('name', $base . '-' . ($top + 1));
@@ -263,6 +307,26 @@ class Prepare implements BeforeSave
             $e->set('tbaClosed', false);
             $e->set('holdExpiry', gmdate('Y-m-d H:i:s', $dep !== null ? min($end, $dep) : $end));
         }
+    }
+
+    /** HKGS315: the open group hold that a batch of passengers is booked from: the agent's own, same package, before the deadline, enough seats still held */
+    private function batchParent(Entity $e, Entity $pkg, int $n): Entity
+    {
+        $p = $this->em->getEntityById('CPackageBooking', trim((string) $e->get('tbaLineOf')));
+
+        if (!$p || !$p->get('tba') || $p->get('stage') !== 'UR' || $p->get('status') !== 'On Hold' || $p->get('tbaClosed') || $p->get('agentId') !== $e->get('agentId') || $p->get('packageId') !== $e->get('packageId')) {
+            throw new BadRequest('The seats you hold on this package are not open any more.');
+        }
+
+        if (!$p->get('tbaDeadline') || strtotime($p->get('tbaDeadline') . ' UTC') < time()) {
+            throw new BadRequest('The holding deadline has passed. The seats that were not booked are released.');
+        }
+
+        if ($n > (int) $p->get('seats')) {
+            throw new BadRequest('Only ' . (int) $p->get('seats') . ' seat(s) are still held on this group reservation.');
+        }
+
+        return $p;
     }
 
     /** HKTBA292: more beds on the same UR at the held rates; the totals are priced again for every passenger, so the account gets the right amount at the UB */
@@ -366,7 +430,7 @@ class Prepare implements BeforeSave
     /** HKTBA271: the rates held with the group (kept at the hold), otherwise the package rates today */
     private function ratesFor(Entity $e, Entity $pkg): array
     {
-        $r = $e->get('tba') ? json_decode((string) $e->get('tbaRates'), true) : null;
+        $r = ($e->get('tba') || trim((string) $e->get('tbaLineOf')) !== '') ? json_decode((string) $e->get('tbaRates'), true) : null; /* HKGS315 */
 
         return is_array($r) && $r ? $r : $this->minPrices($pkg);
     }
@@ -773,6 +837,12 @@ class Prepare implements BeforeSave
     private function confirmReservation(Entity $e): void
     {
         $this->ownerCheck($e);
+        $p0 = json_decode((string) $e->get('passengers'), true); /* HKGS315 */
+
+        if (is_array($p0) && !empty($p0[0]['seatHold'])) {
+            throw new BadRequest('This group reservation holds seats only. Book the passengers from this hold.');
+        }
+
         $this->tbaTrim($e); /* HKTBA271 */
         $pax = $this->slots($e);
         $pkg = $e->get('packageId') ? $this->em->getEntityById('CPackage', $e->get('packageId')) : null;
@@ -835,3 +905,5 @@ class Prepare implements BeforeSave
         $e->set('submittedAt', gmdate('Y-m-d H:i:s'));
     }
 }
+
+/* HKGS315 */
