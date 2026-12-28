@@ -7,6 +7,13 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         try { var p = {}; new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {day: 'numeric', month: 'long', year: 'numeric'}).formatToParts(n).forEach(function (x) { p[x.type] = x.value; }); h = p.day + ' ' + p.month + ' ' + p.year; } catch (e) {}
         return (g ? '<div class="cnt dd"><b>' + g + '</b><small>' + w.toUpperCase() + '</small></div>' : '') + (h ? '<div class="cnt dd"><b>' + h + '</b><small>HIJRI</small></div>' : '');
     }
+    /* HKGR307: the date line under the title: weekday | day month year, and the Hijri date */
+    function hkDateLine() {
+        var n = new Date(), g = '', w = '', h = '';
+        try { g = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}).format(n); w = new Intl.DateTimeFormat('en-GB', {weekday: 'long'}).format(n); } catch (e) {}
+        try { var q = {}; new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {day: 'numeric', month: 'long', year: 'numeric'}).formatToParts(n).forEach(function (x) { q[x.type] = x.value; }); h = q.day + ' ' + q.month + ' ' + q.year; } catch (e) {}
+        return '<div class="dl">' + w + ' | ' + g + (h ? ' &nbsp;&middot;&nbsp; ' + h + ' Hijri' : '') + '</div>';
+    }
     /* P127: background data requests never raise the red "Timeout" pop-up (a sleeping or idle tab used to trigger it); a slow answer is simply waited for */
     (function () { if (window.__hkAjaxQuiet || !window.Espo || !Espo.Ajax) { return; } window.__hkAjaxQuiet = 1; var o = Espo.Ajax.request; Espo.Ajax.request = function (u, m, d, op) { op = op || {}; if (!('timeout' in op) && /^(Notification\/action\/notReadCount|HkAlert|UmrahPlan\/Data|CPackage|CPackageLot|CFlight)/.test(String(u))) { op = Object.assign({}, op, {timeout: 0}); } return o.call(this, u, m, d, op); }; })();
     function hkRetry(fn, n) { return fn().catch(function (e) { if (n <= 0) { throw e; } return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return hkRetry(fn, n - 1); }); }); }
@@ -68,7 +75,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             window.HKTBAON = false; $('#hk-tba-bar').remove();
             if (window.HKTBAMODE && Date.now() - window.HKTBAMODE < 600000) {
                 window.HKTBAMODE = 0; window.HKTBAON = true;
-                $('body').append('<div id="hk-tba-bar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">' + (window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000 ? (window.HKTBAADD.mode === 'beds' ? 'UR# ' + window.HKTBAADD.name + ': choose a room of the same package to add beds.' : 'UR# ' + window.HKTBAADD.name + ': choose another hotel or package to add to this UR.') : 'TBA GROUP: choose a package, then the room. The seats will be held as a TBA group.') + '<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
+                $('body').append('<div id="hk-tba-bar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">' + (window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000 ? (window.HKTBAADD.mode === 'beds' ? 'UR# ' + window.HKTBAADD.name + ': choose a room of the same package to add beds.' : 'UR# ' + window.HKTBAADD.name + ': choose another hotel or package to add to this UR.') : 'GROUP RESERVATION: choose a package, then the room. The seats will be held as a group reservation.') + '<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
                 $('#hk-tba-bar [data-x]').on('click', function () { window.HKTBAADD = null; window.HKTBAON = false; $('#hk-tba-bar').remove(); });
             }
             var hkRj = function (done) { var t = window.__hkRjAt || 0; if (Date.now() - t < 60000) { return; } window.__hkRjAt = Date.now(); try { fetch('?entryPoint=RunJobs', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (j) { if (j && j.released > 0) { window.HKPK = null; if (done) { done(); } } }).catch(function () {}); } catch (e) {} };
@@ -87,6 +94,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $('head').append('<style id="hk-up-css">' +
                 '.hk-up{padding:4px 2px 40px;color:#1f2937}' +
                 '.hk-up .hero{background:linear-gradient(135deg,#071d42,#0b2a5b 55%,#16438c);border-radius:16px;padding:18px 26px;color:#fff;border-bottom:5px solid #d9b25f;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}' +
+                '.hk-up .hero .dl{margin-top:4px;color:#dbe6fb;font-size:14px;font-weight:600}.hk-up .hk-grb{background:linear-gradient(135deg,#f3d98b,#d9b25f);color:#0b2a5b;border:0;border-radius:12px;padding:6px 20px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}.hk-up .hk-grb:hover{filter:brightness(1.06)}.hk-up .hk-grb i{margin-right:8px}' +
                 '.hk-up .dts{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.hk-up .cnt.dd b{font-size:15px}.hk-up .cnt.dd{min-width:118px;display:flex;flex-direction:column;justify-content:center}' +
                 '.hk-up .hero h2{margin:0;font-size:25px;font-weight:800;color:#f3d98b}.hk-up .hero p{margin:3px 0 0;color:#dbe6fb;font-size:13px}' +
                 '.hk-up .cnt{background:rgba(255,255,255,.1);border:1px solid #d9b25f;border-radius:12px;padding:6px 18px;text-align:center}.hk-up .cnt b{display:block;font-size:22px;color:#f3d98b}.hk-up .cnt small{font-size:11px;letter-spacing:1px}' +
@@ -401,7 +409,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             /* HKFAST108: draw the first 30 packages at once and the rest as the page is scrolled */
             var sig = JSON.stringify(q) + (this.showPast ? 1 : 0); if (sig !== this._sig) { this._sig = sig; this.lim = 30; } var lim = this.lim || 30, shown = list.slice(0, lim);
             var fh = this.filterHtml(list), hn = this._hnote || '', cmNow = this._cm || '';
-            var h = '<div class="hero"><div><h2>Umrah Packages</h2></div><div class="dts">' + hkDates() + '<div class="cnt"><b>' + this.cards.filter(function (g) { return self.showPast || !(g.dep && g.dep < self.todayIso()); }).length + '</b><small>LIVE PACKAGES</small></div></div></div>' + fh +
+            var h = '<div class="hero"><div><h2>Umrah Packages</h2>' + hkDateLine() + '</div><div class="dts"><button type="button" class="hk-grb" data-act="grb"><i class="fas fa-users"></i> Group Reservation</button><div class="cnt"><b>' + this.cards.filter(function (g) { return self.showPast || !(g.dep && g.dep < self.todayIso()); }).length + '</b><small>LIVE PACKAGES</small></div></div></div>' + fh +
                 (list.length ? shown.map(function (g, i) {
                     var g2 = g;
                     if (self.rowOn()) { var best = null, n = 0; g.opts.forEach(function (o) { if (!self.rowOk(o)) { return; } n++; ['S', 'Q', 'T', 'D'].forEach(function (k) { var sp = o.sp[k]; if (sp && (!best || sp.price < best.price)) { best = sp; } }); }); if (best) { g2 = $.extend({}, g, {price: best.price, split: best, hnote: n + ' for ' + hn}); } }
@@ -429,6 +437,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $r.find('[data-cdclr]').on('click', function () { q.cd = ''; self._co = 0; self.draw(); });
             $r.find('[data-cmv]').on('click', function () { var c = q.cm || (q.cd ? q.cd.slice(0, 7) : '') || cmNow, p = c.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1 + (+$(this).attr('data-cmv')), 1)); q.cm = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2); self.draw(); });
             $r.find('input[data-q="text"]').off('change').on('keyup', function (ev) { if (ev.key === 'Enter') { q.text = $(this).val(); self.draw(); } }).on('change', function () { q.text = $(this).val(); self.draw(); });
+            $r.find('[data-act="grb"]').on('click', function () { window.location.hash = '#CPackageBooking/tba'; });
             $r.find('[data-act="clear"]').on('click', function () { self.q = self.q0(); self.draw(); });
             $r.find('[data-act="past"]').on('change', function () { self.showPast = $(this).is(':checked'); self.draw(); });
             $r.find('.sd').on('click', function () { self.details($(this).data('k')); });

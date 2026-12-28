@@ -1,4 +1,5 @@
 define('custom:views/c-package-booking/tba1', ['view'], function (Dep) {
+    /* HKGR307: renamed to Group Reservation */
     /* HKTBA271: TBA Groups: the agent's open groups with the time left, and a button for a new one */
     var e = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
     /* HKTBA296: the package proof opens on the same screen (like the passport scan) */
@@ -40,12 +41,12 @@ define('custom:views/c-package-booking/tba1', ['view'], function (Dep) {
             var me = this, rows = this.rows || [], open = rows.filter(function (b) { return b.stage === 'UR' && b.status === 'On Hold'; });
             var held = open.reduce(function (a, b) { return a + (parseInt(b.seats, 10) || 0); }, 0), pax = open.reduce(function (a, b) { return a + me.got(b); }, 0);
             var nx = open.filter(function (b) { return b.tbaDeadline && !b.tbaClosed; }).map(function (b) { return b.tbaDeadline; }).sort()[0];
-            var h = '<div class="top"><div><h4>TBA Groups</h4><div class="sub">Your open groups. Seats without a passenger are released at the deadline.</div></div><button class="bt" data-new>+ New TBA Group</button></div>' +
+            var h = '<div class="top"><div><h4>Group Reservation</h4><div class="sub">Your open groups. Seats without a passenger are released at the deadline.</div></div><button class="bt" data-new>+ New Group Reservation</button></div>' +
                 '<div class="sum"><div><small>OPEN GROUPS</small><b>' + open.length + '</b></div><div><small>SEATS HELD</small><b>' + held + '</b></div><div><small>PASSENGERS ADDED</small><b>' + pax + '</b></div><div><small>NEXT DEADLINE</small><b style="font-size:13px">' + (nx ? me.pdate(nx) : '-') + '</b></div></div>';
             h += '<table><tr><th>UR #</th><th>GROUP NO.</th><th>AGENT</th><th>GROUP</th><th>PACKAGE</th><th>HELD</th><th>PASSENGERS</th><th>TIME LEFT</th><th>STATUS</th></tr>' + (rows.length ? rows.map(function (b) {
                 var st = me.state(b);
                 return '<tr class="r" data-id="' + e(b.id) + '" data-st="' + e(b.stage) + '"><td>' + e(b.name) + ((b.tbaProofId || b.tbaPdf) ? ' <i class="fas fa-eye" title="View package" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package held &middot; UR# ' + e(b.name) + '" style="color:#b8892b;cursor:pointer;margin-left:6px"></i>' : '') + '</td><td>' + (b.tbaNo || '-') + '</td><td>' + e(b.agentName || '') + '</td><td>' + e(b.tbaName || '') + '</td><td>' + e(b.packageName || '') + '</td><td>' + e(b.seats) + '</td><td>' + me.got(b) + '</td><td class="tl" data-b="' + e(b.id) + '">' + me.left(b) + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td></tr>';
-            }).join('') : '<tr><td colspan="9" style="text-align:center;padding:24px;color:#64748b">No TBA groups yet. Press + New TBA Group to hold seats.</td></tr>') + '</table>';
+            }).join('') : '<tr><td colspan="9" style="text-align:center;padding:24px;color:#64748b">No group reservations yet. Press + New Group Reservation to hold seats.</td></tr>') + '</table>';
             this.$el.find('.hk-tba').html(h);
             this.$el.find('[data-new]').on('click', function () { window.HKTBAADD = null; /* HKTBA292 */ window.HKTBAMODE = Date.now(); /* HKTBA274 */ window.location.hash = '#CPackage/live'; });
             this.$el.find('[data-viewpdf]').on('click', function (ev) { ev.stopPropagation(); window.HKVIEWPDF($(this).attr('data-viewpdf'), $(this).attr('data-title')); }); /* HKTBA296 */

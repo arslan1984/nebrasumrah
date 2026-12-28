@@ -19,7 +19,7 @@ class Prepare implements BeforeSave
     public function beforeSave(Entity $e, SaveOptions $o): void
     {
         if (!$e->isNew()) {
-            /* HKTBA292: more beds on the same TBA reservation (UR), from the controller only */
+            /* HKGR307 */ /* HKTBA292: more beds on the same TBA reservation (UR), from the controller only */
             if ($o->get('tbaAdd')) {
                 $this->tbaAdd($e);
 
@@ -269,7 +269,7 @@ class Prepare implements BeforeSave
     private function tbaAdd(Entity $e): void
     {
         if (!$e->get('tba')) {
-            throw new BadRequest('Only a TBA reservation can take more beds here.');
+            throw new BadRequest('Only a group reservation can take more beds here.');
         }
 
         $this->ownerCheck($e);
@@ -359,7 +359,7 @@ class Prepare implements BeforeSave
         $max = \Espo\Custom\Classes\HotelKurki\Tba::MAX_SEATS;
 
         if ($held + $n > $max) {
-            throw new BadRequest('You can hold up to ' . $max . ' seats in TBA groups at one time. You hold ' . $held . ' now.');
+            throw new BadRequest('You can hold up to ' . $max . ' seats in group reservations at one time. You hold ' . $held . ' now.');
         }
     }
 

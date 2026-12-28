@@ -280,6 +280,7 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { refresh(); } });
     setTimeout(refresh, 3000);
     new MutationObserver(function () { if (navReady() && !document.querySelector('.hk-bn')) { paint(); refresh(); } }).observe(document.documentElement, {childList: true, subtree: true});
+    /* HKGR307: the TBA Groups menu item is now called Group Reservation */
     /* HKTBA272: a "TBA Groups" menu item just before Package Bookings, for everybody who has Package Bookings (works for every kind of menu) */
     function addTba() {
         if (document.hidden) { return; }
@@ -292,8 +293,8 @@
                 n.querySelectorAll('.hk-bn').forEach(function (b) { b.remove(); });
                 n.querySelectorAll('[data-name]').forEach(function (x) { x.removeAttribute('data-name'); });
                 var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT, null, false), t, hit = 0;
-                while ((t = w.nextNode())) { if (/Package Bookings/i.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/Package Bookings/i, 'TBA Groups'); hit++; } }
-                n.querySelectorAll('[title]').forEach(function (x) { x.setAttribute('title', 'TBA Groups'); });
+                while ((t = w.nextNode())) { if (/Package Bookings/i.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/Package Bookings/i, 'Group Reservation'); hit++; } }
+                n.querySelectorAll('[title]').forEach(function (x) { x.setAttribute('title', 'Group Reservation'); });
                 var ic = n.querySelector('[class*="fa-"]'); if (ic) { ic.className = ic.className.replace(/fa-[a-z0-9-]+/g, 'fa-users'); }
                 var link = n.querySelector('a'); if (link) { link.setAttribute('href', '#CPackageBooking/tba'); link.classList.remove('active'); }
                 if (!hit || !link) { return; }

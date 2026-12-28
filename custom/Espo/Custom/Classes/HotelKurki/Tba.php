@@ -6,6 +6,7 @@ use Espo\Core\Exceptions\BadRequest;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
 
+/* HKGR307 */
 /**
  * HKTBA271: TBA Umrah Groups. A UR (reservation) whose seats are held for a long time while the agent adds passengers one by one.
  * TENTATIVE values (Nebras will confirm them): MAX_SEATS per agent, DEADLINE_DAYS before departure, WINDOW_H to confirm after the deadline.
@@ -26,7 +27,7 @@ class Tba
         $dl = max($dep - self::DEADLINE_DAYS * 86400, $now + 6 * 3600);
 
         if ($dl > $dep - 3600) {
-            throw new BadRequest('This flight leaves too soon to hold seats for a TBA group.');
+            throw new BadRequest('This flight leaves too soon to hold seats for a group reservation.');
         }
 
         return $dl;

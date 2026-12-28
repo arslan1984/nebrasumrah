@@ -1,5 +1,6 @@
+/* HKGR307 */
 define('custom:views/c-package-booking/tbapick1', ['view'], function (Dep) {
-    /* HKTBA271: Choose a Package to Hold: the same packages, flights and rates as Umrah Packages, with Hold Seats (TBA) */
+    /* HKTBA271: Choose a Package to Hold: the same packages, flights and rates as Umrah Packages, with Hold Seats */
     var e = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
     var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     var pd = function (v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || '')); if (!m) { return String(v || ''); } var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return WD[d.getUTCDay()] + ' | ' + (+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + m[1]; };
@@ -24,13 +25,13 @@ define('custom:views/c-package-booking/tbapick1', ['view'], function (Dep) {
         draw: function () {
             var me = this, lot = {};
             this.lots.forEach(function (l) { var k = l.packageId, o = lot[k] = lot[k] || {seats: 0, low: Infinity}; o.seats += parseInt(l.seatsOpened, 10) || 0; var v = parseFloat(l.adultQuad) || 0; if (v > 0 && v < o.low) { o.low = v; } });
-            var h = '<span class="bk" data-back><i class="fas fa-arrow-left"></i> Back to TBA Groups</span><h4>Choose a Package to Hold</h4><div class="sub">Same packages, flights and rates as Umrah Packages. Pick one and press Hold Seats (TBA).</div><div class="g">';
+            var h = '<span class="bk" data-back><i class="fas fa-arrow-left"></i> Back to Group Reservation</span><h4>Choose a Package to Hold</h4><div class="sub">Same packages, flights and rates as Umrah Packages. Pick one and press Hold Seats.</div><div class="g">';
             h += this.pk.map(function (p) {
                 var out = []; try { out = JSON.parse(p.outbound || '[]') || []; } catch (x) {}
                 var l = out[0] || {}, o = lot[p.id] || {seats: 0, low: Infinity};
-                return '<div class="c"><div class="hd">' + e(p.name) + '</div><div class="bd">' + e(pd(l.depDate || p.departureDate)) + '<br>' + e(((l.flightCode || '') + ' ' + (l.flightNo || '')).trim() || p.airlineName || '') + (l.depCode ? ' &middot; ' + e(l.depCode) + ' &rarr; ' + e(l.destCode || '') : '') + '<br>' + (isFinite(o.low) ? 'QUAD &middot; ADULT <b>PKR ' + Math.round(o.low).toLocaleString('en-US') + '</b> &middot; ' : '') + (p.seatsLeft != null && p.seatsLeft !== '' ? p.seatsLeft : o.seats) + ' seats open<br><button class="bt" data-id="' + e(p.id) + '">Hold Seats (TBA)</button></div></div>';
+                return '<div class="c"><div class="hd">' + e(p.name) + '</div><div class="bd">' + e(pd(l.depDate || p.departureDate)) + '<br>' + e(((l.flightCode || '') + ' ' + (l.flightNo || '')).trim() || p.airlineName || '') + (l.depCode ? ' &middot; ' + e(l.depCode) + ' &rarr; ' + e(l.destCode || '') : '') + '<br>' + (isFinite(o.low) ? 'QUAD &middot; ADULT <b>PKR ' + Math.round(o.low).toLocaleString('en-US') + '</b> &middot; ' : '') + (p.seatsLeft != null && p.seatsLeft !== '' ? p.seatsLeft : o.seats) + ' seats open<br><button class="bt" data-id="' + e(p.id) + '">Hold Seats</button></div></div>';
             }).join('') + '</div>';
-            if (!this.pk.length) { h = '<span class="bk" data-back><i class="fas fa-arrow-left"></i> Back to TBA Groups</span><h4>Choose a Package to Hold</h4><div class="sub">No package is open for seats right now.</div>'; }
+            if (!this.pk.length) { h = '<span class="bk" data-back><i class="fas fa-arrow-left"></i> Back to Group Reservation</span><h4>Choose a Package to Hold</h4><div class="sub">No package is open for seats right now.</div>'; }
             this.$el.find('.hk-tbp').html(h);
             this.$el.find('[data-back]').on('click', function () { window.location.hash = '#CPackageBooking/tba'; });
             this.$el.find('.bt').on('click', function () { window.location.hash = '#CPackageBooking/book/id=' + $(this).data('id') + '&tba=1'; });
