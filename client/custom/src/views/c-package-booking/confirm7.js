@@ -129,7 +129,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
             var cell = function (l, v, c) { return '<div style="background:linear-gradient(135deg,#0b2a5b,#16438c);border-bottom:3px solid #d9b25f;border-radius:10px;padding:8px 14px;color:#fff"><small style="display:block;color:#f3d98b;font-size:11px;letter-spacing:.5px">' + l + '</small><b class="' + (c || '') + '" style="font-size:15px">' + v + '</b></div>'; };
             return '<div style="margin:8px 0 12px">' + '<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1.6fr;gap:8px" data-tbacards="1">' + cell(closed ? 'STATUS' : 'HOLD ENDS', this.tcd(), 'hk-tba-cd') + cell('SEATS HELD', held) + cell('PASSENGERS ADDED', got) + cell('STILL FREE', closed ? 0 : held - got) + cell('DEADLINE', this.tdate(b.tbaDeadline)) + '</div>' +
                 '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 320px;background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-weight:700;color:#7a5200">' + (closed ? 'The deadline has passed. Unused seats were released. Confirm the passengers below.' : 'TBA GROUP ' + (b.tbaNo ? 'NO. ' + e(b.tbaNo) + ' &middot; ' : '') + e(b.tbaName || '') + ' (' + e(b.agentName || '') + '): add passengers with their passports. A seat without a passenger is released at the deadline.') + '</span>' +
-                (/* HKTBA275 */ (b.tbaProofId || b.tbaPdf) ? '<a class="bg" style="text-decoration:none;display:inline-block" href="?entryPoint=download&id=' + e(b.tbaProofId || b.tbaPdf) + '" target="_blank"><i class="fas fa-download"></i> UR-' + e(b.name) + '-PACKAGE.pdf</a>' : '') + '</div><div class="hk-tba-lines">' + this.linesHtml() + '</div></div>';
+                (/* HKTBA275 */ (b.tbaProofId || b.tbaPdf) ? '<button type="button" class="bg" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package held &middot; UR# ' + e(b.name) + '" style="display:inline-block;cursor:pointer"><i class="fas fa-eye"></i> View package &middot; UR-' + e(b.name) + '</button>' : '') + '</div><div class="hk-tba-lines">' + this.linesHtml() + '</div></div>';
         },
         linesHtml: function () { /* HKTBA292 */
             var L = this._lines, e = this.esc, cur = this.bk && this.bk.id; if (!L) { return ''; }
@@ -481,3 +481,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKTBA298 */
 
 /* HKTBA299 */
+
+/* HKTBA300 */
