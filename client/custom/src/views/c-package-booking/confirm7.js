@@ -27,6 +27,24 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
         return dist && !/\)\s*$/.test(n) ? n + ' (' + dist + ')' : n;
     }
 
+    /* HKTBA296: the package proof opens on the same screen (like the passport scan) */
+    if (!window.HKVIEWPDF) {
+        window.HKVIEWPDF = function (id, title) {
+            $('#hk-pdfv').remove();
+            var $v = $('<div id="hk-pdfv" style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:20100;background:rgba(11,42,91,.55);display:flex;align-items:center;justify-content:center;overscroll-behavior:contain"><div style="background:#fff;border-top:5px solid #d9b25f;border-radius:12px;width:min(1100px,94vw);height:90vh;display:flex;flex-direction:column;padding:10px 14px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><b data-t style="color:#0b2a5b;font:700 15px Arial,sans-serif"></b><div style="display:flex;gap:8px"><a data-dl style="border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;color:#0b2a5b;font:700 13px Arial,sans-serif;text-decoration:none"><i class="fas fa-download"></i> Download PDF</a><button type="button" data-x style="background:#0b2a5b;color:#f3d98b;border:0;border-radius:8px;padding:6px 18px;font:700 13px Arial,sans-serif;cursor:pointer">Close</button></div></div><div data-b style="flex:1;min-height:0;border:1px solid #e8dfc8;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font:14px Arial,sans-serif">Loading the package...</div></div></div>').appendTo('body');
+            var url = '?entryPoint=download&id=' + encodeURIComponent(id), blobUrl = '', prev = document.documentElement.style.overflow;
+            $v.find('[data-t]').text(title || 'Package held'); $v.find('[data-dl]').attr('href', url).attr('target', '_blank');
+            document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
+            var close = function () { $v.remove(); document.documentElement.style.overflow = prev; document.body.style.overflow = ''; $(document).off('keydown.hkpdf'); if (blobUrl) { URL.revokeObjectURL(blobUrl); } };
+            $v.on('click', function (ev) { if (ev.target === $v[0]) { close(); } }); $v.find('[data-x]').on('click', close);
+            $(document).off('keydown.hkpdf').on('keydown.hkpdf', function (ev) { if (ev.key === 'Escape') { close(); } }); $(window).one('hashchange', close);
+            fetch(url, {credentials: 'same-origin'}).then(function (r) { if (!r.ok) { throw new Error('x'); } return r.blob(); }).then(function (b) {
+                blobUrl = URL.createObjectURL(new Blob([b], {type: 'application/pdf'}));
+                $v.find('[data-b]').empty().css('display', 'block').append($('<iframe>').attr('src', blobUrl).css({width: '100%', height: '100%', border: 0}));
+            }).catch(function () { $v.find('[data-b]').text('The package cannot be shown here. Use Download PDF.'); });
+        };
+    }
+    $(document).off('click.hkv').on('click.hkv', '[data-viewpdf]', function () { window.HKVIEWPDF($(this).attr('data-viewpdf'), $(this).attr('data-title')); }); /* HKTBA296 */
     return Dep.extend({
 
         templateContent: '<div class="hk-bk"></div>',
@@ -99,7 +117,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
             var cell = function (l, v, c) { return '<div style="background:linear-gradient(135deg,#0b2a5b,#16438c);border-bottom:3px solid #d9b25f;border-radius:10px;padding:8px 14px;color:#fff"><small style="display:block;color:#f3d98b;font-size:11px;letter-spacing:.5px">' + l + '</small><b class="' + (c || '') + '" style="font-size:15px">' + v + '</b></div>'; };
             return '<div style="margin:8px 0 12px">' + '<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1.6fr;gap:8px">' + cell(closed ? 'STATUS' : 'HOLD ENDS', this.tcd(), 'hk-tba-cd') + cell('SEATS HELD', held) + cell('PASSENGERS ADDED', got) + cell('STILL FREE', closed ? 0 : held - got) + cell('DEADLINE', this.tdate(b.tbaDeadline)) + '</div>' +
                 '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-weight:700;color:#7a5200">' + (closed ? 'The deadline has passed. Unused seats were released. Confirm the passengers below.' : 'TBA GROUP ' + (b.tbaNo ? 'NO. ' + e(b.tbaNo) + ' &middot; ' : '') + e(b.tbaName || '') + ' (' + e(b.agentName || '') + '): add passengers with their passports. A seat without a passenger is released at the deadline.') + '</span>' +
-                (/* HKTBA275 */ (b.tbaProofId || b.tbaPdf) ? '<a class="bg" style="text-decoration:none;display:inline-block" href="?entryPoint=download&id=' + e(b.tbaProofId || b.tbaPdf) + '" target="_blank"><i class="fas fa-download"></i> UR-' + e(b.name) + '-PACKAGE.pdf</a>' : '') + '</div><div class="hk-tba-lines">' + this.linesHtml() + '</div></div>';
+                (/* HKTBA275 */ (b.tbaProofId || b.tbaPdf) ? '<button type="button" class="bg" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package held &middot; UR# ' + e(b.name) + '" style="display:inline-block;cursor:pointer"><i class="fas fa-eye"></i> View package</button> <a class="bg" style="text-decoration:none;display:inline-block" href="?entryPoint=download&id=' + e(b.tbaProofId || b.tbaPdf) + '" target="_blank"><i class="fas fa-download"></i> UR-' + e(b.name) + '-PACKAGE.pdf</a>' : '') + '</div><div class="hk-tba-lines">' + this.linesHtml() + '</div></div>';
         },
         linesHtml: function () { /* HKTBA292 */
             var L = this._lines, e = this.esc, cur = this.bk && this.bk.id; if (!L) { return ''; }
@@ -441,3 +459,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKSVG291 */
 
 /* HKTBA294 */
+
+/* HKTBA296 */
