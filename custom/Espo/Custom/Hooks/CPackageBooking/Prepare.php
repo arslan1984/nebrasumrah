@@ -161,6 +161,19 @@ class Prepare implements BeforeSave
 
             $this->tbaGuard($e, count($pax));
             $e->set('tbaRates', json_encode($min));
+
+            /* HKTBA294: the group number is 1, 2, 3 ... of the groups this agent holds; a line of a UR keeps the number of its UR */
+            if ($par) {
+                $e->set('tbaNo', $par->get('tbaNo'));
+            } else {
+                $mx = 0;
+
+                foreach ($this->em->getRDBRepository('CPackageBooking')->select(['tbaNo'])->where(['agentId' => $e->get('agentId'), 'tba' => true])->find() as $og) {
+                    $mx = max($mx, (int) $og->get('tbaNo'));
+                }
+
+                $e->set('tbaNo', $mx + 1);
+            }
             $e->set('tbaName', strtoupper(trim((string) $e->get('tbaName'))));
         } else {
             $e->set('tba', false);
