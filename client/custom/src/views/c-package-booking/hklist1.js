@@ -1,5 +1,5 @@
 define('custom:views/c-package-booking/hklist1', ['view'], function (Dep) {
-    /* HKRB302: Reservation (On Hold, Confirmed, Cancelled, All) and Booking (Pending, Approved, Rejected, All): one list for everybody, each user sees only the records the CRM already lets them see (a sub admin sees the agents' too) */
+    /* HKRB303 HKRB302: Reservation (On Hold, Confirmed, Cancelled, All) and Booking (Pending, Approved, Rejected, All): one list for everybody, each user sees only the records the CRM already lets them see (a sub admin sees the agents' too) */
     var e = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
     var DEF = {
         res: {title: 'Reservation', def: 'hold', tabs: [['hold', 'On Hold'], ['confirmed', 'Confirmed'], ['cancelled', 'Cancelled'], ['all', 'All']]},
@@ -28,7 +28,13 @@ define('custom:views/c-package-booking/hklist1', ['view'], function (Dep) {
         onRemove: function () { clearInterval(this._t); },
         load: function (quiet) {
             var me = this;
-            Espo.Ajax.getRequest('CPackageBooking', {maxSize: 500, orderBy: 'createdAt', order: 'desc'}).then(function (r) { me.rows = r.list || []; me.draw(); }, function () { if (!quiet) { me.rows = []; me.draw(); } });
+            var all = [], page = function (off) { /* HKRB303: the CRM gives at most 200 records at once, so the list is read in pages of 200 (up to 1000) */
+                Espo.Ajax.getRequest('CPackageBooking', {maxSize: 200, offset: off, orderBy: 'createdAt', order: 'desc'}).then(function (r) {
+                    var l = r.list || []; all = all.concat(l);
+                    if (l.length >= 200 && all.length < 1000 && all.length < (r.total || 0)) { page(off + 200); } else { me.rows = all; me.draw(); }
+                }, function () { if (!quiet) { me.rows = all; me.draw(); } });
+            };
+            page(0);
         },
         css: function () {
             if ($('#hk-rb-css').length) { return; }
