@@ -255,7 +255,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
                 var go = function () { Espo.Ui.notify('Cancelling...'); Espo.Ajax.postRequest('AgentPortal/CancelBooking', {scope: 'CPackageBooking', id: b.id}).then(function () { Espo.Ui.notify(false); Espo.Ui.success('Group reservation cancelled. The seats are released.'); window.location.hash = '#CPackageBooking/res/st=cancelled'; }, function () { Espo.Ui.notify(false); }); };
                 require(['custom:hk-pax3'], function (X) { X.css(); X.modal('<h3>Cancel this group reservation?</h3><p>The seats that are still held are released.</p><div class="hkp-act"><button class="hkp-g" data-c>No</button><button class="hkp-b" data-y>Yes, cancel</button></div>', function ($o, close) { $o.find('[data-c]').on('click', function () { close(); }); $o.find('[data-y]').on('click', function () { close(); go(); }); }); });
             });
-            $r.find('[data-grbook]').on('click', function () { window.HKGRPICK = {id: b.id, name: b.name, seats: seats, pkg: b.packageId, t: Date.now()}; window.HKTBAMODE = 0; window.location.hash = '#CPackage/live'; });
+            $r.find('[data-grbook]').on('click', function () { window.HKGR = {id: b.id, name: b.name, seats: seats, pkg: String(b.packageId), t: Date.now()}; window.HKROOM = null; window.location.hash = '#CPackageBooking/book/id=' + b.packageId; /* HKGS317 */ });
             Espo.Ajax.getRequest('CPackageBooking', {maxSize: 100, orderBy: 'createdAt', order: 'asc', select: 'name,seats,stage,status,flowStatus', where: [{type: 'equals', attribute: 'tbaLineOf', value: b.id}]}).then(function (r) {
                 var l = r.list || [], dead = function (x) { return x.status === 'Cancelled' || x.status === 'Expired' || x.status === 'Voided'; }, n = 0;
                 l.forEach(function (x) { if (!dead(x)) { n += parseInt(x.seats, 10) || 0; } });
@@ -516,3 +516,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKGS315 */
 
 /* HKGS316 */
+
+/* HKGS317 */

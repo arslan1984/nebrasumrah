@@ -209,7 +209,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             if (this.tba) { if (!this.lines) { this.tbaMk(); } rows = this.tbaRows(); } /* HKTBA277 */
             var agentBox = this.locked ? '<div class="lk"><i class="fas fa-user-tie"></i> ' + e(this.agents[0].name) + ' <span>Your account</span></div>' :
                 '<input data-agent="1" data-agentq list="hk-ag-l" placeholder="Type to search the agent..." autocomplete="off" value="' + e((this.agents.filter(function (a) { return a.id === self.agentId; })[0] || {}).name || '') + '"><datalist id="hk-ag-l">' + this.agents.map(function (a) { return '<option value="' + e(a.name) + '"></option>'; }).join('') + '</datalist>';
-            var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> Back to Umrah Packages</span><h4>' + (this.tba ? 'Hold Seats (Group Reservation)' : 'Reserve Package') + '</h4>' +
+            var h = '<span class="bk" data-act="back"><i class="fas fa-arrow-left"></i> ' + (this.gr ? 'Back to hold UR ' + e(this.gr.name) : 'Back to Umrah Packages') + '</span><h4>' + (this.tba ? 'Hold Seats (Group Reservation)' : 'Reserve Package') + '</h4>' +
                 '<div class="sum">' + pkgCard + '<div><small>Airline' + (g.pnr ? ' / PNR' : '') + '</small><span class="al">' + (self.logo ? '<img alt="" src="?entryPoint=image&id=' + e(self.logo) + '">' : '') + '<b>' + e(g.airlineName || '-') + (g.pnr ? ' / ' + e(g.pnr) : '') + '</b></span></div><div><small>Package &amp; room type</small><b>' + (nts ? nts + ' NIGHTS' : '') + (nts ? ' &middot; ' : '') + e(this.tba ? this.tbaSum() : String(this.room).toUpperCase()) + (this.room === 'Sharing' && this.share ? ' &middot; ' + (this.share === 'Gender' ? 'GENDER' : 'FAMILY') : '') + '</b></div><div><small>Price per person</small><b class="big">' + (isFinite(lowest) ? pk(lowest) : '-') + '</b></div></div>' +
                 '<div class="ht"><div><img alt="" src="' + LGK + '"><span><small>MAKKAH' + (mkN ? ' &middot; ' + mkN + ' NIGHTS' : '') + '</small>' + hn(g.makkahHotel, g.makkahDistance) + '</span></div><div><img alt="" src="' + LGM + '"><span><small>MADINAH' + (mdN ? ' &middot; ' + mdN + ' NIGHTS' : '') + '</small>' + hn(g.madinahHotel, g.madinahDistance) + '</span></div></div>' +
                 '<div class="fl">' + sector + '</div>' +
@@ -226,7 +226,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 var fit = function () { var t = 0; $('#header, #navbar, .navbar, .navbar-fixed-top, ul.navbar-nav').each(function () { var c = window.getComputedStyle(this), b = this.getBoundingClientRect(); if (c.position === 'fixed' && b.top <= 2 && b.bottom > 0 && b.width > 300) { t = Math.max(t, Math.round(b.bottom)); } }); $s.css('top', t + 'px'); };
                 fit(); setTimeout(fit, 400); setTimeout(fit, 1500); $(window).off('resize.hkstk').on('resize.hkstk', fit);
             }());
-            $r.find('[data-act="back"]').on('click', function () { if (self.tba) { window.HKTBAMODE = Date.now(); } /* HKTBA278 */ window.location.hash = '#CPackage/live'; });
+            $r.find('[data-act="back"]').on('click', function () { if (self.gr) { window.HKGR = null; window.location.hash = '#CPackageBooking/confirm/id=' + self.gr.id; return; } /* HKGS317 */ if (self.tba) { window.HKTBAMODE = Date.now(); } /* HKTBA278 */ window.location.hash = '#CPackage/live'; });
             $r.find('[data-agentq]').on('input change', function () { var v = String($(this).val() || '').trim().toUpperCase(), m = self.agents.filter(function (a) { return String(a.name || '').toUpperCase() === v; })[0]; self.agentId = m ? m.id : ''; $(this).removeClass('hk-bad'); });
             $r.find('[data-n]').on('click', function () { var t = $(this).data('n'), g = $(this).data('g'), d = parseInt($(this).data('d'), 10); if (t === 'Child' && d > 0) { self.askKid(g); return; } if (t === 'Child' && d < 0) { self.kids.pop(); } self.n[t][g] = Math.max(0, self.n[t][g] + d); self.mk(); self.draw(); });
             $r.find('[data-room]').on('change', function () { self.room = $(this).val(); if (self.room === 'Sharing' && !self.share) { self.askedShare = false; } self.mk(); self.draw(); });
@@ -390,7 +390,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             }).then(function (b) {
                 Espo.Ui.notify(false);
                 window.HKPK = null; window.HKGR = null; Espo.Ui.success('On hold. UR# ' + b.name);
-                self._pf = null; window.HKTBASNAP = null; window.HKTBASNAPP = null; var go = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id;
+                self._pf = null; window.HKTBASNAP = null; window.HKTBASNAPP = null; var go = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id; if (self.gr) { go = '#CPackageBooking/confirm/id=' + self.gr.id; Espo.Ui.success('Batch ' + b.name + ' reserved for ' + self.pax.length + ' seats. Open it below to add the passports.'); } /* HKGS317 */
                 if (!self.tba) { window.location.hash = go; return; }
                 X.modal('<h3>Seats held</h3><p>UR# <b>' + b.name + '</b> holds <b>' + self.pax.length + '</b> seats, with the package PDF attached. When the passports are in, choose the same package and book the passengers from this hold.</p><div class="hkp-act"><button class="hkp-b" data-ok>OK</button></div>', function ($o, close) { $o.find('[data-ok]').on('click', function () { close(); window.location.hash = '#CPackageBooking/res/st=hold'; }); }); /* HKGS315 */
             }, function (xhr) {
@@ -423,3 +423,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKGS315 */
 
 /* HKGS316 */
+
+/* HKGS317 */
