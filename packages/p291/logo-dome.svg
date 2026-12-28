@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Green dome of Masjid an-Nabawi">
+  <defs>
+    <radialGradient id="dg" cx=".62" cy=".38" r=".75"><stop offset="0" stop-color="#b7e04a"/><stop offset=".28" stop-color="#3fae3f"/><stop offset=".7" stop-color="#1b7d2e"/><stop offset="1" stop-color="#0e5a22"/></radialGradient>
+    <linearGradient id="dd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a9a3c"/><stop offset="1" stop-color="#0e5a22"/></linearGradient>
+    <linearGradient id="dgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d98b"/><stop offset="1" stop-color="#b8862d"/></linearGradient>
+  </defs>
+  <ellipse cx="50" cy="93" rx="40" ry="3.5" fill="#000" opacity=".16"/>
+  <rect x="49" y="5" width="2" height="14" fill="url(#dgold)"/>
+  <circle cx="50" cy="6" r="3" fill="url(#dgold)"/>
+  <path d="M19 70 C19 42 34 26 50 19 C66 26 81 42 81 70 Z" fill="url(#dg)"/>
+  <path d="M30 66 C31 48 40 36 50 27" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"/>
+  <g stroke="#0e5a22" stroke-opacity=".35" stroke-width=".7" fill="none">
+    <path d="M50 19 C42 34 38 52 38 70"/><path d="M50 19 C58 34 62 52 62 70"/>
+    <path d="M50 19 C36 36 28 54 28 70"/><path d="M50 19 C64 36 72 54 72 70"/>
+  </g>
+  <rect x="15" y="70" width="70" height="4" fill="url(#dgold)"/>
+  <rect x="17" y="74" width="66" height="12" fill="url(#dd)"/>
+  <g fill="#0e5a22" opacity=".45">
+    <rect x="24" y="77" width="6" height="7" rx="3"/><rect x="36" y="77" width="6" height="7" rx="3"/><rect x="47" y="77" width="6" height="7" rx="3"/><rect x="58" y="77" width="6" height="7" rx="3"/><rect x="70" y="77" width="6" height="7" rx="3"/>
+  </g>
+  <rect x="13" y="86" width="74" height="4" rx="1" fill="url(#dgold)"/>
+</svg>

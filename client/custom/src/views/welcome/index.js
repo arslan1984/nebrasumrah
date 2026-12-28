@@ -36,8 +36,8 @@ define('custom:views/welcome/index', ['view'], function (Dep) {
             var acl = this.getAcl(), $w = this.$el.find('.hk-wl'), h = '';
             var fl = acl.checkScope('CAirGroup', 'read'), pk = acl.checkScope('CPackage', 'read'), cu = acl.checkScope('CHotelVoucher', 'create');
             var H = '/client/custom/res/home/', vid = function (src, poster) { return '<div class="ph" style="background-image:url(' + poster + ')"><video muted loop playsinline disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" preload="none" data-src="' + src + '"></video></div>'; };
-            if (pk) { h += '<div class="wc b" data-go="#CPackage/live"><div class="bi"><img src="' + H + 'logo-kaaba.png" alt=""></div><h2>Umrah Group Packages</h2>' + vid(H + 'umrah-packages.mp4', H + 'umrah-packages.jpg') + '<div class="bt">Click to book now <i>&rsaquo;</i></div></div>'; }
-            if (cu) { h += '<div class="wc a" data-go="#CustomPackage"><div class="bi"><img src="' + H + 'logo-dome.png" alt=""></div><h2>Umrah Customized Packages</h2>' + vid(H + 'umrah-custom.mp4', H + 'umrah-custom.jpg') + '<div class="bt">Click to build yours <i>&rsaquo;</i></div></div>'; }
+            if (pk) { h += '<div class="wc b" data-go="#CPackage/live"><div class="bi"><img src="' + H + 'logo-kaaba.svg" alt=""></div><h2>Umrah Group Packages</h2>' + vid(H + 'umrah-packages.mp4', H + 'umrah-packages.jpg') + '<div class="bt">Click to book now <i>&rsaquo;</i></div></div>'; }
+            if (cu) { h += '<div class="wc a" data-go="#CustomPackage"><div class="bi"><img src="' + H + 'logo-dome.svg" alt=""></div><h2>Umrah Customized Packages</h2>' + vid(H + 'umrah-custom.mp4', H + 'umrah-custom.jpg') + '<div class="bt">Click to build yours <i>&rsaquo;</i></div></div>'; }
             if (fl) { h += '<div class="wc c" data-go="#CAirGroup/live"><div class="bi"><svg viewBox="0 0 64 64"><defs><linearGradient id="hkN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2557"/><stop offset="1" stop-color="#2d52a3"/></linearGradient><linearGradient id="hkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a83a"/><stop offset="1" stop-color="#f3d98a"/></linearGradient><linearGradient id="hkV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb36b"/><stop offset="1" stop-color="#128049"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#hkN)" stroke="#e7c873" stroke-width="2"/><path d="M14 22a20 20 0 0 1 12-9 15 15 0 0 0-12 9z" fill="url(#hkG)"/><g transform="translate(14 14) scale(1.5) rotate(45 12 12)"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fff"/></g><circle cx="50" cy="48" r="3.5" fill="url(#hkV)"/></svg></div><h2>Umrah Group Air Tickets</h2>' + vid(H + 'umrah-air.mp4', H + 'umrah-air.jpg') + '<div class="bt">Click to book now <i>&rsaquo;</i></div></div>'; }
             if (!h) { window.location.hash = '#Home'; return; }
             $w.html(h);
@@ -59,3 +59,5 @@ define('custom:views/welcome/index', ['view'], function (Dep) {
         }
     });
 });
+
+/* HKSVG291 */
