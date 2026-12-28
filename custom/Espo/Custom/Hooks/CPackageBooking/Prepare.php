@@ -65,12 +65,15 @@ class Prepare implements BeforeSave
             throw new BadRequest('Select a package.');
         }
 
-        if ($pkg->get('status') !== 'Opened') {
-            throw new BadRequest('Seats are not open for this package.');
+        /* HKGS319: a booking from a group hold uses seats already held, so a Sold or agent-closed package does not stop it */
+        $fromHold = trim((string) $e->get('tbaLineOf')) !== '';
+
+        if (!$fromHold && $pkg->get('status') !== 'Opened') {
+            throw new BadRequest($pkg->get('status') === 'Sold' ? 'This package is sold out. If you hold seats on it, open your hold and book from there.' : 'Seats are not open for this package.');
         }
 
         /* HKSW198: the office can close a package to new agent reservations */
-        if ($pkg->get('agentClosed') && $this->user->isPortal()) {
+        if (!$fromHold && $pkg->get('agentClosed') && $this->user->isPortal()) {
             throw new BadRequest('This package is closed to new reservations.');
         }
 
