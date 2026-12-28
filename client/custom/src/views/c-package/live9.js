@@ -1,3 +1,4 @@
+/* HKGR309 */
 define('custom:views/c-package/live9', ['view'], function (Dep) {
 
     var R = 'client/custom/res/hotels/';
@@ -69,15 +70,21 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 
         onRemove: function () { window.HKTBAON = false; $('#hk-tba-bar').remove(); $('.hkp-ov').remove(); /* HKTBA281: no pop-up is left over the next screen */ },
 
-        afterRender: function () {
-            var self = this; this.css(); this.load();
-            /* HKTBA274: opened from TBA Groups > New TBA Group: the package the agent picks is held as a TBA group */
+        /* HKGR309: the group reservation bar, shown when the agent starts a group reservation (list button or the header button of this page) */
+        tbaBar: function () {
             window.HKTBAON = false; $('#hk-tba-bar').remove();
             if (window.HKTBAMODE && Date.now() - window.HKTBAMODE < 600000) {
                 window.HKTBAMODE = 0; window.HKTBAON = true;
                 $('body').append('<div id="hk-tba-bar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">' + (window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000 ? (window.HKTBAADD.mode === 'beds' ? 'UR# ' + window.HKTBAADD.name + ': choose a room of the same package to add beds.' : 'UR# ' + window.HKTBAADD.name + ': choose another hotel or package to add to this UR.') : 'GROUP RESERVATION: choose a package, then the room. The seats will be held as a group reservation.') + '<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
                 $('#hk-tba-bar [data-x]').on('click', function () { window.HKTBAADD = null; window.HKTBAON = false; $('#hk-tba-bar').remove(); });
             }
+            $('.hk-up [data-act="grb"]').toggleClass('on', !!window.HKTBAON);
+        },
+
+        afterRender: function () {
+            var self = this; this.css(); this.load();
+            /* HKTBA274: opened from TBA Groups > New TBA Group: the package the agent picks is held as a TBA group */
+            /* HKGR309 */ this.tbaBar();
             var hkRj = function (done) { var t = window.__hkRjAt || 0; if (Date.now() - t < 60000) { return; } window.__hkRjAt = Date.now(); try { fetch('?entryPoint=RunJobs', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (j) { if (j && j.released > 0) { window.HKPK = null; if (done) { done(); } } }).catch(function () {}); } catch (e) {} };
             hkRj(function () { self.load(); });
             if (window.__hkLive) { window.__hkLive.watch(self, ['CPackage', 'CPackageLot', 'CPackageBooking', 'CAirGroup'], function () { window.HKPK = null; self.load(); }); }
@@ -94,7 +101,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $('head').append('<style id="hk-up-css">' +
                 '.hk-up{padding:4px 2px 40px;color:#1f2937}' +
                 '.hk-up .hero{background:linear-gradient(135deg,#071d42,#0b2a5b 55%,#16438c);border-radius:16px;padding:18px 26px;color:#fff;border-bottom:5px solid #d9b25f;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}' +
-                '.hk-up .hero .dl{margin-top:4px;color:#dbe6fb;font-size:14px;font-weight:600}.hk-up .hk-grb{background:linear-gradient(135deg,#f3d98b,#d9b25f);color:#0b2a5b;border:0;border-radius:12px;padding:6px 20px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}.hk-up .hk-grb:hover{filter:brightness(1.06)}.hk-up .hk-grb i{margin-right:8px}' +
+                '.hk-up .hero .dl{margin-top:4px;color:#dbe6fb;font-size:14px;font-weight:600}.hk-up .hk-grb{background:linear-gradient(135deg,#f3d98b,#d9b25f);color:#0b2a5b;border:0;border-radius:12px;padding:6px 20px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}.hk-up .hk-grb:hover{filter:brightness(1.06)}.hk-up .hk-grb.on{background:#fff;color:#0b2a5b;box-shadow:inset 0 0 0 2px #d9b25f}.hk-up .hk-grb i{margin-right:8px}' +
                 '.hk-up .dts{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.hk-up .cnt.dd b{font-size:15px}.hk-up .cnt.dd{min-width:118px;display:flex;flex-direction:column;justify-content:center}' +
                 '.hk-up .hero h2{margin:0;font-size:25px;font-weight:800;color:#f3d98b}.hk-up .hero p{margin:3px 0 0;color:#dbe6fb;font-size:13px}' +
                 '.hk-up .cnt{background:rgba(255,255,255,.1);border:1px solid #d9b25f;border-radius:12px;padding:6px 18px;text-align:center}.hk-up .cnt b{display:block;font-size:22px;color:#f3d98b}.hk-up .cnt small{font-size:11px;letter-spacing:1px}' +
@@ -437,7 +444,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $r.find('[data-cdclr]').on('click', function () { q.cd = ''; self._co = 0; self.draw(); });
             $r.find('[data-cmv]').on('click', function () { var c = q.cm || (q.cd ? q.cd.slice(0, 7) : '') || cmNow, p = c.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1 + (+$(this).attr('data-cmv')), 1)); q.cm = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2); self.draw(); });
             $r.find('input[data-q="text"]').off('change').on('keyup', function (ev) { if (ev.key === 'Enter') { q.text = $(this).val(); self.draw(); } }).on('change', function () { q.text = $(this).val(); self.draw(); });
-            $r.find('[data-act="grb"]').on('click', function () { window.location.hash = '#CPackageBooking/tba'; });
+            $r.find('[data-act="grb"]').toggleClass('on', !!window.HKTBAON).on('click', function () { if (window.HKTBAON) { window.HKTBAADD = null; window.HKTBAON = false; $('#hk-tba-bar').remove(); $(this).removeClass('on'); return; } window.HKTBAADD = null; window.HKTBAMODE = Date.now(); self.tbaBar(); /* HKGR309: start here, no trip to the list and back */ });
             $r.find('[data-act="clear"]').on('click', function () { self.q = self.q0(); self.draw(); });
             $r.find('[data-act="past"]').on('change', function () { self.showPast = $(this).is(':checked'); self.draw(); });
             $r.find('.sd').on('click', function () { self.details($(this).data('k')); });
