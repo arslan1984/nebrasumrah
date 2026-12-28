@@ -210,7 +210,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 self.confirm('Cancel this reservation and give its seats back?', function () {
                     Espo.Ui.notify('Cancelling...');
                     Espo.Ajax.postRequest('AgentPortal/CancelBooking', {scope: 'CPackageBooking', id: b.id}).then(function () {
-                        window.HKPK = null; Espo.Ui.notify(false); Espo.Ui.success('Reservation cancelled. The seats are back on sale.'); window.location.hash = '#CPackageBooking';
+                        window.HKPK = null; Espo.Ui.notify(false); Espo.Ui.success('Reservation cancelled. The seats are back on sale.'); window.location.hash = /\/portal(\/|$)/.test(window.location.pathname) ? '#CPackageBooking/res/st=cancelled' : '#CPackageBooking'; /* HKGS316 */
                     }, function () { Espo.Ui.notify(false); });
                 });
             });
@@ -222,3 +222,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 });
 
 /* HKSVG291 */
+
+/* HKGS316 */
