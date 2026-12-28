@@ -283,7 +283,7 @@
     /* HKGR307: the TBA Groups menu item is now called Group Reservation */
     /* HKTBA272: a "TBA Groups" menu item just before Package Bookings, for everybody who has Package Bookings (works for every kind of menu) */
     function addTba() {
-        if (document.hidden) { return; }
+        if (document.hidden || true) { return; } /* HKGR314: no separate Group Reservation menu item: group reservations are inside Reservation and Booking */
         var on = /^#CPackageBooking\/(tba|tbaPick)\b/.test(location.hash);
         document.querySelectorAll('#navbar a[href="#CPackageBooking"], .navbar a[href="#CPackageBooking"], .popover a[href="#CPackageBooking"], .dropdown-menu a[href="#CPackageBooking"]').forEach(function (a) {
             var li = a.closest('li') || a.parentElement; if (!li || !li.parentElement) { return; }
