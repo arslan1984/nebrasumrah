@@ -363,4 +363,14 @@
     }
     setInterval(hidePB, 1000);
     window.addEventListener('hashchange', function () { setTimeout(hidePB, 100); });
+    /* HKGB308: agents (portal) do not use the old "Group Bookings" list, so its menu item is hidden for them. Office and admin keep it. */
+    function hideGB() {
+        if (!/\/portal(\/|$)/.test(location.pathname)) { return; }
+        if (!document.getElementById('hk-gb-off-css')) { var st = document.createElement('style'); st.id = 'hk-gb-off-css'; st.textContent = '.hk-gb-off{display:none!important}'; document.head.appendChild(st); }
+        document.querySelectorAll('#navbar a[href="#CGroupBooking"], .navbar a[href="#CGroupBooking"], .popover a[href="#CGroupBooking"], .dropdown-menu a[href="#CGroupBooking"]').forEach(function (a) {
+            var li = a.closest('li') || a.parentElement; if (li) { li.classList.add('hk-gb-off'); }
+        });
+    }
+    setInterval(hideGB, 1000);
+    window.addEventListener('hashchange', function () { setTimeout(hideGB, 100); });
 }());
