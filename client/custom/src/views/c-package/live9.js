@@ -538,9 +538,9 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 return window.html2canvas($c[0], {scale: 1.4, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1400, windowHeight: $c[0].scrollHeight, height: $c[0].scrollHeight});
             }).then(function (cv) {
                 $c.remove();
-                var pdf = new window.jspdf.jsPDF({orientation: 'l', unit: 'mm', format: 'a4'}), W = 297, H = 210, ih = cv.height * W / cv.width, img = cv.toDataURL('image/jpeg', 0.85), y = 0;
+                var W = 297, ih = cv.height * W / cv.width, img = cv.toDataURL('image/jpeg', 0.88); /* HKTBA301: one page as big as the picture, so the package is read at full width */
+                var pdf = new window.jspdf.jsPDF({orientation: ih > W ? 'p' : 'l', unit: 'mm', format: [Math.min(W, ih), Math.max(W, ih)]});
                 pdf.addImage(img, 'JPEG', 0, 0, W, ih);
-                while (ih - y > H + 1) { y += H; pdf.addPage(); pdf.addImage(img, 'JPEG', 0, -y, W, ih); }
                 var u8 = new Uint8Array(pdf.output('arraybuffer')), s = '', i;
                 for (i = 0; i < u8.length; i += 8192) { s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); }
                 window.HKTBASNAP = {pkg: pid, room: rm, data: 'data:application/pdf;base64,' + btoa(s), t: Date.now()};
@@ -750,3 +750,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKTBA288 */
 
 /* HKSVG291 */
+
+/* HKTBA301 */

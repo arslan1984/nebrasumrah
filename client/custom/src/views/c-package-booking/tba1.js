@@ -14,7 +14,7 @@ define('custom:views/c-package-booking/tba1', ['view'], function (Dep) {
             $(document).off('keydown.hkpdf').on('keydown.hkpdf', function (ev) { if (ev.key === 'Escape') { close(); } }); $(window).one('hashchange', close);
             fetch(url, {credentials: 'same-origin'}).then(function (r) { if (!r.ok) { throw new Error('x'); } return r.blob(); }).then(function (b) {
                 blobUrl = URL.createObjectURL(new Blob([b], {type: 'application/pdf'}));
-                $v.find('[data-b]').empty().css('display', 'block').append($('<iframe>').attr('src', blobUrl).css({width: '100%', height: '100%', border: 0}));
+                $v.find('[data-b]').empty().css('display', 'block').append($('<iframe>').attr('src', blobUrl + '#view=FitH').css({width: '100%', height: '100%', border: 0}));
             }).catch(function () { $v.find('[data-b]').text('The package cannot be shown here. Use Download PDF.'); });
         };
     }
@@ -63,3 +63,5 @@ define('custom:views/c-package-booking/tba1', ['view'], function (Dep) {
 /* HKTBA294 */
 
 /* HKTBA296 */
+
+/* HKTBA301 */
