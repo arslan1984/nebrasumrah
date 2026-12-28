@@ -1,5 +1,5 @@
 define('custom:views/c-package-booking/hklist1', ['view'], function (Dep) {
-    /* HKRB305 HKRB303 HKRB302: Reservation (On Hold, Confirmed, Cancelled, All) and Booking (Pending, Approved, Rejected, All): one list for everybody, each user sees only the records the CRM already lets them see (a sub admin sees the agents' too) */
+    /* HKRB306 HKRB305 HKRB303 HKRB302: Reservation (On Hold, Confirmed, Cancelled, All) and Booking (Pending, Approved, Rejected, All): one list for everybody, each user sees only the records the CRM already lets them see (a sub admin sees the agents' too) */
     var e = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
     var DEF = {
         res: {title: 'Reservation', def: 'hold', tabs: [['hold', 'On Hold'], ['confirmed', 'Confirmed'], ['cancelled', 'Cancelled'], ['all', 'All']]},
@@ -36,17 +36,28 @@ define('custom:views/c-package-booking/hklist1', ['view'], function (Dep) {
             };
             page(0);
         },
-        pk: function (done) { /* HKRB305: package text (route, date, airline) like the old Package Bookings list */
-            var me = this; if (this.pkm) { return done(); }
-            Espo.Ajax.getRequest('CPackage', {maxSize: 200, orderBy: 'departureDate', order: 'desc'}).then(function (r) {
-                me.pkm = {}; (r.list || []).forEach(function (p) { me.pkm[p.id] = p; }); done();
-            }, function () { me.pkm = {}; done(); });
+        pk: function (done) { /* HKRB306: package text (sector, date, airline) read only for the packages of the listed records, like the old Package Bookings list */
+            var me = this, MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            me.pkm = me.pkm || {}; var need = {}, ids = [];
+            (me.rows || []).forEach(function (b) { if (b.packageId && !(b.packageId in me.pkm) && !need[b.packageId]) { need[b.packageId] = 1; ids.push(b.packageId); } });
+            if (!ids.length) { return done(); }
+            var left = Math.ceil(ids.length / 100), fin = function () { if (--left <= 0) { done(); } };
+            for (var o = 0; o < ids.length; o += 100) {
+                (function (part) {
+                    Espo.Ajax.getRequest('CPackage', {select: 'route,departureDate,airlineName,groupType,outbound,inbound', maxSize: 200, where: [{type: 'in', attribute: 'id', value: part}]}).then(function (r) {
+                        (r.list || []).forEach(function (p) {
+                            var legs = [], codes = [];
+                            ['outbound', 'inbound'].forEach(function (k) { if (k === 'inbound' && p.groupType !== 'Return/Two way') { return; } try { legs = legs.concat(JSON.parse(p[k] || '[]') || []); } catch (x) {} });
+                            legs.forEach(function (l, n) { if (n === 0 && l.depCode) { codes.push(l.depCode); } if (l.destCode && codes[codes.length - 1] !== l.destCode) { codes.push(l.destCode); } });
+                            var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.departureDate || ''), d = m ? parseInt(m[3], 10) + ' ' + MON[parseInt(m[2], 10) - 1] + ' ' + m[1] : '';
+                            me.pkm[p.id] = [codes.length > 1 ? codes.join('-') : (p.route || ''), d, p.airlineName].filter(function (x) { return x; }).join(' \u00b7 ');
+                        });
+                        part.forEach(function (x) { if (!(x in me.pkm)) { me.pkm[x] = ''; } }); fin();
+                    }, function () { part.forEach(function (x) { me.pkm[x] = ''; }); fin(); });
+                }(ids.slice(o, o + 100)));
+            }
         },
-        plabel: function (b) {
-            var p = (this.pkm || {})[b.packageId]; if (!p) { return b.packageName || ''; }
-            var d = p.departureDate ? new Date(p.departureDate + 'T00:00:00Z').toLocaleString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}) : '';
-            return [p.route || p.name, d, p.airline].filter(function (x) { return x; }).join(' \u00b7 ');
-        },
+        plabel: function (b) { return (this.pkm || {})[b.packageId] || b.packageName || ''; },
         css: function () {
             if ($('#hk-rb-css').length) { return; }
             $('head').append('<style id="hk-rb-css">.hk-rb{color:#0b2a5b}.hk-rb h4{margin:10px 0 8px;font-weight:700;font-size:19px;display:flex;align-items:center;gap:10px}.hk-rb h4:before{content:"";width:5px;height:22px;border-radius:3px;background:linear-gradient(#f3d98b,#b8862d)}.hk-rb .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.hk-rb .tab{border:1px solid #d9b25f;border-radius:20px;padding:6px 16px;font-weight:700;font-size:13px;cursor:pointer;background:#fff;color:#0b2a5b}.hk-rb .tab b{margin-left:6px;color:#b8862d}.hk-rb .tab.on{background:#0b2a5b;color:#f3d98b}.hk-rb .tab.on b{color:#fff}.hk-rb input{border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-size:13px;min-width:220px;text-transform:uppercase}.hk-rb .srt{border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;background:#fff}.hk-rb table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 6px}.hk-rb th{background:#0b2a5b;color:#f3d98b;font-size:12px;padding:9px 12px;text-align:left;font-weight:700}.hk-rb th:first-child{border-radius:8px 0 0 8px}.hk-rb th:last-child{border-radius:0 8px 8px 0}.hk-rb td{overflow:hidden;text-overflow:ellipsis;vertical-align:middle;background:#fff;padding:10px 12px;font-size:13px;border-top:1px solid #efe3c4;border-bottom:1px solid #efe3c4}.hk-rb td:first-child{border-left:1px solid #efe3c4;border-radius:8px 0 0 8px;font-weight:700}.hk-rb td:last-child{border-right:1px solid #efe3c4;border-radius:0 8px 8px 0}.hk-rb tr.r{cursor:pointer}.hk-rb tr.r:hover td{background:#fff8e6}</style>');
