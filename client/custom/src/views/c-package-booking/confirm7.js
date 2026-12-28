@@ -45,6 +45,18 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
         };
     }
     $(document).off('click.hkv').on('click.hkv', '[data-viewpdf]', function () { window.HKVIEWPDF($(this).attr('data-viewpdf'), $(this).attr('data-title')); }); /* HKTBA296 */
+    /* HKTBA297: the package shows as a small preview box, like the passport scan */
+    window.HKPVC = window.HKPVC || {};
+    if (!window.HKPVT) {
+        window.HKPVT = setInterval(function () {
+            $('[data-pvtile]:not([data-pvok])').each(function () {
+                var $t = $(this), id = $t.attr('data-pvtile'), put = function (u) { $t.find('[data-pvt]').replaceWith($('<iframe>').attr('src', u + '#toolbar=0&navpanes=0&scrollbar=0&view=FitH').css({width: '100%', height: '100%', border: 0, pointerEvents: 'none', background: '#fff'})); };
+                $t.attr('data-pvok', '1');
+                if (window.HKPVC[id]) { put(window.HKPVC[id]); return; }
+                fetch('?entryPoint=download&id=' + encodeURIComponent(id), {credentials: 'same-origin'}).then(function (r) { if (!r.ok) { throw new Error('x'); } return r.blob(); }).then(function (b) { window.HKPVC[id] = URL.createObjectURL(new Blob([b], {type: 'application/pdf'})); put(window.HKPVC[id]); }).catch(function () { $t.find('[data-pvt]').text('Click to open the package'); });
+            });
+        }, 400);
+    }
     return Dep.extend({
 
         templateContent: '<div class="hk-bk"></div>',
@@ -117,7 +129,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
             var cell = function (l, v, c) { return '<div style="background:linear-gradient(135deg,#0b2a5b,#16438c);border-bottom:3px solid #d9b25f;border-radius:10px;padding:8px 14px;color:#fff"><small style="display:block;color:#f3d98b;font-size:11px;letter-spacing:.5px">' + l + '</small><b class="' + (c || '') + '" style="font-size:15px">' + v + '</b></div>'; };
             return '<div style="margin:8px 0 12px">' + '<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1.6fr;gap:8px">' + cell(closed ? 'STATUS' : 'HOLD ENDS', this.tcd(), 'hk-tba-cd') + cell('SEATS HELD', held) + cell('PASSENGERS ADDED', got) + cell('STILL FREE', closed ? 0 : held - got) + cell('DEADLINE', this.tdate(b.tbaDeadline)) + '</div>' +
                 '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-weight:700;color:#7a5200">' + (closed ? 'The deadline has passed. Unused seats were released. Confirm the passengers below.' : 'TBA GROUP ' + (b.tbaNo ? 'NO. ' + e(b.tbaNo) + ' &middot; ' : '') + e(b.tbaName || '') + ' (' + e(b.agentName || '') + '): add passengers with their passports. A seat without a passenger is released at the deadline.') + '</span>' +
-                (/* HKTBA275 */ (b.tbaProofId || b.tbaPdf) ? '<button type="button" class="bg" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package held &middot; UR# ' + e(b.name) + '" style="display:inline-block;cursor:pointer"><i class="fas fa-eye"></i> View package</button> <a class="bg" style="text-decoration:none;display:inline-block" href="?entryPoint=download&id=' + e(b.tbaProofId || b.tbaPdf) + '" target="_blank"><i class="fas fa-download"></i> UR-' + e(b.name) + '-PACKAGE.pdf</a>' : '') + '</div><div class="hk-tba-lines">' + this.linesHtml() + '</div></div>';
+                (/* HKTBA275 */ (b.tbaProofId || b.tbaPdf) ? '<div data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-pvtile="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package held &middot; UR# ' + e(b.name) + '" title="Click to open the package" style="position:relative;width:260px;height:150px;border:1px dashed #d9b25f;border-radius:14px;background:#fbf9f3;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-size:12px"><span data-pvt>Loading the package...</span><span style="position:absolute;left:0;right:0;bottom:0;background:rgba(11,42,91,.88);color:#f3d98b;font:700 11px Arial,sans-serif;padding:4px 8px;text-align:center"><i class="fas fa-eye"></i> PACKAGE &middot; UR-' + e(b.name) + ' &middot; click to open</span></div>' : '') + '</div><div class="hk-tba-lines">' + this.linesHtml() + '</div></div>';
         },
         linesHtml: function () { /* HKTBA292 */
             var L = this._lines, e = this.esc, cur = this.bk && this.bk.id; if (!L) { return ''; }
@@ -461,3 +473,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKTBA294 */
 
 /* HKTBA296 */
+
+/* HKTBA297 */
