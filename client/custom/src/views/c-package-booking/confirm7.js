@@ -307,6 +307,7 @@ var rows = this.pax.map(function (p, i) {
                 '<input type="file" accept="image/*" multiple data-fileall style="display:none">' +
                 '<div class="ft"><div class="rv-s">' + this.pax.length + ' passenger(s) reserved &middot; <b>' + this.pax.filter(function (x) { return x.passport; }).length + ' of ' + this.pax.length + ' passports added</b>. <small style="color:#64748b">Reserved total ' + self.money(this.reservedTotal) + '</small></div><div class="tot">Total: ' + self.money(self.total()) + '</div><div style="display:flex;gap:8px">' + (this.corr() ? '' : '<button class="bg" data-act="save">Save and send passport later</button>') + '<button class="bt" data-act="reserve">' + (this.corr() ? 'Resubmit for review' : 'Submit for confirmation') + '</button></div></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
+            require(['custom:hk-grlock'], function (L) { L.mark($r, self.bk); }); /* HKGR318 */
             (function () { /* HKSTK249: the header cards stay just under the fixed top bar */
                 var bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } });
                 var $s = $r.find('.sum').css({position: 'sticky', zIndex: 30, background: bg, padding: '6px 0 6px', margin: '0 0 6px'});
@@ -518,3 +519,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKGS316 */
 
 /* HKGS317 */
+
+/* HKGR318 */

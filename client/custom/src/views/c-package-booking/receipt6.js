@@ -192,6 +192,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var canCancel = isUR && !expired && b.status === 'On Hold' && usr && usr.isPortal();
             var tabs = '<div class="tb" id="hk-rc-hide"><span class="sp"></span>' + (canCancel ? '<button class="pb" data-act="cancel" style="margin-right:8px;background:#fff;color:#8a1c1c;border:1px solid #8a1c1c"><i class="fas fa-times-circle"></i> Cancel Reservation</button>' : '') + (canConf ? '<button class="pb" data-act="confirm" style="margin-right:8px;background:#0b2a5b;color:#f3d98b"><i class="fas fa-check-circle"></i> Confirm Reservation</button>' : '') + '<button class="pb" data-act="print"><i class="fas fa-print"></i> Print / Save PDF</button></div>';
             var $r = this.$el.find('.hk-rcw').html(tabs + card);
+            require(['custom:hk-grlock'], function (L) { L.mark($r, b, {before: '.hk-rc', footer: st === 'final'}); }); /* HKGR318 */
             $r.find('.nope').on('click', function () { if ($(this).hasClass('off')) { Espo.Ui.warning('The final ticket is available after the booking is confirmed.'); return; } self.stage = $(this).data('s'); self.draw(); });
             /* HKRC150: browser print (Ctrl+P / menu) prints a clean copy of the receipt, not the whole portal page */
             if (!window.hkRcPrintOn) {
@@ -224,3 +225,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKSVG291 */
 
 /* HKGS316 */
+
+/* HKGR318 */
