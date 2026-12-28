@@ -214,11 +214,11 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 '<div class="ht"><div><img alt="" src="' + LGK + '"><span><small>MAKKAH' + (mkN ? ' &middot; ' + mkN + ' NIGHTS' : '') + '</small>' + hn(g.makkahHotel, g.makkahDistance) + '</span></div><div><img alt="" src="' + LGM + '"><span><small>MADINAH' + (mdN ? ' &middot; ' + mdN + ' NIGHTS' : '') + '</small>' + hn(g.madinahHotel, g.madinahDistance) + '</span></div></div>' +
                 '<div class="fl">' + sector + '</div>' +
                 (this.locked ? '' : '<h4>Agent</h4><div class="card"><label>Travel Agent</label>' + agentBox + '</div>') +
-                (this.tba ? '<h4>Group</h4><div class="card">' + '<label>Group Name / Reference</label><input data-tbaname="1" readonly maxlength="60" style="text-transform:uppercase;background:#faf6e8;color:#0b2a5b;font-weight:700;cursor:default" value="' + e(this.tbaName = this._tbaPre ? this.tbaName : this.tbaAuto()) + '"><div style="margin-top:10px;background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:8px 12px;font-weight:600;color:#7a5200">Passport is required for every passenger you add. The seats keep the rates of today. A PDF of this package and its rates is attached to the group as proof. Seats without a passenger are released at the deadline.</div></div>' : '') +
+                (this.tba ? '<h4>Group</h4><div class="card">' + '<label>Group Name / Reference</label><input data-tbaname="1" readonly maxlength="60" style="text-transform:uppercase;background:#faf6e8;color:#0b2a5b;font-weight:700;cursor:default" value="' + e(this.tbaName = this._tbaPre ? this.tbaName : this.tbaAuto()) + '"><div style="margin-top:10px;background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:8px 12px;font-weight:600;color:#7a5200">Only seats are held now. A PDF of this package with every room rate is saved as proof, and these rates stay the same for the whole group. Seats not booked by the deadline are released.</div></div>' : '') +
                 '<h4>Passengers</h4><div class="card">' + rows +
                 '<div class="ft"><div class="rv-s">Seats needed <b>' + this.pax.length + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>)</div><!-- HKSEAT237 --><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt" data-act="reserve">' + (this.tba ? 'Hold Seats' : 'Reserve') + '</button></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
-            if (this.tba) { $r.find('.rv-s').html('Seats held <b>' + this.pax.length + '</b> &nbsp;(' + e(this.tbaSum()) + ')'); }
+            if (this.tba) { $r.find('.rv-s').html('Seats held <b>' + this.pax.length + '</b> &nbsp;(' + e(this.tbaSum()) + ')'); $r.find('.tot').hide(); $r.find('.sum .big').text('ALL ROOM TYPES').closest('div').find('small').first().text('Rates'); } /* HKGS316: no price for a seats-only hold */
             if (this.gr) { $r.find('h4').first().after('<div style="background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;margin:0 0 10px;font-weight:700;color:#7a5200">BOOKING FROM HOLD UR# ' + e(this.gr.name) + ' &middot; ' + (parseInt(this.avail, 10) || 0) + ' seats still held &middot; the rates held on the day</div>'); } /* HKGS315 */
             (function () { /* HKSTK247: the cards stay just under the fixed top bar, wherever it ends */
                 var bg = 'rgb(243,234,211)'; $r.parents().each(function () { var c = $(this).css('background-color'); if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) { bg = c; return false; } });
@@ -421,3 +421,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKSVG291 */
 
 /* HKGS315 */
+
+/* HKGS316 */

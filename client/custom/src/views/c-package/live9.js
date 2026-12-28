@@ -622,7 +622,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                         var n = need(), p = placed(), h;
                         if (st.step === 1) {
                             h = '<h3>How many seats to hold?</h3><p style="margin:0 0 8px">Seats only. Rooms and beds are chosen later, when the passports are in.</p>' +
-                                row('ADULTS', '12 years and above', stp('p', 'adult', st.adult)) + row('CHILDREN', '2 to 11 years' + (st.childWith + st.childWo ? ' \u00b7 ' + st.childWith + ' with bed, ' + st.childWo + ' without bed' : ''), stp('p', 'child', st.childWith + st.childWo)) + row('INFANTS', 'under 2 years, no bed', stp('p', 'infant', st.infant)) +
+                                row('ADULTS', '12 years and above', stp('p', 'adult', st.adult)) + row('CHILDREN', '2 to 11 years' + '', stp('p', 'child', st.childWith + st.childWo)) + row('INFANTS', 'under 2 years, no bed', stp('p', 'infant', st.infant)) +
                                 box('Seats to hold: ' + tot() + (tot() > 0 && st.adult < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '')) + /* HKGS315 */
                                 '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-go' + (tot() > 0 && st.adult >= 1 && (!cap || tot() <= cap) ? '' : ' disabled') + '>Hold seats</button></div>';
                         } else {
@@ -804,3 +804,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKTBA301 */
 
 /* HKGS315 */
+
+/* HKGS316 */
