@@ -19,6 +19,13 @@ class Prepare implements BeforeSave
     public function beforeSave(Entity $e, SaveOptions $o): void
     {
         if (!$e->isNew()) {
+            /* HKTBA292: more beds on the same TBA reservation (UR), from the controller only */
+            if ($o->get('tbaAdd')) {
+                $this->tbaAdd($e);
+
+                return;
+            }
+
             /* HKFLOW154: the agent's Confirm Reservation (UR -> UB) and Save details, both from the controller only */
             if ($o->get('confirmReservation')) {
                 $this->confirmReservation($e);
@@ -129,6 +136,29 @@ class Prepare implements BeforeSave
 
         /* HKTBA271: a TBA group keeps the rates of the day the seats were held, and an agent can hold only so many seats */
         if ($e->get('tba')) {
+            /* HKTBA292: another hotel or package added to a UR is a line of it: same group, same agent */
+            $lineOf = trim((string) $e->get('tbaLineOf'));
+            $par = null;
+
+            if ($lineOf !== '') {
+                $par = $this->em->getEntityById('CPackageBooking', $lineOf);
+
+                if (!$par || !$par->get('tba') || $par->get('stage') !== 'UR' || $par->get('status') !== 'On Hold' || $par->get('agentId') !== $e->get('agentId')) {
+                    throw new BadRequest('The reservation you add to is not open any more.');
+                }
+
+                $e->set('tbaLineOf', $par->get('tbaLineOf') ?: $par->getId());
+                $e->set('tbaName', $par->get('tbaName'));
+
+                if ($par->get('packageId') === $e->get('packageId')) {
+                    $pr = json_decode((string) $par->get('tbaRates'), true);
+
+                    if (is_array($pr) && $pr) {
+                        $min = $pr;
+                    }
+                }
+            }
+
             $this->tbaGuard($e, count($pax));
             $e->set('tbaRates', json_encode($min));
             $e->set('tbaName', strtoupper(trim((string) $e->get('tbaName'))));
@@ -161,6 +191,18 @@ class Prepare implements BeforeSave
         }
 
         $e->set('name', (string) ($max + 1));
+
+        if (isset($par) && $par) {
+            $base = explode('-', (string) $par->get('name'))[0];
+            $top = 1;
+
+            foreach ($this->em->getRDBRepository('CPackageBooking')->select(['name'])->where(['name*' => $base . '-%'])->find() as $ln) {
+                $x = explode('-', (string) $ln->get('name'));
+                $top = max($top, (int) ($x[1] ?? 1));
+            }
+
+            $e->set('name', $base . '-' . ($top + 1));
+        }
 
         $legs = json_decode((string) $pkg->get('outbound'), true);
         $leg = is_array($legs) && $legs ? $legs[0] : [];
@@ -208,6 +250,84 @@ class Prepare implements BeforeSave
             $e->set('tbaClosed', false);
             $e->set('holdExpiry', gmdate('Y-m-d H:i:s', $dep !== null ? min($end, $dep) : $end));
         }
+    }
+
+    /** HKTBA292: more beds on the same UR at the held rates; the totals are priced again for every passenger, so the account gets the right amount at the UB */
+    private function tbaAdd(Entity $e): void
+    {
+        if (!$e->get('tba')) {
+            throw new BadRequest('Only a TBA reservation can take more beds here.');
+        }
+
+        $this->ownerCheck($e);
+        $old = json_decode((string) $e->getFetched('passengers'), true);
+        $new = json_decode((string) $e->get('passengers'), true);
+        $old = is_array($old) ? array_values(array_filter($old, fn($p) => is_array($p))) : [];
+        $new = is_array($new) ? array_values(array_filter($new, fn($p) => is_array($p))) : [];
+
+        if (count($new) <= count($old)) {
+            throw new BadRequest('Add at least one bed.');
+        }
+
+        $pkg = $e->get('packageId') ? $this->em->getEntityById('CPackage', $e->get('packageId')) : null;
+
+        if (!$pkg || $pkg->get('status') !== 'Opened') {
+            throw new BadRequest('Seats are not open for this package.');
+        }
+
+        $rooms = ['Sharing', 'Quad', 'Triple', 'Double'];
+        $pax = $old;
+
+        foreach (array_slice($new, count($old)) as $p) {
+            $t = in_array($p['type'] ?? '', ['Adult', 'Child', 'Infant'], true) ? $p['type'] : 'Adult';
+            $q = ['type' => $t, 'room' => in_array($p['room'] ?? '', $rooms, true) ? $p['room'] : 'Sharing', 'reserved' => true];
+
+            if ($q['room'] === 'Sharing' && in_array($p['sharing'] ?? '', ['Gender', 'Family'], true)) {
+                $q['sharing'] = $p['sharing'];
+            }
+
+            if ($t === 'Child' && in_array($p['childBed'] ?? '', ['With', 'Without'], true)) {
+                $q['childBed'] = $p['childBed'];
+            }
+
+            $pax[] = $q;
+        }
+
+        if (count($pax) > 60) {
+            throw new BadRequest('A reservation can hold up to 60 passengers.');
+        }
+
+        $cap = ['Double' => 2, 'Triple' => 3, 'Quad' => 4];
+        $beds = [];
+
+        foreach ($pax as $q) {
+            if (($q['type'] ?? '') !== 'Infant') {
+                $beds[$q['room']] = ($beds[$q['room']] ?? 0) + 1;
+            }
+        }
+
+        foreach ($cap as $room => $size) {
+            $n = $beds[$room] ?? 0;
+
+            if ($n > 0 && $n % $size !== 0) {
+                throw new BadRequest($room . ' rooms hold ' . $size . ' people: you have ' . $n . '. Add ' . ($size - ($n % $size)) . ' more or choose another room type.');
+            }
+        }
+
+        $this->tbaGuard($e, count($pax) - count($old));
+        $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, (string) $e->getId());
+
+        if (count($pax) > $avail) {
+            throw new BadRequest('Only ' . max($avail, 0) . ' seat(s) available.');
+        }
+
+        [$pax, $total, $totalPkr, $totalSar, $anyOwn, $roe] = $this->priceLoop($pkg, $pax, $this->ratesFor($e, $pkg), $rooms, false);
+
+        $e->set('roe', $roe > 0 ? $roe : null);
+        $e->set(['totalPkr' => round($totalPkr, 2), 'totalSar' => round($totalSar, 2)]);
+        $e->set('passengers', json_encode($pax));
+        $e->set('seats', count($pax));
+        $e->set('totalAmount', $total);
     }
 
     /** HKTBA271: the group needs a name and an agent cannot hold more than the allowed seats at once */

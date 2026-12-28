@@ -129,6 +129,20 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return ['id' => $e->getId(), 'name' => $e->get('name'), 'stage' => $e->get('stage'), 'flowStatus' => $e->get('flowStatus'), 'totalAmount' => $e->get('totalAmount')];
     }
 
+    /** HKTBA292: POST CPackageBooking/action/tbaAddBeds {id, passengers} : more beds on the same UR, at the held rates */
+    public function postActionTbaAddBeds(Request $request, Response $response): array
+    {
+        $d = $request->getParsedBody();
+        $e = $this->mine((string) ($d->id ?? ''));
+        $add = json_decode((string) ($d->passengers ?? '[]'), true);
+        $old = json_decode((string) $e->get('passengers'), true);
+        $old = is_array($old) ? array_values($old) : [];
+        $e->set('passengers', json_encode(array_merge($old, is_array($add) ? array_values($add) : [])));
+        $this->entityManager->saveEntity($e, ['tbaAdd' => true]);
+
+        return ['id' => $e->getId(), 'name' => $e->get('name'), 'seats' => $e->get('seats'), 'totalPkr' => $e->get('totalPkr'), 'totalSar' => $e->get('totalSar')];
+    }
+
     /** HKFLOW154: POST CPackageBooking/action/saveDetails {id, passengers} : keeps the details typed so far, the reservation stays a UR */
     public function postActionSaveDetails(Request $request, Response $response): array
     {

@@ -26,7 +26,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
         templateContent: '<div class="hk-bk"></div>',
 
         setup: function () {
-            this.gid = this.options.id; this.tba = String(this.options.tba || '') === '1'; this.tbaName = ''; /* HKTBA271 */
+            this.gid = this.options.id; this.tba = String(this.options.tba || '') === '1'; this.tbaName = (window.HKTBAADD && window.HKTBAADD.mode === 'line' && Date.now() - window.HKTBAADD.t < 3600000 ? window.HKTBAADD.group : '') || ''; /* HKTBA271 */
             this.kids = []; /* HKKID267 */ this.n = {Adult: {M: 0, F: 0}, Child: {M: 0, F: 0}, Infant: {M: 0, F: 0}}; this.room = 'Quad'; try { var hr = window.HKROOM; window.HKROOM = null; if (hr && String(hr.id) === String(this.gid) && Date.now() - hr.t < 60000 && /^(Sharing|Quad|Triple|Double|Quint)$/.test(hr.room)) { this.room = hr.room; } } catch (e) {} this.pax = [];
             this.agentId = ''; this.locked = false; this.method = 'Cash'; this.share = ''; this.askedShare = false; this.mk(); /* HKSHARE238 */
         },
@@ -316,10 +316,10 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var self = this, S = this.tbaSel;
             if (!S) { var w = window.HKTBALINES; if (w && String(w.pkg) === String(this.gid) && Date.now() - w.t < 3600000) { S = this.tbaSel = w; } }
             if (!S) { S = this.tbaSel = {rooms: {Quad: 1}, child: 0, infant: 0}; setTimeout(function () { window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; }, 0); }
-            var beds = [], pax = [], i;
+            var beds = [], pax = [], i, si = 0; /* HKTBA292 */
             ['Sharing', 'Quad', 'Triple', 'Double'].forEach(function (r) { for (i = 0; i < (S.rooms[r] || 0) * self.tbaSize[r]; i++) { beds.push(r); } });
             var ch = Math.min(S.childWith || S.child || 0, beds.length); /* HKTBA285: children with a bed sit in a room (adult price); children without a bed and infants take a seat but no bed */
-            beds.forEach(function (r, ix) { var kid = ix >= beds.length - ch; pax.push({type: kid ? 'Child' : 'Adult', room: r, sex: '', sharing: r === 'Sharing' ? (S.share || '') : '', childBed: kid ? 'With' : ''}); });
+            beds.forEach(function (r, ix) { var kid = ix >= beds.length - ch; pax.push({type: kid ? 'Child' : 'Adult', room: r, sex: '', sharing: r === 'Sharing' ? ((S.shares || [])[si++] || S.share || '') : '', childBed: kid ? 'With' : ''}); });
             for (i = 0; i < (S.childWo || 0); i++) { pax.push({type: 'Child', room: 'Sharing', sex: '', sharing: '', childBed: 'Without'}); }
             for (i = 0; i < (S.infant || 0); i++) { pax.push({type: 'Infant', room: 'Sharing', sex: '', sharing: '', childBed: ''}); }
             this.pax = pax; this.room = beds[0] || this.room;
@@ -373,14 +373,17 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             Espo.Ui.notify('Reserving...');
             Espo.Ajax.postRequest('CPackageBooking', {
                 agentId: this.agentId, agentName: agent ? agent.name : '', packageId: this.gid, packageName: this.group.name,
-                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length, tba: this.tba, tbaName: this.tbaName || '', tbaProofId: (this._pf && this._pf.trim()) ? this._pf : null,
+                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.pax.length, tba: this.tba, tbaName: this.tbaName || '', tbaLineOf: (this.tbaSel && this.tbaSel.line) || '', tbaProofId: (this._pf && this._pf.trim()) ? this._pf : null,
             }).then(function (b) {
                 Espo.Ui.notify(false);
                 window.HKPK = null; Espo.Ui.success('On hold. UR# ' + b.name);
                 self._pf = null; window.HKTBASNAP = null; window.HKTBASNAPP = null; var go = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id;
                 if (!self.tba) { window.location.hash = go; return; }
-                X.modal('<h3>Seats held</h3><p>UR# <b>' + b.name + '</b> is on hold with the package PDF attached. What next?</p><div class="hkp-act"><button class="hkp-g" data-more>Hold more seats<small style="display:block;font-weight:400">another hotel or package</small></button><button class="hkp-b" data-add>Add passengers</button></div>', function ($o, close) {
-                    $o.find('[data-more]').on('click', function () { close(); window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
+                var hld = self.tbaSel && self.tbaSel.line ? 'Added to the UR' : 'Beds held'; /* HKTBA292 */
+                X.modal('<h3>' + hld + '</h3><p>UR# <b>' + b.name + '</b> is on hold with the package PDF attached. What next?</p><div class="hkp-act" style="flex-direction:column;align-items:stretch"><button class="hkp-g" data-beds>Add more beds to this package<small style="display:block;font-weight:400">same hotel and package, same UR# ' + b.name + '</small></button><button class="hkp-g" data-line>Add a different hotel or package to this UR<small style="display:block;font-weight:400">added to the same UR as another line</small></button><button class="hkp-b" data-add>Add passengers</button></div>', function ($o, close) {
+                    var root = b.tbaLineOf || b.id;
+                    $o.find('[data-beds]').on('click', function () { close(); window.HKTBAADD = {id: b.id, name: b.name, pkg: self.gid, group: self.tbaName, mode: 'beds', t: Date.now()}; window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
+                    $o.find('[data-line]').on('click', function () { close(); window.HKTBAADD = {id: root, name: String(b.name).split('-')[0], pkg: self.gid, group: self.tbaName, mode: 'line', t: Date.now()}; window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
                     $o.find('[data-add]').on('click', function () { close(); window.location.hash = go; });
                 }); /* HKTBA284 */
             }, function (xhr) {
