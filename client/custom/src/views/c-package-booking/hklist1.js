@@ -1,5 +1,5 @@
 define('custom:views/c-package-booking/hklist1', ['view'], function (Dep) {
-    /* HKRB303 HKRB302: Reservation (On Hold, Confirmed, Cancelled, All) and Booking (Pending, Approved, Rejected, All): one list for everybody, each user sees only the records the CRM already lets them see (a sub admin sees the agents' too) */
+    /* HKRB305 HKRB303 HKRB302: Reservation (On Hold, Confirmed, Cancelled, All) and Booking (Pending, Approved, Rejected, All): one list for everybody, each user sees only the records the CRM already lets them see (a sub admin sees the agents' too) */
     var e = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
     var DEF = {
         res: {title: 'Reservation', def: 'hold', tabs: [['hold', 'On Hold'], ['confirmed', 'Confirmed'], ['cancelled', 'Cancelled'], ['all', 'All']]},
@@ -31,26 +31,38 @@ define('custom:views/c-package-booking/hklist1', ['view'], function (Dep) {
             var all = [], page = function (off) { /* HKRB303: the CRM gives at most 200 records at once, so the list is read in pages of 200 (up to 1000) */
                 Espo.Ajax.getRequest('CPackageBooking', {maxSize: 200, offset: off, orderBy: 'createdAt', order: 'desc'}).then(function (r) {
                     var l = r.list || []; all = all.concat(l);
-                    if (l.length >= 200 && all.length < 1000 && all.length < (r.total || 0)) { page(off + 200); } else { me.rows = all; me.draw(); }
+                    if (l.length >= 200 && all.length < 1000 && all.length < (r.total || 0)) { page(off + 200); } else { me.rows = all; me.pk(function () { me.draw(); }); }
                 }, function () { if (!quiet) { me.rows = all; me.draw(); } });
             };
             page(0);
         },
+        pk: function (done) { /* HKRB305: package text (route, date, airline) like the old Package Bookings list */
+            var me = this; if (this.pkm) { return done(); }
+            Espo.Ajax.getRequest('CPackage', {maxSize: 200, orderBy: 'departureDate', order: 'desc'}).then(function (r) {
+                me.pkm = {}; (r.list || []).forEach(function (p) { me.pkm[p.id] = p; }); done();
+            }, function () { me.pkm = {}; done(); });
+        },
+        plabel: function (b) {
+            var p = (this.pkm || {})[b.packageId]; if (!p) { return b.packageName || ''; }
+            var d = p.departureDate ? new Date(p.departureDate + 'T00:00:00Z').toLocaleString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}) : '';
+            return [p.route || p.name, d, p.airline].filter(function (x) { return x; }).join(' \u00b7 ');
+        },
         css: function () {
             if ($('#hk-rb-css').length) { return; }
-            $('head').append('<style id="hk-rb-css">.hk-rb{color:#0b2a5b}.hk-rb h4{margin:10px 0 8px;font-weight:700;font-size:19px;display:flex;align-items:center;gap:10px}.hk-rb h4:before{content:"";width:5px;height:22px;border-radius:3px;background:linear-gradient(#f3d98b,#b8862d)}.hk-rb .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.hk-rb .tab{border:1px solid #d9b25f;border-radius:20px;padding:6px 16px;font-weight:700;font-size:13px;cursor:pointer;background:#fff;color:#0b2a5b}.hk-rb .tab b{margin-left:6px;color:#b8862d}.hk-rb .tab.on{background:#0b2a5b;color:#f3d98b}.hk-rb .tab.on b{color:#fff}.hk-rb input{border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-size:13px;min-width:220px;text-transform:uppercase}.hk-rb .srt{border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;background:#fff}.hk-rb table{width:100%;border-collapse:separate;border-spacing:0 6px}.hk-rb th{background:#0b2a5b;color:#f3d98b;font-size:12px;padding:9px 12px;text-align:left;font-weight:700}.hk-rb th:first-child{border-radius:8px 0 0 8px}.hk-rb th:last-child{border-radius:0 8px 8px 0}.hk-rb td{background:#fff;padding:10px 12px;font-size:13px;border-top:1px solid #efe3c4;border-bottom:1px solid #efe3c4}.hk-rb td:first-child{border-left:1px solid #efe3c4;border-radius:8px 0 0 8px;font-weight:700}.hk-rb td:last-child{border-right:1px solid #efe3c4;border-radius:0 8px 8px 0}.hk-rb tr.r{cursor:pointer}.hk-rb tr.r:hover td{background:#fff8e6}</style>');
+            $('head').append('<style id="hk-rb-css">.hk-rb{color:#0b2a5b}.hk-rb h4{margin:10px 0 8px;font-weight:700;font-size:19px;display:flex;align-items:center;gap:10px}.hk-rb h4:before{content:"";width:5px;height:22px;border-radius:3px;background:linear-gradient(#f3d98b,#b8862d)}.hk-rb .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.hk-rb .tab{border:1px solid #d9b25f;border-radius:20px;padding:6px 16px;font-weight:700;font-size:13px;cursor:pointer;background:#fff;color:#0b2a5b}.hk-rb .tab b{margin-left:6px;color:#b8862d}.hk-rb .tab.on{background:#0b2a5b;color:#f3d98b}.hk-rb .tab.on b{color:#fff}.hk-rb input{border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-size:13px;min-width:220px;text-transform:uppercase}.hk-rb .srt{border:1px solid #d9b25f;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;background:#fff}.hk-rb table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 6px}.hk-rb th{background:#0b2a5b;color:#f3d98b;font-size:12px;padding:9px 12px;text-align:left;font-weight:700}.hk-rb th:first-child{border-radius:8px 0 0 8px}.hk-rb th:last-child{border-radius:0 8px 8px 0}.hk-rb td{overflow:hidden;text-overflow:ellipsis;vertical-align:middle;background:#fff;padding:10px 12px;font-size:13px;border-top:1px solid #efe3c4;border-bottom:1px solid #efe3c4}.hk-rb td:first-child{border-left:1px solid #efe3c4;border-radius:8px 0 0 8px;font-weight:700}.hk-rb td:last-child{border-right:1px solid #efe3c4;border-radius:0 8px 8px 0}.hk-rb tr.r{cursor:pointer}.hk-rb tr.r:hover td{background:#fff8e6}</style>');
         },
         draw: function () {
             var me = this, k = this.kind, D = DEF[k], all = (this.rows || []).filter(function (b) { return k === 'bk' ? b.stage !== 'UR' : true; });
             var n = {all: all.length}; D.tabs.forEach(function (t) { if (t[0] !== 'all') { n[t[0]] = all.filter(function (b) { return cls[k](b) === t[0]; }).length; } });
             var q = this.q.trim().toUpperCase();
-            var list = all.filter(function (b) { return (me.st === 'all' || cls[k](b) === me.st) && (!q || [b.name, b.agentName, b.packageName, b.tbaName].join(' ').toUpperCase().indexOf(q) > -1); });
+            var list = all.filter(function (b) { return (me.st === 'all' || cls[k](b) === me.st) && (!q || [b.name, b.agentName, me.plabel(b), b.tbaName].join(' ').toUpperCase().indexOf(q) > -1); });
             list.sort(function (a, b) { var x = String(a.createdAt || ''), y = String(b.createdAt || ''); return me.asc ? (x < y ? -1 : 1) : (x < y ? 1 : -1); });
             var h = '<h4>' + D.title + '</h4><div class="bar">' + D.tabs.map(function (t) { return '<span class="tab' + (t[0] === me.st ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '<b>' + (n[t[0]] || 0) + '</b></span>'; }).join('') + '<input placeholder="SEARCH NUMBER, AGENT, PACKAGE" value="' + e(this.q) + '" data-q><span class="srt" data-s>' + (this.asc ? 'Oldest first' : 'Newest first') + '</span></div>';
             var head = k === 'res' ? ['UR #', 'AGENT', 'GROUP', 'PACKAGE', 'SEATS', 'STATUS', 'CREATED'] : ['UB #', 'AGENT', 'PACKAGE', 'SEATS', 'TOTAL', 'STAGE', 'STATUS', 'CREATED'];
-            h += '<table><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + (list.length ? list.map(function (b) {
+            var W = k === 'res' ? [10, 12, 9, 29, 7, 14, 19] : [9, 11, 27, 6, 11, 6, 15, 15];
+            h += '<table><colgroup>' + W.map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + (list.length ? list.map(function (b) {
                 var c = cls[k](b), st = k === 'res' ? ({hold: chip('ON HOLD', '#fef3c7', '#b45309'), confirmed: chip('CONFIRMED', '#dcfce7', '#166534'), cancelled: chip('CANCELLED', '#fee2e2', '#991b1b')}[c] || '') : ({pending: chip('PENDING', '#fef3c7', '#b45309'), approved: chip('APPROVED', '#dcfce7', '#166534'), rejected: chip('REJECTED', '#fee2e2', '#991b1b'), cancelled: chip('CANCELLED', '#e5e7eb', '#374151')}[c] || '');
-                var row = k === 'res' ? [e(b.name), e(b.agentName || ''), e(b.tbaName || '-'), e(b.packageName || ''), e(b.seats), st, pdate(b.createdAt)] : [e(b.name), e(b.agentName || ''), e(b.packageName || ''), e(b.seats), 'PKR ' + Number(b.totalPkr || 0).toLocaleString('en-US', {maximumFractionDigits: 0}), e(b.stage), st + (b.flowStatus && c === 'pending' ? ' <small style="color:#64748b">' + e(b.flowStatus) + '</small>' : ''), pdate(b.createdAt)];
+                var row = k === 'res' ? [e(b.name), e(b.agentName || ''), e(b.tbaName || '-'), e(me.plabel(b)), e(b.seats), st, pdate(b.createdAt)] : [e(b.name), e(b.agentName || ''), e(me.plabel(b)), e(b.seats), 'PKR ' + Number(b.totalPkr || 0).toLocaleString('en-US', {maximumFractionDigits: 0}), e(b.stage), st + (b.flowStatus && c === 'pending' ? ' <small style="color:#64748b">' + e(b.flowStatus) + '</small>' : ''), pdate(b.createdAt)];
                 return '<tr class="r" data-id="' + e(b.id) + '" data-st="' + e(b.stage) + '">' + row.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>';
             }).join('') : '<tr><td colspan="' + head.length + '" style="text-align:center;padding:24px;color:#64748b;border-radius:8px">Nothing here yet.</td></tr>') + '</table>';
             this.$el.find('.hk-rb').html(h);
