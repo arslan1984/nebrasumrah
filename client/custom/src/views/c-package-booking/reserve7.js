@@ -251,6 +251,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             $r.find('[data-room]').on('change', function () { self.room = $(this).val(); if (self.room === 'Sharing' && !self.share) { self.askedShare = false; } self.mk(); self.draw(); });
             $r.find('[data-share]').on('change', function () { self.share = String($(this).val() || ''); self.mk(); self.draw(); });
             if (!this.tba && this.room === 'Sharing' && !this.share && !this.askedShare) { this.askedShare = true; setTimeout(function () { self.askShare(); }, 0); }
+            $r.find('[data-tl-seats]').on('click', function () { self.askSeats(); }); /* HKHO334 */
             $r.find('[data-tl-chg]').on('click', function () { window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
             $r.find('[data-tl-room]').on('change', function () { self.lines[+$(this).data('tl-room')].room = $(this).val(); self.mk(); self.draw(); });
             $r.find('[data-tl-n]').on('click', function () { var l = self.lines[+$(this).data('tl-n')]; l.rooms = Math.max(0, l.rooms + parseInt($(this).data('d'), 10)); self.mk(); self.draw(); });
@@ -364,13 +365,37 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var self = this, a = this.agentId; this._gn = this._gn || {}; if (!a || this._gn[a] !== undefined) { return; } this._gn[a] = 0;
             Espo.Ajax.getRequest('CPackageBooking', {maxSize: 1, orderBy: 'tbaNo', order: 'desc', select: 'tbaNo', where: [{type: 'isTrue', attribute: 'tba'}, {type: 'equals', attribute: 'agentId', value: a}]}).then(function (r) { var l = r.list || []; self._gn[a] = (l.length ? parseInt(l[0].tbaNo, 10) || 0 : 0) + 1; self.$el.find('.hk-gno').text(self._gn[a]); }, function () { self._gn[a] = 1; self.$el.find('.hk-gno').text(1); });
         },
+        /* HKHO334: the same pop-up as "How many seats to hold?" on the flights screen, opened here */
+        askSeats: function () {
+            var self = this, S = this.tbaSel || (this.tbaSel = {}), st = {adult: S.adult || 0, child: (S.childWith || 0) + (S.childWo || 0) + (S.child || 0), infant: S.infant || 0}, cap = parseInt(this.avail, 10) || 0;
+            if (X.css) { X.css(); }
+            var stp = function (key, v) { return '<button type="button" class="hkp-g" data-k="' + key + '" data-d="-1" style="min-width:34px">&minus;</button><b style="display:inline-block;min-width:34px;text-align:center;font-size:16px">' + v + '</b><button type="button" class="hkp-g" data-k="' + key + '" data-d="1" style="min-width:34px">+</button>'; };
+            var row = function (t, sub, ctl) { return '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #e8dfc8"><div><b>' + t + '</b><small style="display:block;color:#6b6b6b">' + sub + '</small></div><div style="white-space:nowrap">' + ctl + '</div></div>'; };
+            X.modal('<div data-tq></div>', function ($o, close) {
+                var tot = function () { return st.adult + st.child + st.infant; };
+                var paint = function () {
+                    $o.find('[data-tq]').html('<h3>How many seats to hold?</h3><p style="margin:0 0 8px">Seats only. Rooms and beds are chosen later, when the passports are in.</p>' +
+                        row('ADULTS', '12 years and above', stp('adult', st.adult)) + row('CHILDREN', '2 to 11 years', stp('child', st.child)) + row('INFANTS', 'under 2 years, no bed', stp('infant', st.infant)) +
+                        '<div style="margin:10px 0;background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:8px 12px;font-weight:700;color:#7a5200">Seats to hold: ' + tot() + (tot() > 0 && st.adult < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '') + '</div>' +
+                        '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-go' + (tot() > 0 && st.adult >= 1 && (!cap || tot() <= cap) ? '' : ' disabled') + '>Update seats</button></div>');
+                    $o.find('[data-k]').on('click', function () {
+                        var k = $(this).data('k'), d = parseInt($(this).data('d'), 10);
+                        if (d > 0 && cap && tot() >= cap) { X.info('Seats', 'Only ' + cap + ' seats are available in this package.'); return; }
+                        st[k] = Math.max(0, st[k] + d); paint();
+                    });
+                    $o.find('[data-c]').on('click', function () { close(); });
+                    $o.find('[data-go]').on('click', function () { S.adult = st.adult; S.child = st.child; S.childWith = 0; S.childWo = 0; S.infant = st.infant; close(); self.tbaMk(); self.draw(); });
+                };
+                paint();
+            });
+        },
         tbaSum: function () {
             var self = this, c = function (t, a, b) { var n = self.pax.filter(function (x) { return x.type === t; }).length; return n ? n + ' ' + (n === 1 ? a : b) : ''; };
             return [c('Adult', 'ADULT', 'ADULTS'), c('Child', 'CHILD', 'CHILDREN'), c('Infant', 'INFANT', 'INFANTS')].filter(Boolean).join(' + ');
         },
         tbaRows: function () {
             var line = '<div class="rv-r" style="grid-template-columns:1fr auto"><div><b>' + this.esc(this.tbaSum()) + '</b></div><div class="rv-p"></div></div>';
-            return '<div><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>'; /* HKHO333 */ /* HKHO331 */
+            return '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="hkp-g" data-tl-seats="1">Change seats</button><button type="button" class="hkp-g" data-tl-chg="1">Change flight</button></div>'; /* HKHO334 */ /* HKHO331 */
         },
 
         onRemove: function () { $('.hkp-ov').remove(); /* HKTBA281: a pop-up of this screen never stays over the packages page */ },
@@ -455,3 +480,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKHO332 */
 
 /* HKHO333 */
+
+/* HKHO334 */
