@@ -17,6 +17,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
     }
     /* P127: background data requests never raise the red "Timeout" pop-up (a sleeping or idle tab used to trigger it); a slow answer is simply waited for */
     (function () { if (window.__hkAjaxQuiet || !window.Espo || !Espo.Ajax) { return; } window.__hkAjaxQuiet = 1; var o = Espo.Ajax.request; Espo.Ajax.request = function (u, m, d, op) { op = op || {}; if (!('timeout' in op) && /^(Notification\/action\/notReadCount|HkAlert|UmrahPlan\/Data|CPackage|CPackageLot|CFlight)/.test(String(u))) { op = Object.assign({}, op, {timeout: 0}); } return o.call(this, u, m, d, op); }; })();
+    function hkSk(n, tabs) { if (!document.getElementById('hk-sk-css')) { var st = document.createElement('style'); st.id = 'hk-sk-css'; st.textContent = '@keyframes hksk{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}.hk-sk{animation:hksk 1.1s ease-in-out infinite}.hk-sk div{background:#e9e1d0;border-radius:10px;margin:0 0 10px}'; document.head.appendChild(st); } var h = '<div class="hk-sk">'; if (tabs) { h += '<div style="height:44px"></div><div style="height:38px;background:#0b2a5b"></div>'; } else { h += '<div style="height:92px;background:#0b2a5b"></div><div style="height:44px"></div>'; } for (var i = 0; i < n; i++) { h += '<div style="height:' + (tabs ? 46 : 150) + 'px;background:#fff;border:1px solid #e3d9c2"></div>'; } return h + '</div>'; }
     function hkRetry(fn, n) { return fn().catch(function (e) { if (n <= 0) { throw e; } return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return hkRetry(fn, n - 1); }); }); }
     function hkPool(fns, n) { var res = new Array(fns.length), i = 0; function next() { if (i >= fns.length) { return Promise.resolve(); } var k = i++; return fns[k]().then(function (x) { res[k] = x; return next(); }); } var w = []; for (var j = 0; j < n; j++) { w.push(next()); } return Promise.all(w).then(function () { return res; }); }
     function hkFetchAll() { return Promise.all([
@@ -87,7 +88,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         },
 
         afterRender: function () {
-            var self = this; this.css(); this.load();
+            var self = this; this.css(); /* HKNF362 */ if (!(window.HKPK && window.HKPK.r)) { this.$el.find('.hk-up').html(hkSk(3, false)); } this.load();
             /* HKTBA274: opened from TBA Groups > New TBA Group: the package the agent picks is held as a TBA group */
             /* HKGR309 */ this.tbaBar();
             var hkRj = function (done) { var t = window.__hkRjAt || 0; if (Date.now() - t < 60000) { return; } window.__hkRjAt = Date.now(); try { fetch('?entryPoint=RunJobs', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (j) { if (j && j.released > 0) { window.HKPK = null; if (done) { done(); } } }).catch(function () {}); } catch (e) {} };
@@ -808,3 +809,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKGS316 */
 
 /* HKHO330 */
+
+// HKNF362

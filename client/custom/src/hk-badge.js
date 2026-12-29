@@ -420,6 +420,27 @@
     }
     setInterval(nvNames, 1000);
     window.addEventListener('hashchange', function () { setTimeout(nvNames, 100); });
+    /* HKNF362: on a refresh the agent menu is kept hidden until it has its final shape (Reservations - (UR), Bookings - (UB), no Home), so the old menu never flashes */
+    if (/\/portal(\/|$)/.test(location.pathname)) {
+        var nfDone = false, nfQ = 0, nfT = Date.now(), nfObs = null;
+        var nfHide = document.createElement('style'); nfHide.id = 'hk-nf-css'; nfHide.textContent = 'html:not(.hk-nvok) #navbar ul.tabs{visibility:hidden}'; document.head.appendChild(nfHide);
+        var nfReady = function () {
+            var t = document.querySelector('#navbar ul.tabs'); if (!t || !t.querySelectorAll('li').length) { return false; }
+            var r = t.querySelector('li.hk-rb-main-res .full-label'), b = t.querySelector('li.hk-rb-main-bk .full-label');
+            if (r && b) { return /UR/.test(r.textContent) && /UB/.test(b.textContent); }
+            return !t.querySelector('a[href="#CPackageBooking"]') && t.querySelectorAll('li').length > 2 && Date.now() - nfT > 1500;
+        };
+        var nfGo = function () {
+            if (nfDone) { return; }
+            try { addRB(); hidePB(); hideGB(); hidePY(); hideDB(); hideLV(); nvNames(); } catch (e) {}
+            if (nfReady() || Date.now() - nfT > 3500) { nfDone = true; document.documentElement.classList.add('hk-nvok'); if (nfObs) { nfObs.disconnect(); } }
+        };
+        nfObs = new MutationObserver(function () { if (nfDone || nfQ || !document.querySelector('#navbar ul.tabs')) { return; } nfQ = 1; requestAnimationFrame(function () { nfQ = 0; nfGo(); }); });
+        nfObs.observe(document.documentElement, {childList: true, subtree: true});
+        setTimeout(function () { nfGo(); document.documentElement.classList.add('hk-nvok'); }, 3600);
+    }
 }());
 
 /* HKNV326 */
+
+// HKNF362

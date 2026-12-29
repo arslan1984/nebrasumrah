@@ -1,4 +1,5 @@
 define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-package-booking/tba1'], function (Dep) { /* HKGR314: tba1 is loaded so the package proof pop-up (HKVIEWPDF) is there */
+    function hkSk(n, tabs) { if (!document.getElementById('hk-sk-css')) { var st = document.createElement('style'); st.id = 'hk-sk-css'; st.textContent = '@keyframes hksk{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}.hk-sk{animation:hksk 1.1s ease-in-out infinite}.hk-sk div{background:#e9e1d0;border-radius:10px;margin:0 0 10px}'; document.head.appendChild(st); } var h = '<div class="hk-sk">'; if (tabs) { h += '<div style="height:44px"></div><div style="height:38px;background:#0b2a5b"></div>'; } else { h += '<div style="height:92px;background:#0b2a5b"></div><div style="height:44px"></div>'; } for (var i = 0; i < n; i++) { h += '<div style="height:' + (tabs ? 46 : 150) + 'px;background:#fff;border:1px solid #e3d9c2"></div>'; } return h + '</div>'; }
     /* HKGR314 HKRB306 HKRB305 HKRB303 HKRB302: Reservation (On Hold, Confirmed, Cancelled, All) and Booking (Pending, Approved, Rejected, All): one list for everybody, each user sees only the records the CRM already lets them see (a sub admin sees the agents' too) */
     var e = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
     var DEF = {
@@ -22,7 +23,7 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
         templateContent: '<div class="hk-rb"></div>',
         setup: function () { this.kind = this.options.kind === 'bk' ? 'bk' : 'res'; this.st = this.options.st || DEF[this.kind].def; this.q = ''; this.sk = 'createdAt'; this.cf = {}; this.fo = ''; this.fv = ''; this.asc = false; },
         afterRender: function () {
-            var me = this; this.css(); this.load();
+            var me = this; this.css(); /* HKNF362 */ if (!(me.rows && me.rows.length)) { me.$el.find('.hk-rb').html(hkSk(6, true)); } this.load();
             clearInterval(this._t); this._t = setInterval(function () { if (!document.hidden && me.$el.find('.hk-rb').length) { me.load(true); } else if (!me.$el.find('.hk-rb').length) { clearInterval(me._t); } }, 30000); /* the list updates by itself */
         },
         /* HKPV352: the invoice, the confirm form and the booking form open in a pop-up; the list stays behind */
@@ -176,3 +177,5 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
 // HKBF360
 
 // HKCT361
+
+// HKNF362
