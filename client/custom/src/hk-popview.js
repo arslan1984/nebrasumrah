@@ -4,7 +4,7 @@ define('custom:hk-popview', ['custom:hk-pax3'], function (X) {
     var esc = function (t) { return $('<div>').text(t == null ? '' : String(t)).html(); }, cur = null;
     var css = function () {
         if ($('#hk-pv-css').length) { return; }
-        $('head').append('<style id="hk-pv-css">#hk-pv-host [data-act="back"]{display:none!important}.hkp-box.hk-pv{border-radius:14px}.hk-pv .pvh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}.hk-pv .pvh h3{margin:0}</style>');
+        $('head').append('<style id="hk-pv-css">#hk-pv-host [data-act="back"]{display:none!important}.hkp-box.hk-pv{border-radius:14px}.hk-pv .pvh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;position:sticky;top:0;z-index:60;background:#fff;padding:6px 0 8px;border-bottom:1px solid #eadfc0}#notification{z-index:20400!important}.hk-pv .pvh h3{margin:0}</style>');
     };
     var open = function (cfg) {
         if (cur) { cur(true); }
@@ -38,3 +38,5 @@ define('custom:hk-popview', ['custom:hk-pax3'], function (X) {
     };
     return {open: open};
 });
+
+// HKBF360

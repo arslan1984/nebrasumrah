@@ -99,13 +99,13 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
                 var vb = '<button type="button" class="ib" data-vw title="View"><i class="fas fa-eye"></i></button>'; /* HKVB346 */
                 if (k === 'res') { /* HKAC347: the buttons that were on the invoice are on the row */
                     var us = me.getUser && me.getUser(), por = !!(us && us.isPortal && us.isPortal()), adm = !!(us && us.isAdmin && us.isAdmin()), live = !dead(b), ab = function (a, t, c, ic) { return '<button type="button" class="ib ' + c + '" data-a="' + a + '" title="' + t + '"><i class="fas ' + ic + '"></i></button>'; };
-                    if (b.tba && /seatHold/.test(String(b.passengers || ''))) {
-                        vb += ab('hot', 'Held hotels', 'w', 'fa-hotel') + (live && !b.tbaClosed && (parseInt(b.seats, 10) || 0) > 0 ? ab('book', 'Book passengers', 'g', 'fa-user-plus') : '') + (live && b.status === 'On Hold' && por ? ab('cancel', 'Cancel hold', 'r', 'fa-times-circle') : '');
+                    if (b.tba && (/seatHold/.test(String(b.passengers || '')) || b.tbaClosed)) { /* HKBF360 */
+                        vb += ab('hot', 'Held hotels', 'w', 'fa-hotel') + (live && !b.tbaClosed && (parseInt(b.seats, 10) || 0) > 0 ? ab('book', 'Book passengers', 'g', 'fa-user-plus') : '') + (live && b.status === 'On Hold' && por && !b.tbaClosed && (parseInt(b.seats, 10) || 0) > 0 ? ab('cancel', 'Cancel hold', 'r', 'fa-times-circle') : '');
                     } else if (b.stage === 'UR') {
                         vb += (live && (por || adm) ? ab('conf', 'Confirm Reservation', '', 'fa-check-circle') : '') + (live && b.status === 'On Hold' && por ? ab('cancel', 'Cancel Reservation', 'r', 'fa-times-circle') : '');
                     }
                 }
-                vb = '<div class="acs">' + vb + '</div>'; var row = k === 'res' ? [e(b.tbaLineOf ? String(b.name).replace(/-\d+$/, '') : b.name) + eye + (b.tbaLineOf && b.stage !== 'UR' ? '<div style="font-size:12px;color:#64748b;margin-top:4px">Booking UB ' + e(b.name) + '</div>' : ''), e(b.agentName || ''), pk, me.seatsTxt(b), (c === 'hold' && (b.tba ? b.tbaDeadline : b.holdExpiry)) ? '<span class="tl" data-id="' + e(b.id) + '">' + me.left(b) + '</span>' : '-', st, pdate(b.createdAt), vb] : [e(b.name), e(b.agentName || ''), pk, e(b.seats), 'PKR ' + Number(b.totalPkr || 0).toLocaleString('en-US', {maximumFractionDigits: 0}), e(b.stage), (b.flowStatus && c === 'pending' ? '<div style="font-size:13px;font-weight:600;color:#0b2a5b">' + e(b.flowStatus) + '</div><div style="margin-top:5px">' + st + '</div>' : st) /* HKTG327 */, pdate(b.createdAt), vb];
+                vb = '<div class="acs">' + vb + '</div>'; var row = k === 'res' ? [e(b.tbaLineOf ? String(b.name).replace(/-\d+$/, '') : b.name) + eye + (b.tbaLineOf ? '<div style="font-size:12px;color:#64748b;margin-top:4px">Booking ' + (b.stage !== 'UR' ? 'UB ' : '') + e(b.name) + '</div>' : ''), e(b.agentName || ''), pk, me.seatsTxt(b), (c === 'hold' && (b.tba ? b.tbaDeadline : b.holdExpiry)) ? '<span class="tl" data-id="' + e(b.id) + '">' + me.left(b) + '</span>' : '-', st, pdate(b.createdAt), vb] : [e(b.name), e(b.agentName || ''), pk, e(b.seats), 'PKR ' + Number(b.totalPkr || 0).toLocaleString('en-US', {maximumFractionDigits: 0}), e(b.stage), (b.flowStatus && c === 'pending' ? '<div style="font-size:13px;font-weight:600;color:#0b2a5b">' + e(b.flowStatus) + '</div><div style="margin-top:5px">' + st + '</div>' : st) /* HKTG327 */, pdate(b.createdAt), vb];
                 return '<tr class="r' + (isG ? ' gr' : '') + '" data-id="' + e(b.id) + '" data-st="' + e(b.stage) + '">' + row.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>';
             }).join('') : '<tr><td colspan="' + head.length + '" style="text-align:center;padding:24px;color:#64748b;border-radius:8px">Nothing here yet.</td></tr>') + '</table>';
             this.$el.find('.hk-rb').html(h);
@@ -172,3 +172,5 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
 // HKIS358
 
 // HKCS359
+
+// HKBF360
