@@ -53,7 +53,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc .lg{background:none;padding:0}' +
                 '.hk-rc .lg img{height:84px;max-width:270px;object-fit:contain;display:block}' +
                 '.hk-rc .urn{display:flex;align-items:center;box-sizing:border-box;height:64px;gap:10px;border:2px solid #d9b25f;border-radius:10px;padding:8px 18px;background:rgba(255,255,255,.08);white-space:nowrap}' +
-                '.hk-rc .urn span{font-size:26px;font-weight:900;letter-spacing:1px;color:#fff}.hk-rc .urn b{font-size:30px;font-weight:900;color:#f3d98b;letter-spacing:1px;line-height:1}.urn.ub{border-color:#ff5a6b;background:rgba(255,90,107,.16)}.urn.ub b{color:#ff7d8a}.urn.tv{border-color:#4ade80}.urn.tv b{color:#86efac}' +
+                '.hk-rc .urn span{font-size:26px;font-weight:900;letter-spacing:1px;color:#fff}.hk-rc .urn b{font-size:30px;font-weight:900;color:#f3d98b;letter-spacing:1px;line-height:1}.urn.ub{border-color:#ff5a6b;background:rgba(255,90,107,.16)}.urn.ub b{color:#ff7d8a}.urn.ur{border-color:#4ade80;background:rgba(74,222,128,.16)}.urn.ur b{color:#86efac}.urn.tv{border-color:#4ade80}.urn.tv b{color:#86efac}' +
                 /* HKRC148: no countdown box and no credit-limit boxes under the details */
                 '.hk-rcw .hk-hb{display:none!important}' +
                 '.hk-rc .fl .ln{line-height:22px;min-height:22px}.hk-rc .fl .lgl{display:flex;align-items:center;height:46px}.hk-rc .fl .bgl{display:flex;align-items:center;gap:6px}.hk-rc .fl .bgl svg{color:#b8860b;flex:none}.hk-rc td img.ci{height:24px;width:24px;object-fit:contain;vertical-align:middle;margin-right:6px;display:inline-block}.hk-rc .fl .al img{max-height:44px;max-width:170px;object-fit:contain;object-position:left center;display:block;margin:0}' +
@@ -144,7 +144,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var onAcc = b.paymentMethod === 'On Account', paidIn = Number(b.totalAmount || 0) > 0 && Number(b.paidAmount || 0) >= Number(b.totalAmount || 0); /* HKONACC218 */
             var stamp = st === 'final' && !expired
                 ? '<div class="stamp ok"><b>' + (paidIn ? 'PAID' : 'ON ACCOUNT') + '</b><small>' + (paidIn ? 'Visa, ticket &amp; hotels confirmed' : 'Charged to agent account') + '</small></div>'
-                : '<div class="stamp' + (vur && !expired ? ' ok" style="border-color:#6fcf7f;background:rgba(111,207,127,.18)' : '') + '"><b>' + (expired ? e(b.status) : e(fw.status)) + '</b>' + (b.holdExpiry && !expired && !vur ? '<small>Expiry Time: ' + e(this.fmtExpiry(b.holdExpiry)) + '</small>' : '') + '</div>';
+                : '<div class="stamp"><b>' + (expired ? e(b.status) : e(fw.status)) + '</b>' + (b.holdExpiry && !expired && !vur ? '<small>Expiry Time: ' + e(this.fmtExpiry(b.holdExpiry)) + '</small>' : '') + '</div>';
             var title = st === 'final' ? 'Umrah Package Invoice' : (fw.stage === 'UB' ? 'Umrah Package Booking' : 'Umrah Package Reservation');
 
             /* HKRC146: the whole sector, e.g. ISB-JED-ISB */
@@ -259,4 +259,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 
 // HKUN340
 
-// HKGN341
+
+// HKGU342
