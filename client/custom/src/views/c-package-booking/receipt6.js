@@ -144,7 +144,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var onAcc = b.paymentMethod === 'On Account', paidIn = Number(b.totalAmount || 0) > 0 && Number(b.paidAmount || 0) >= Number(b.totalAmount || 0); /* HKONACC218 */
             var stamp = st === 'final' && !expired
                 ? '<div class="stamp ok"><b>' + (paidIn ? 'PAID' : 'ON ACCOUNT') + '</b><small>' + (paidIn ? 'Visa, ticket &amp; hotels confirmed' : 'Charged to agent account') + '</small></div>'
-                : '<div class="stamp"><b>' + (expired ? e(b.status) : e(fw.status)) + '</b>' + (b.holdExpiry && !expired && !vur ? '<small>Expiry Time: ' + e(this.fmtExpiry(b.holdExpiry)) + '</small>' : '') + '</div>';
+                : '<div class="stamp' + (vur && !expired ? ' ok" style="border-color:#6fcf7f;background:rgba(111,207,127,.18)' : '') + '"><b>' + (expired ? e(b.status) : e(fw.status)) + '</b>' + (b.holdExpiry && !expired && !vur ? '<small>Expiry Time: ' + e(this.fmtExpiry(b.holdExpiry)) + '</small>' : '') + '</div>';
             var title = st === 'final' ? 'Umrah Package Invoice' : (fw.stage === 'UB' ? 'Umrah Package Booking' : 'Umrah Package Reservation');
 
             /* HKRC146: the whole sector, e.g. ISB-JED-ISB */
@@ -258,3 +258,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKVU339
 
 // HKUN340
+
+// HKGN341
