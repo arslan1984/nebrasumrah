@@ -93,6 +93,7 @@
             if (fl) { fl.textContent = 'Home'; }
             dash.parentNode.insertBefore(mine, dash);
         }
+        mine.classList.remove('hk-db-off', 'hk-lv-off', 'hk-pb-off', 'hk-gb-off', 'hk-py-off'); /* HKHM363: a Home copy made after the Dashboard item was hidden stayed hidden */
         mine.classList.toggle('active', on);
         var aa = mine.querySelector('a'); if (aa) { aa.classList.toggle('active', on); }
     }
@@ -165,3 +166,5 @@
 }());
 
 /* HKAH290 */
+
+// HKHM363

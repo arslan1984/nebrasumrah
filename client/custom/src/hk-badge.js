@@ -427,7 +427,7 @@
         var nfReady = function () {
             var t = document.querySelector('#navbar ul.tabs'); if (!t || !t.querySelectorAll('li').length) { return false; }
             var r = t.querySelector('li.hk-rb-main-res .full-label'), b = t.querySelector('li.hk-rb-main-bk .full-label');
-            if (r && b) { return /UR/.test(r.textContent) && /UB/.test(b.textContent); }
+            if (r && b) { return /UR/.test(r.textContent) && /UB/.test(b.textContent) && (!!document.querySelector('#navbar li[data-hkhome]') || Date.now() - nfT > 2000); } /* HKHM363 */
             return !t.querySelector('a[href="#CPackageBooking"]') && t.querySelectorAll('li').length > 2 && Date.now() - nfT > 1500;
         };
         var nfGo = function () {
@@ -444,3 +444,5 @@
 /* HKNV326 */
 
 // HKNF362
+
+// HKHM363
