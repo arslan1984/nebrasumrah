@@ -33,6 +33,9 @@ define('custom:hk-popview', ['custom:hk-pax3'], function (X) {
         $o.find('[data-pvx]').on('click', function () { close(true); });
         if (cfg.esc) { $(document).off('keydown.hkpv').on('keydown.hkpv', function (ev) { if (ev.key === 'Escape') { close(true); } }); }
         var opt = $.extend({el: '#hk-pv-host', fullSelector: '#hk-pv-host'}, cfg.options || {});
+        /* HKPS365: the pop-up frame shows a placeholder right away; the record's own screen replaces it when it is ready */
+        if (!document.getElementById('hk-ps-css')) { var pst = document.createElement('style'); pst.id = 'hk-ps-css'; pst.textContent = '@keyframes hkps{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}.hk-ps{animation:hkps 1.1s ease-in-out infinite;min-height:320px}.hk-ps div{background:#e9e1d0;border-radius:10px;margin:0 0 12px}'; document.head.appendChild(pst); }
+        $o.find('#hk-pv-host').html('<div class="hk-ps"><div style="height:70px;background:#0b2a5b"></div><div style="height:46px"></div><div style="height:120px;background:#fff;border:1px solid #e3d9c2"></div><div style="height:46px"></div></div>');
         parent.createView(key, cfg.view, opt, function (v) { v.render(); });
         return close;
     };
@@ -40,3 +43,5 @@ define('custom:hk-popview', ['custom:hk-pax3'], function (X) {
 });
 
 // HKBF360
+
+// HKPS365
