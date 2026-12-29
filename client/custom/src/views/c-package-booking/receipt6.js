@@ -6,7 +6,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 
         setup: function () {
             this.bid = this.options.id;
-            this.stage = null;
+            this.stage = null; this.vur = this.options.view === 'ur'; /* HKVU339 */
         },
 
         afterRender: function () {
@@ -136,12 +136,15 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var legs = this.legs(g.outbound).concat(g.groupType === 'Return/Two way' ? this.legs(g.inbound) : []);
             var both = function (a, s) { var n = function (v) { return Number(v || 0).toLocaleString('en-US', {maximumFractionDigits: 0}); }; return 'PKR. ' + n(a) + (+s > 0 ? ' + SAR ' + n(s) : ''); };
             var showPrice = st !== 'res', showStatus = st !== 'res', fw = this.flowOf(b), isUR = fw.stage === 'UR';
+            /* HKVU339: the reservation view of a record that is already a booking: the same invoice as UR, status Confirmed, with a button to the booking */
+            var vur = this.vur && fw.stage !== 'UR';
+            if (vur) { st = 'hold'; fw = {stage: 'UR', status: (fw.status === 'Cancelled' || fw.status === 'Expired') ? fw.status : 'Confirmed'}; }
             var statusTxt = st === 'final' ? 'Confirmed' : fw.status;
             var expired = b.status === 'Expired' || b.status === 'Cancelled';
             var onAcc = b.paymentMethod === 'On Account', paidIn = Number(b.totalAmount || 0) > 0 && Number(b.paidAmount || 0) >= Number(b.totalAmount || 0); /* HKONACC218 */
             var stamp = st === 'final' && !expired
                 ? '<div class="stamp ok"><b>' + (paidIn ? 'PAID' : 'ON ACCOUNT') + '</b><small>' + (paidIn ? 'Visa, ticket &amp; hotels confirmed' : 'Charged to agent account') + '</small></div>'
-                : '<div class="stamp"><b>' + (expired ? e(b.status) : e(fw.status)) + '</b>' + (b.holdExpiry && !expired ? '<small>Expiry Time: ' + e(this.fmtExpiry(b.holdExpiry)) + '</small>' : '') + '</div>';
+                : '<div class="stamp"><b>' + (expired ? e(b.status) : e(fw.status)) + '</b>' + (b.holdExpiry && !expired && !vur ? '<small>Expiry Time: ' + e(this.fmtExpiry(b.holdExpiry)) + '</small>' : '') + '</div>';
             var title = st === 'final' ? 'Umrah Package Invoice' : (fw.stage === 'UB' ? 'Umrah Package Booking' : 'Umrah Package Reservation');
 
             /* HKRC146: the whole sector, e.g. ISB-JED-ISB */
@@ -160,7 +163,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 
             /* HKWB321: what was booked, in one box: the hotels, the rooms and the rate per person (the ones saved on the booking) */
             var wbox = '';
-            if (fw.stage === 'UB' && pax.length) {
+            if ((fw.stage === 'UB' || vur) && pax.length) {
                 var grp = {}, order = [];
                 pax.forEach(function (p) {
                     var t = p.type || 'Adult', bed = t === 'Child' ? (p.childBed === 'Without' ? ' (without bed)' : (p.childBed === 'With' ? ' (with bed)' : '')) : '', rm = t === 'Infant' ? '-' : (p.room || '-') + (p.sharing ? ' &middot; ' + e(p.sharing) : '');
@@ -201,8 +204,8 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '<div class="info">' + (nts ? '<div><span>Nights</span>' + nts + '</div>' : '') + '<div><span>Sector</span>' + e(sector) + '</div><div><span>Makkah Hotel</span>' + e(g.makkahHotel) + '</div><div><span>Madinah Hotel</span>' + e(g.madinahHotel) + '</div>' +
                 '<div><span>Issued By</span>' + e((this.agent.name || b.agentName || '').toUpperCase()) + '</div>' +
                 '<div><span>Agent Name</span>' + e((b.createdByName || '').toUpperCase()) + '</div><div><span>Contact</span>' + e(this.agent.phoneNumber || '') + '</div></div>' +
-                wbox + flights + pkgBlock + '<table>' + head + rows + total + '</table>' + (st === 'final' ? '' : '<div class="hk-hnote">' + (isUR ? 'THIS IS A RESERVATION ONLY. IT IS NOT CONFIRMED AND NOT VALID FOR TRAVELLING.' : 'THIS BOOKING IS WITH THE NEBRAS TEAM FOR REVIEW. IT IS NOT A TICKET.') + (isUR && b.holdExpiry && !expired ? ' PAYMENT IS DUE BEFORE ' + e(this.fmtExpiry(b.holdExpiry)).toUpperCase() + ', OR THE BOOKING IS CANCELLED.' : '') + '</div>') +
-                (isUR ? '<div class="tc"><h5>Notes</h5><p>PACKAGES INCLUDES</p><p>&bull; AIRTICKETS</p><p>&bull; UMRAH VISA</p><p>&bull; ROUND TRIP BUS TRANSPORT</p><p>&bull; ZIAYARAT</p><p>&bull; ACCOMMODATION</p></div>' : '<div class="tc"><h5>Terms &amp; Conditions</h5>' +
+                wbox + flights + pkgBlock + '<table>' + head + rows + total + '</table>' + (st === 'final' ? '' : '<div class="hk-hnote">' + (vur ? 'THIS RESERVATION IS CONFIRMED. IT IS NOW BOOKING UB ' + e(b.name) + '. IT IS NOT A TICKET.' : isUR ? 'THIS IS A RESERVATION ONLY. IT IS NOT CONFIRMED AND NOT VALID FOR TRAVELLING.' : 'THIS BOOKING IS WITH THE NEBRAS TEAM FOR REVIEW. IT IS NOT A TICKET.') + (isUR && b.holdExpiry && !expired ? ' PAYMENT IS DUE BEFORE ' + e(this.fmtExpiry(b.holdExpiry)).toUpperCase() + ', OR THE BOOKING IS CANCELLED.' : '') + '</div>') +
+                (isUR || vur ? '<div class="tc"><h5>Notes</h5><p>PACKAGES INCLUDES</p><p>&bull; AIRTICKETS</p><p>&bull; UMRAH VISA</p><p>&bull; ROUND TRIP BUS TRANSPORT</p><p>&bull; ZIAYARAT</p><p>&bull; ACCOMMODATION</p></div>' : '<div class="tc"><h5>Terms &amp; Conditions</h5>' +
                 '<p>1- PASSENGER SHOULD REPORT AT CHECK-IN COUNTER AT LEAST 04:00 HOURS PRIOR TO FLIGHT.</p>' +
                 '<p>2- TICKETS ARE NON-REFUNDABLE AND NON-CHANGEABLE ANY TIME.</p>' +
                 '<p>3- IN CASE YOU REQUEST A REFUND DUE TO A FLIGHT DELAY OR EARLY DEPARTURE, PLEASE NOTE THAT ANY PSF (PASSENGER SERVICE FEE) WILL BE NON-REFUNDABLE.</p></div>') +
@@ -211,8 +214,9 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var confirmed = b.status === 'Confirmed';
             var usr = this.getUser && this.getUser(), canConf = isUR && !expired && usr && (usr.isPortal() || usr.isAdmin());
             var canCancel = isUR && !expired && b.status === 'On Hold' && usr && usr.isPortal();
-            var tabs = '<div class="tb" id="hk-rc-hide"><span class="sp"></span>' + (canCancel ? '<button class="pb" data-act="cancel" style="margin-right:8px;background:#fff;color:#8a1c1c;border:1px solid #8a1c1c"><i class="fas fa-times-circle"></i> Cancel Reservation</button>' : '') + (canConf ? '<button class="pb" data-act="confirm" style="margin-right:8px;background:#0b2a5b;color:#f3d98b"><i class="fas fa-check-circle"></i> Confirm Reservation</button>' : '') + '<button class="pb" data-act="print"><i class="fas fa-print"></i> Print / Save PDF</button></div>';
+            var tabs = '<div class="tb" id="hk-rc-hide"><span class="sp"></span>' + (canCancel ? '<button class="pb" data-act="cancel" style="margin-right:8px;background:#fff;color:#8a1c1c;border:1px solid #8a1c1c"><i class="fas fa-times-circle"></i> Cancel Reservation</button>' : '') + (canConf ? '<button class="pb" data-act="confirm" style="margin-right:8px;background:#0b2a5b;color:#f3d98b"><i class="fas fa-check-circle"></i> Confirm Reservation</button>' : '') + (vur ? '<button class="pb" data-act="ub" style="margin-right:8px;background:#0b2a5b;color:#f3d98b">Open booking UB ' + e(b.name) + ' &rarr;</button>' : '') + '<button class="pb" data-act="print"><i class="fas fa-print"></i> Print / Save PDF</button></div>';
             var $r = this.$el.find('.hk-rcw').html(tabs + card);
+            $r.find('[data-act="ub"]').on('click', function () { window.location.hash = '#CPackageBooking/receipt/id=' + b.id; }); /* HKVU339 */
             require(['custom:hk-grlock'], function (L) { L.mark($r, b, {before: '.hk-rc', footer: st === 'final'}); }); /* HKGR318 */
             $r.find('.nope').on('click', function () { if ($(this).hasClass('off')) { Espo.Ui.warning('The final ticket is available after the booking is confirmed.'); return; } self.stage = $(this).data('s'); self.draw(); });
             /* HKRC150: browser print (Ctrl+P / menu) prints a clean copy of the receipt, not the whole portal page */
@@ -250,3 +254,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKGR318 */
 
 /* HKWB321 */
+
+// HKVU339

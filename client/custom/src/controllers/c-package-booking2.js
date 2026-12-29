@@ -51,7 +51,9 @@ define('custom:controllers/c-package-booking2', ['controllers/record'], function
         },
 
         actionReceipt: function (options) {
-            this.main('custom:views/c-package-booking/receipt6', {id: (options || {}).id});
+            this.main('custom:views/c-package-booking/receipt6', {id: (options || {}).id, view: (options || {}).view}); /* HKVU339 */
         },
     });
 });
+
+// HKVU339
