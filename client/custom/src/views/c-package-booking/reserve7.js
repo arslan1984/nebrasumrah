@@ -369,7 +369,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             return [c('Adult', 'ADULT', 'ADULTS'), c('Child', 'CHILD', 'CHILDREN'), c('Infant', 'INFANT', 'INFANTS')].filter(Boolean).join(' + ');
         },
         tbaRows: function () {
-            var line = '<div class="rv-r" style="grid-template-columns:1fr auto"><div><b>' + this.esc(this.tbaSum()) + '</b><small>Seats only. Rooms, beds and rates are chosen when the passports are in.</small></div><div class="rv-p"></div></div>';
+            var line = '<div class="rv-r" style="grid-template-columns:1fr auto"><div><b>' + this.esc(this.tbaSum()) + '</b></div><div class="rv-p"></div></div>';
             return '<div class="rv-g">' + line + '</div><div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>'; /* HKHO331 */
         },
 
@@ -451,3 +451,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKHO328 */
 
 /* HKHO331 */
+
+/* HKHO332 */
