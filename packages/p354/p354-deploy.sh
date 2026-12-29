@@ -2,7 +2,7 @@
 set -e
 A=/var/www/espocrm; S=$HOME/p354; B=$HOME/p354-bak; W=$B/w; L=$A/client/custom/src/views/c-package-booking/receipt6.js
 sudo test -f $L || { echo "STOP: $L not found. Nothing changed."; exit 1; }
-sudo grep -q "HKNC351" $L || { echo "STOP: p351 is not installed. Nothing changed."; exit 1; }
+sudo grep -q "HKPV352" $L || { echo "STOP: p352 is not installed. Nothing changed."; exit 1; }
 sudo grep -q "HKAM354" $L && { echo "STOP: already installed. Nothing changed."; exit 1; }
 mkdir -p $W; sudo cat $L > $W/receipt6.js
 python3 $S/p354-patch.py $W/receipt6.js || { echo "STOP: patch failed. Nothing changed."; exit 1; }
