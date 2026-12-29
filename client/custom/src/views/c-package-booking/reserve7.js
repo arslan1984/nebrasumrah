@@ -30,7 +30,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
         setup: function () {
             this.gid = this.options.id; this.tba = String(this.options.tba || '') === '1'; this.tbaName = (window.HKTBAADD && window.HKTBAADD.mode === 'line' && Date.now() - window.HKTBAADD.t < 3600000 ? window.HKTBAADD.group : '') || ''; this._tbaPre = !!this.tbaName; /* HKGN311: a line of an existing group keeps that group's name */ /* HKTBA271 */
             this.kids = []; /* HKKID267 */ this.n = {Adult: {M: 0, F: 0}, Child: {M: 0, F: 0}, Infant: {M: 0, F: 0}}; this.room = 'Quad'; try { var hr = window.HKROOM; window.HKROOM = null; if (hr && String(hr.id) === String(this.gid) && Date.now() - hr.t < 60000 && /^(Sharing|Quad|Triple|Double|Quint)$/.test(hr.room)) { this.room = hr.room; } } catch (e) {} this.pax = [];
-            this.gr = (!this.tba && window.HKGR && String(window.HKGR.pkg) === String(this.gid) && Date.now() - window.HKGR.t < 3600000) ? window.HKGR : null; /* HKGS315: booking passengers from a hold */ this.agentId = ''; this.locked = false; this.method = 'Cash'; this.share = ''; this.askedShare = false; this.mk(); /* HKSHARE238 */
+            this.gr = (!this.tba && window.HKGR && String(window.HKGR.pkg) === String(this.gid) && Date.now() - window.HKGR.t < 3600000) ? window.HKGR : null; this.grPicked = !!(this.gr && this.gr.picked); /* HKGS315: booking passengers from a hold */ /* HKHO353: the hotel was chosen in the held-hotels pop-up of the list */ this.agentId = ''; this.locked = false; this.method = 'Cash'; this.share = ''; this.askedShare = false; this.mk(); /* HKSHARE238 */
         },
 
         afterRender: function () {
@@ -492,3 +492,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKHO336 */
 
 /* HKHO337 */
+
+/* HKHO353 */

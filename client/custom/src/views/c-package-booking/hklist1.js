@@ -120,7 +120,9 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
                 else if (a === 'hot') {
                     var r0 = {}; try { r0 = JSON.parse(b0.tbaRates || '{}') || {}; } catch (x) {}
                     var opts = Array.isArray(r0.opts) && r0.opts.length ? r0.opts : [{id: b0.packageId, mk: b0.packageName || 'Package', md: '', rates: r0}];
-                    require(['custom:hk-grlock'], function (L) { L.hotels({opts: opts, name: b0.name, lock: b0.createdAt, pdf: b0.tbaProofId || b0.tbaPdf, pick: null}); });
+                    var seats0 = parseInt(b0.seats, 10) || 0, open0 = !dead(b0) && !b0.tbaClosed && seats0 > 0; /* HKHO353: on an open hold a rate can be clicked to book that hotel and room */
+                    require(['custom:hk-grlock'], function (L) { L.hotels({opts: opts, name: b0.name, lock: b0.createdAt, pdf: b0.tbaProofId || b0.tbaPdf, ownId: String(b0.packageId), need: 1,
+                        pick: open0 ? function (pid, room) { window.HKGR = {id: b0.id, name: b0.name, seats: seats0, pkg: String(pid), picked: true, t: Date.now()}; window.HKROOM = {id: String(pid), room: room, t: Date.now()}; me.popView('custom:views/c-package-booking/reserve7', {id: pid}, 'Book passengers from hold UR ' + b0.name, '1280px', false); } : null}); });
                 } else if (a === 'cancel') {
                     require(['custom:hk-pax3'], function (X) { X.css(); X.modal('<h3>' + (b0.tba ? 'Cancel this group reservation?' : 'Cancel this reservation?') + '</h3><p>' + (b0.tba ? 'The seats that are still held are released.' : 'Its seats go back on sale.') + '</p><div class="hkp-act"><button class="hkp-g" data-c>No</button><button class="hkp-b" data-y>Yes, cancel</button></div>', function ($o, close) {
                         $o.find('[data-c]').on('click', function () { close(); });
@@ -149,3 +151,5 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
 // HKIC348
 
 // HKPV352
+
+// HKHO353

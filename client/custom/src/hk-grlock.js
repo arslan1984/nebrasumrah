@@ -12,37 +12,58 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
             (pdf ? '<span data-grpdf="' + esc(pdf) + '" style="cursor:pointer;font-weight:600;color:#fff;font-size:13px"><i class="fas fa-eye"></i> View package as held</span>' : '') + '</div>';
     };
     /* HKHO337: the hotel packages locked for a hold: hotel names, Sharing / Quad / Triple / Double, the rates held on the day. With pick() a rate is a button that chooses that hotel and room. */
-    var hotels = function (c) { /* HKHO350 */
-        var rooms = ['Sharing', 'Quad', 'Triple', 'Double'], n = function (v) { v = parseFloat(v); return v > 0 ? v.toLocaleString('en-US') : ''; }, dist = {};
-        var GRID = 'display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) repeat(4,104px);gap:8px;align-items:center';
-        var chip = function (t) { t = String(t || '').trim(); return t ? '<span style="display:inline-block;background:#e3ebf7;color:#16438c;border-radius:10px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.4px">' + esc(t.toUpperCase()) + '</span>' : ''; };
-        var hcell = function (name, nights, d, ic, col) { return '<div style="display:flex;align-items:center;gap:10px;min-width:0"><i class="fas ' + ic + '" style="font-size:22px;color:' + col + ';width:26px;text-align:center;flex:none"></i><div style="min-width:0"><div style="font-weight:700;font-size:13px;line-height:1.25;color:#0b2a5b">' + esc(name) + '</div><div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + chip(d) + (parseInt(nights, 10) ? '<span style="font-size:11.5px;font-weight:700;color:#475569">' + parseInt(nights, 10) + ' NIGHTS</span>' : '') + '</div></div></div>'; };
-        var hd = function (t) { return '<div style="background:#0b2a5b;color:#f3d98b;text-align:center;padding:11px 8px;font-size:12px;font-weight:800;letter-spacing:.8px;border-radius:6px">' + t + '</div>'; };
-        var draw = function () {
+    var hotels = function (c) { /* HKHO353 */
+        var rooms = ['Sharing', 'Quad', 'Triple', 'Double'], n = function (v) { v = parseFloat(v); return v > 0 ? Math.round(v).toLocaleString('en-US') : ''; }, info = {}, fake = {esc: esc};
+        var run = function (Live) {
+            Live.prototype.css.call(fake); Live.prototype.hmCss.call(fake); X.css(); /* the live package screen's own styles and hotel cells */
+            if (c.pick && !c.allowed && c.ownId) {
+                c.allowed = function (o, d) { var own = info[c.ownId] || {}; return String(o.id) === String(c.ownId) || (!!own.umrahKey && !!(d || {}).umrahKey) || ((d || {}).status === 'Opened' && (parseInt((d || {}).seatsLeft, 10) || 0) >= (c.need || 1)); };
+            }
             var rows = (c.opts || []).map(function (o) {
-                var rt = o.rates || {}, ok = c.pick && (!c.allowed || c.allowed(o)), d = dist[o.id] || {};
+                var d = info[o.id] || {}, ok = !c.pick || !c.allowed || c.allowed(o, d), rt = o.rates || {};
+                var hk = Live.prototype.hcell.call(fake, o.mk, o.mk2, (parseInt(o.mkN, 10) || 0) + (parseInt(o.mk2N, 10) || 0), 'mk', d.makkahDistance);
+                var hd = Live.prototype.hcell.call(fake, o.md, '', parseInt(o.mdN, 10) || 0, 'md', d.madinahDistance);
                 var cells = rooms.map(function (r) {
-                    var v = n(rt['adult' + r]); if (!v) { return '<div style="text-align:center;color:#94a3b8">-</div>'; }
-                    var on = String(c.selId) === String(o.id) && c.selRoom === r, st = 'display:block;width:100%;box-sizing:border-box;text-align:center;border-radius:8px;padding:10px 4px;font-weight:800;font-size:14px;border:1.5px solid ' + (on ? '#b8862d' : '#0b2a5b') + ';background:' + (on ? 'linear-gradient(135deg,#d9b25f,#f3d98b)' : 'linear-gradient(135deg,#0b2a5b,#16438c)') + ';color:' + (on ? '#0b2a5b' : '#fff');
-                    return ok ? '<button type="button" data-o="' + esc(o.id) + '" data-r="' + r + '" style="cursor:pointer;' + st + '">' + v + '</button>' : '<div style="' + st + '">' + v + '</div>';
+                    var v = n(rt['adult' + r]); if (!v) { return '<td class="p">-</td>'; }
+                    var on = c.selId && String(c.selId) === String(o.id) && c.selRoom === r;
+                    return '<td class="p"><button type="button" class="bk pbk' + (on ? ' sel' : '') + (c.pick && ok ? '' : ' ro') + '" data-b="' + esc(o.id) + '" data-room="' + r + '"><b>' + v + '</b></button></td>';
                 }).join('');
-                return '<div style="' + GRID + ';background:#f1f5fb;border-radius:10px;padding:8px 10px;margin-bottom:8px' + (c.pick && !ok ? ';opacity:.5' : '') + '"><div>' + hcell(o.mk, o.mkN, d.mk, 'fa-kaaba', '#111827') + (o.mk2 ? '<div style="margin-top:8px">' + hcell(o.mk2, o.mk2N, '', 'fa-kaaba', '#111827') + '</div>' : '') + '</div>' + hcell(o.md, o.mdN, d.md, 'fa-mosque', '#2e9e4f') + cells + '</div>';
+                return '<tr class="' + (c.pick && !ok ? 'hko' : '') + '" data-dk="' + (/MARKAZIA/i.test(o.md || '') ? 1 : 0) + '"><td class="hn hb1">' + hk + '</td><td class="hn">' + hd + '</td>' + cells + '</tr>';
             }).join('');
-            var rt0 = ((c.opts || [])[0] || {}).rates || {}, inf = n(rt0.infant);
-            X.css();
-            X.modal('<h3>Hotel packages locked for UR ' + esc(c.name) + '</h3><p style="margin:0 0 8px;color:#64748b;font-size:13px">Locked ' + esc(fd(c.lock)) + '. Per person price (includes Visa, Ticket, Accommodation &amp; Transport).' + (inf ? ' Infant: ' + inf + '.' : '') + (c.pick ? ' Click a rate to choose that hotel and room type.' : '') + '</p><div style="max-height:62vh;overflow:auto;padding-right:4px"><div style="' + GRID + ';margin-bottom:8px;position:sticky;top:0;z-index:2;background:#fff;padding-bottom:2px">' + hd('MAKKAH HOTEL') + hd('MADINAH HOTEL') + rooms.map(function (r) { return hd(r.toUpperCase()); }).join('') + '</div>' + rows + '</div><div class="hkp-act">' + (c.pdf ? '<button class="hkp-g" data-pdf>View package PDF</button>' : '') + '<button class="hkp-b" data-c>Close</button></div>', function ($o, close) {
-                $o.find('.hkp-box').css({maxWidth: '1180px', width: '96vw', padding: '24px 30px'});
-                $o.find('[data-c]').on('click', function () { close(); });
-                $o.find('[data-pdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF(c.pdf, 'Package held \u00b7 UR ' + c.name); } });
-                $o.find('[data-o]').on('click', function () { var id = String($(this).data('o')), r = String($(this).data('r')); close(); c.pick(id, r); });
-            });
+            var inf = n(((c.opts || [])[0] || {}).rates && ((c.opts || [])[0] || {}).rates.infant), many = (c.opts || []).length > 5;
+            var f1 = '<div class="hkf2" data-side="mk"><button class="on" data-f="all">All hotels</button><button data-f="750">Up to 750 M</button><button data-f="1200">Up to 1,200 M</button><button data-f="sh">Shuttle</button></div>', f2 = '<div class="hkf2" data-side="md"><button class="on" data-f="all">All hotels</button><button data-f="mz">Markazia</button><button data-f="650">Up to 650 M</button><button data-f="sh">Shuttle</button></div>';
+            $('#hk-pd').remove();
+            var $m = $('<div id="hk-pd"><div class="bx"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;flex-wrap:wrap"><h3 style="margin:0;color:#0b2a5b;font-size:20px;font-weight:800">Hotel packages locked for UR ' + esc(c.name) + '</h3><div style="display:flex;gap:8px">' + (c.pdf ? '<button type="button" class="hkp-g" data-pdf>View package PDF</button>' : '') + '<button type="button" class="hkp-b" data-c>Close</button></div></div>' +
+                '<p style="margin:0 0 4px;color:#64748b;font-size:13px">Locked ' + esc(fd(c.lock)) + '.' + (c.pick ? ' Click a rate to choose that hotel and room type.' : '') + '</p>' +
+                '<div class="ps"><span class="t">Per Person Price (Includes Visa, Ticket, Accommodation &amp; Transport)</span><span class="ln"></span>' + (inf ? '<span class="ch">Infant: ' + inf + '</span>' : '') + '</div>' +
+                '<table><colgroup><col style="width:32%"><col style="width:32%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup><thead><tr><th>MAKKAH HOTEL' + (many ? f1 : '') + '</th><th>MADINAH HOTEL' + (many ? f2 : '') + '</th><th>SHARING</th><th>QUAD</th><th>TRIPLE</th><th>DOUBLE</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>').appendTo('body');
+            $m.find('.hdet').remove();
+            $m.find('tbody tr').each(function () { var $r = $(this), a = $r.find('td.hn').eq(0).find('.hd').first().text(), b = $r.find('td.hn').eq(1).find('.hd').first().text(); $r.data({sh: /shuttle/i.test(a) ? 1 : 0, m: parseInt(a.replace(/[^0-9]/g, ''), 10) || 0, dsh: /shuttle/i.test(b) ? 1 : 0, dm: parseInt(b.replace(/[^0-9]/g, ''), 10) || 0}); });
+            var flM = 'all', flD = 'all', app = function () {
+                $m.find('tbody tr').each(function () {
+                    var $r = $(this), mm = +$r.data('m') || 0, sh = +$r.data('sh') || 0, dm = +$r.data('dm') || 0, dsh = +$r.data('dsh') || 0, dk = +$r.data('dk') || 0;
+                    var okM = flM === 'all' || (flM === 'sh' && sh) || (flM === '750' && !sh && mm && mm <= 750) || (flM === '1200' && !sh && mm && mm <= 1200);
+                    var okD = flD === 'all' || (flD === 'sh' && dsh) || (flD === 'mz' && dk) || (flD === '650' && !dsh && dm && dm <= 650);
+                    $r.toggleClass('hkn', !(okM && okD));
+                });
+            };
+            $m.on('click', '.hkf2 button', function () { var sd = String($(this).closest('.hkf2').data('side')), v = String($(this).data('f')); if (sd === 'mk') { flM = v; } else { flD = v; } $(this).siblings().removeClass('on'); $(this).addClass('on'); app(); });
+            var prevOv = document.documentElement.style.overflow;
+            document.documentElement.style.overflow = 'hidden';
+            var closeM = function () { $(document).off('keydown.hkhot'); document.documentElement.style.overflow = prevOv; $m.remove(); };
+            $(document).off('keydown.hkhot').on('keydown.hkhot', function (ev) { if (ev.key === 'Escape' && $.contains(document.body, $m[0]) && !$('#hk-pdfv').length) { closeM(); } });
+            $m.on('click', function (ev) { if (ev.target === $m[0]) { closeM(); } });
+            $m.find('[data-c]').on('click', closeM);
+            $m.find('[data-pdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF(c.pdf, 'Package held \u00b7 UR ' + c.name); } });
+            $m.on('click', '.pbk', function () { if ($(this).hasClass('ro') || !c.pick) { return; } var id = String($(this).data('b')), r = String($(this).data('room')); closeM(); c.pick(id, r); });
+            $('#hk-hh-css').length || $('head').append('<style id="hk-hh-css">#hk-pd .bk.sel::after{background:linear-gradient(135deg,#d9b25f,#f3d98b)!important}#hk-pd .bk.sel b{color:#0b2a5b!important}#hk-pd .bk.ro{cursor:default}#hk-pd tr.hko{opacity:.45}#hk-pd .bx{border-radius:16px}</style>');
         };
-        /* the distance chips (SHUTTLE, 1,200 M ...) belong to the package, so they are read once, then the pop-up opens */
-        var ids = (c.opts || []).map(function (o) { return o.id; }).filter(Boolean);
-        if (!ids.length) { draw(); return; }
-        Espo.Ajax.getRequest('CPackage', {select: 'makkahDistance,madinahDistance', maxSize: 200, where: [{type: 'in', attribute: 'id', value: ids}]}).then(function (r) {
-            (r.list || []).forEach(function (p) { dist[p.id] = {mk: p.makkahDistance, md: p.madinahDistance}; }); draw();
-        }, function (x) { if (x) { x.errorIsHandled = true; } draw(); });
+        /* the distance chips and the seats of each hotel package are read once, then the pop-up opens */
+        var ids = (c.opts || []).map(function (o) { return o.id; }).filter(Boolean), go = function () { require(['custom:views/c-package/live9'], run); };
+        if (!ids.length) { go(); return; }
+        Espo.Ajax.getRequest('CPackage', {select: 'makkahDistance,madinahDistance,seatsLeft,status,umrahKey', maxSize: 200, where: [{type: 'in', attribute: 'id', value: ids}]}).then(function (r) {
+            (r.list || []).forEach(function (p) { info[p.id] = p; }); go();
+        }, function (x) { if (x) { x.errorIsHandled = true; } go(); });
     };
     return {
         hotels: hotels,
@@ -72,3 +93,5 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
 // HKHO338
 
 // HKHO350
+
+// HKHO353
