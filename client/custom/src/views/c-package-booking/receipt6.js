@@ -227,10 +227,10 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             /* HKUR366: the reservation (UR) document in the compact layout (hold of an Umrah package or of a group), the Nebras watermark, NOT FOR TRAVELLING on every UR and APPROVED on an approved booking; the watermarks print with the page */
             (function () {
                 var lgM = card.match(/<img alt="Nebras" src="([^"]+)"/), lgS = lgM ? lgM[1] : '';
-                var urDoc = (fw.stage === 'UR' || vur) && st !== 'final';
+                var urDoc = (fw.stage === 'UR' || vur) && st !== 'final', ubDoc = fw.stage === 'UB' && st !== 'final'; /* HKUB370 */
                 var wmTxt = urDoc ? 'NOT FOR TRAVELLING' : (fw.stage === 'UB' && /approved/i.test(String(fw.status || b.status || '')) ? 'APPROVED' : '');
                 var wm = '<div class="hk-wm">' + (lgS ? '<img class="wl" alt="" src="' + lgS + '">' : '') + (wmTxt ? '<span class="wt' + (wmTxt === 'APPROVED' ? ' ap' : '') + '">' + wmTxt + '</span>' : '') + '</div>';
-                if (!urDoc) { card = card.replace('<div class="bd"><h2>', '<div class="bd" style="position:relative">' + wm + '<h2>'); return; }
+                if (!urDoc && !ubDoc) { card = card.replace('<div class="bd"><h2>', '<div class="bd" style="position:relative">' + wm + '<h2>'); return; }
                 var em = function (w) { return '<span class="em" style="min-width:' + w + 'px"></span>'; }, up = function (x) { return e(String(x == null ? '' : x).toUpperCase()); };
                 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                 var dAdd = function (d, n) { var p = String(d || '').split('-'); if (p.length < 3) { return null; } return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); };
@@ -257,13 +257,13 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                         hrs += '<div class="hr2"><span class="ct">' + h[0] + '</span><span class="hn">' + up(h[1]) + ' / SIMILAR</span><span class="hd2">' + (a ? sh(a) + ' - ' + sh(z) : '') + '</span><span class="nts">' + n + ' nights</span></div>';
                     });
                 }
-                var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td></tr>'; }).join('');
+                var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
                 var inc = hold ? ['Air tickets'] : ['Air tickets', 'Umrah visa', 'Round trip bus transport', 'Accommodation', 'Ziyarat'];
-                var note = vur ? 'THIS RESERVATION IS CONFIRMED. IT IS NOW BOOKING UB ' + e(b.name) + '. IT IS NOT A TICKET.' : (hold ? 'SEATS ONLY: THE HOTELS AND ROOMS ARE CHOSEN WHEN THE PASSENGERS ARE BOOKED FROM THIS HOLD. SEATS NOT BOOKED BY THE DEADLINE ARE RELEASED.' : 'RESERVATION ONLY: NOT CONFIRMED AND NOT VALID FOR TRAVEL. Please pay before the time limit to avoid cancellation.');
-                card = head0 + '<div class="bd" style="position:relative">' + wm + '<h2>' + title + '</h2>' + (/^confirmed/i.test(String(fw.status || '')) ? '<div class="nt2 ok"><span class="okp">CONFIRMED</span></div>' : '<div class="nt2">' + note + '</div>') + info + /* HKCF369 */
+                var note = ubDoc ? 'THIS BOOKING IS WITH THE NEBRAS TEAM FOR REVIEW. IT IS NOT A TICKET.' : vur ? 'THIS RESERVATION IS CONFIRMED. IT IS NOW BOOKING UB ' + e(b.name) + '. IT IS NOT A TICKET.' : (hold ? 'SEATS ONLY: THE HOTELS AND ROOMS ARE CHOSEN WHEN THE PASSENGERS ARE BOOKED FROM THIS HOLD. SEATS NOT BOOKED BY THE DEADLINE ARE RELEASED.' : 'RESERVATION ONLY: NOT CONFIRMED AND NOT VALID FOR TRAVEL. Please pay before the time limit to avoid cancellation.');
+                card = head0 + '<div class="bd" style="position:relative">' + wm + '<h2>' + title + '</h2>' + ((/^confirmed/i.test(String(fw.status || '')) || (ubDoc && /approved/i.test(String(fw.status || '')))) ? '<div class="nt2 ok"><span class="okp">' + (ubDoc ? 'APPROVED' : 'CONFIRMED') + '</span></div>' : '<div class="nt2">' + note + '</div>') + info + /* HKCF369 */
                     '<div class="fh">Flights</div>' + fl +
                     '<div class="fh">Hotels' + (hold ? ' <small style="font-weight:400;font-size:12px">(chosen when booking from the hold)</small>' : '') + '</div>' + hrs +
-                    '<div class="fh">Passengers</div><table><tr><th>Sr #</th><th>Passenger Name</th><th>Passport #</th><th>Type</th><th>Room</th></tr>' + prow + '</table>' +
+                    '<div class="fh">Passengers</div><table><tr><th>Sr #</th><th>Passenger Name</th><th>Passport #</th><th>Type</th><th>Room</th>' + (ubDoc && showPrice ? '<th>Price</th>' : '') + '</tr>' + prow + (ubDoc && showPrice ? '<tr class="tt"><td colspan="4"></td><td style="text-align:right;font-weight:700">Total</td><td class="am">' + pk(b.totalAmount) + '<span class="aw">RUPEES ' + words(b.totalAmount) + ' ONLY</span></td></tr>' : '') + '</table>' +
                     '<div class="fh">Package Includes</div><div class="cps">' + inc.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
                     '<div class="ft">This is a computer-generated document by Nebras Al Fawz.</div></div></div>';
             }());
@@ -350,3 +350,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKWP368
 
 // HKCF369
+
+// HKUB370
