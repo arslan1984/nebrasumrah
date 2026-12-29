@@ -272,7 +272,17 @@ class Prepare implements BeforeSave
                 $top = max($top, (int) ($x[1] ?? 0));
             }
 
-            $e->set('name', $base . '-' . ($top + 1));
+            /* HKGS329: all the held seats booked together, and nothing booked from the hold before: the plain UR number, no suffix */
+            $prev = 0;
+
+            foreach ($this->em->getRDBRepository('CPackageBooking')->select(['status'])->where(['tbaLineOf' => $gpar->getId()])->find() as $pb) {
+                if (!in_array($pb->get('status'), ['Cancelled', 'Expired'], true)) {
+                    $prev++;
+                }
+            }
+
+            $all = $prev === 0 && count($pax) === (int) $gpar->get('seats');
+            $e->set('name', $all ? $base : $base . '-' . ($top + 1));
         }
 
         $legs = json_decode((string) $pkg->get('outbound'), true);
