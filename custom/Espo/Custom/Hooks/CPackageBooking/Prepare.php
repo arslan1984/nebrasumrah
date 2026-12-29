@@ -176,7 +176,13 @@ class Prepare implements BeforeSave
             }
 
             $this->tbaGuard($e, count($pax));
-            $e->set('tbaRates', json_encode($min));
+            $store = $min;
+
+            if (!$par) {
+                $store['opts'] = $this->flightOptions($pkg, $min); /* HKHO324 */
+            }
+
+            $e->set('tbaRates', json_encode($store));
 
             /* HKTBA294: the group number is 1, 2, 3 ... of the groups this agent holds; a line of a UR keeps the number of its UR */
             if ($par) {
@@ -197,17 +203,22 @@ class Prepare implements BeforeSave
             $e->set('tba', false);
             $e->set('tbaName', $gpar->get('tbaName'));
             $e->set('tbaNo', $gpar->get('tbaNo'));
-            $e->set('tbaRates', $gpar->get('tbaRates'));
-            $pr = json_decode((string) $gpar->get('tbaRates'), true);
+            $pr = $this->heldRates($gpar, (string) $e->get('packageId')) ?: []; /* HKHO324: the rates held for the hotel (package) chosen */
+            $e->set('tbaRates', json_encode($pr));
+            $pkgDiff = $gpar->get('packageId') !== $e->get('packageId');
 
-            if (is_array($pr) && $pr) {
+            if ($pkgDiff && ($pkg->get('status') !== 'Opened' || ($pkg->get('agentClosed') && $this->user->isPortal()))) {
+                throw new BadRequest('This hotel is not open for booking.');
+            }
+
+            if ($pr) {
                 $min = $pr;
             }
         } else {
             $e->set('tba', false);
         }
 
-        if (empty($gpar)) {
+        if (empty($gpar) || !empty($pkgDiff)) { /* HKHO324: another hotel of the hold needs seats of its own */
             $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, '');
 
             if (count($pax) > $avail) {
@@ -317,7 +328,7 @@ class Prepare implements BeforeSave
     {
         $p = $this->em->getEntityById('CPackageBooking', trim((string) $e->get('tbaLineOf')));
 
-        if (!$p || !$p->get('tba') || $p->get('stage') !== 'UR' || $p->get('status') !== 'On Hold' || $p->get('tbaClosed') || $p->get('agentId') !== $e->get('agentId') || $p->get('packageId') !== $e->get('packageId')) {
+        if (!$p || !$p->get('tba') || $p->get('stage') !== 'UR' || $p->get('status') !== 'On Hold' || $p->get('tbaClosed') || $p->get('agentId') !== $e->get('agentId') || $this->heldRates($p, (string) $e->get('packageId')) === null) {
             throw new BadRequest('The seats you hold on this package are not open any more.');
         }
 
@@ -428,6 +439,71 @@ class Prepare implements BeforeSave
         if ($held + $n > $max) {
             throw new BadRequest('You can hold up to ' . $max . ' seats in group reservations at one time. You hold ' . $held . ' now.');
         }
+    }
+
+    /** HKHO324: the flight of a package (airline + flights + dates): the hotel options of one flight share it */
+    private function flightKey(Entity $p): string
+    {
+        $f = function ($j) {
+            $l = json_decode((string) $j, true);
+            $o = [];
+
+            foreach (is_array($l) ? $l : [] as $x) {
+                $o[] = ($x['flightCode'] ?? '') . ($x['flightNo'] ?? '') . ($x['depDate'] ?? '');
+            }
+
+            return implode(',', $o);
+        };
+
+        return $p->get('airlineId') . '|' . $f($p->get('outbound')) . '|' . ($p->get('groupType') === 'Return/Two way' ? $f($p->get('inbound')) : '');
+    }
+
+    /** HKHO324: every hotel of the flight with its rates of today, kept with the hold (this package first) */
+    private function flightOptions(Entity $pkg, array $own): array
+    {
+        $key = $this->flightKey($pkg);
+        $o = fn(Entity $q, array $r) => ['id' => $q->getId(), 'mk' => (string) $q->get('makkahHotel'), 'mkN' => (int) $q->get('makkahNights'), 'mk2' => (string) $q->get('makkahHotel2'), 'mk2N' => (int) $q->get('makkahNights2'), 'md' => (string) $q->get('madinahHotel'), 'mdN' => (int) $q->get('madinahNights'), 'rates' => $r];
+        $out = [$o($pkg, $own)];
+        $d = $pkg->get('departureDate');
+
+        if (!$d) {
+            return $out;
+        }
+
+        foreach ($this->em->getRDBRepository('CPackage')->where(['departureDate' => $d])->find() as $q) {
+            if ($q->getId() === $pkg->getId() || $q->get('status') !== 'Opened' || $this->flightKey($q) !== $key) {
+                continue;
+            }
+
+            $r = $this->minPrices($q);
+
+            if ($r) {
+                $out[] = $o($q, $r);
+            }
+        }
+
+        return $out;
+    }
+
+    /** HKHO324: the rates held for a package of the hold (its own, or one of the hotel options); null = not a package of this hold */
+    private function heldRates(Entity $p, string $pkgId): ?array
+    {
+        $r = json_decode((string) $p->get('tbaRates'), true);
+        $r = is_array($r) ? $r : [];
+        $opts = is_array($r['opts'] ?? null) ? $r['opts'] : [];
+        unset($r['opts']);
+
+        if ($p->get('packageId') === $pkgId) {
+            return $r;
+        }
+
+        foreach ($opts as $x) {
+            if (($x['id'] ?? '') === $pkgId && is_array($x['rates'] ?? null)) {
+                return $x['rates'];
+            }
+        }
+
+        return null;
     }
 
     /** HKTBA271: the rates held with the group (kept at the hold), otherwise the package rates today */
@@ -910,3 +986,5 @@ class Prepare implements BeforeSave
 }
 
 /* HKGS315 */
+
+// HKHO324

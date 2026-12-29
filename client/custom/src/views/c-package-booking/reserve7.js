@@ -141,9 +141,12 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
                 var fin = function () { this.draw(); }.bind(this); /* HKGS315 */
                 if (!this.gr) { fin(); return; }
                 Espo.Ajax.getRequest('CPackageBooking/' + this.gr.id).then(function (pb) { /* the rates held on the day, and only the seats still held */
-                    var r = {}, P = {Adult: {}, Child: {}, Infant: {}}; try { r = JSON.parse(pb.tbaRates || '{}') || {}; } catch (x) {}
+                    var r = {}, P = {Adult: {}, Child: {}, Infant: {}}; try { r = JSON.parse(pb.tbaRates || '{}') || {}; } catch (x) {} /* HKHO324 */ this.grOpts = Array.isArray(r.opts) ? r.opts : []; if (String(pb.packageId) !== String(this.gid)) { var oo = this.grOpts.filter(function (o) { return String(o.id) === String(this.gid); }.bind(this))[0]; r = (oo && oo.rates) || {}; }
                     ['Sharing', 'Double', 'Triple', 'Quad'].forEach(function (m) { if (parseFloat(r['adult' + m]) > 0) { P.Adult[m] = parseFloat(r['adult' + m]); } if (parseFloat(r['child' + m]) > 0) { P.Child[m] = parseFloat(r['child' + m]); } if (parseFloat(r.infant) > 0) { P.Infant[m] = parseFloat(r.infant); } });
-                    this.prToday = this.pr; this.pr = P; this.avail = parseInt(pb.seats, 10) || 0; this.grPb = pb; require(['custom:hk-grlock'], function (L) { this.GL = L; fin(); }.bind(this)); /* HKGR318 */
+                    this.prToday = this.pr; this.pr = P; var pa = this.avail; this.avail = String(pb.packageId) !== String(this.gid) ? Math.max(0, Math.min(parseInt(pb.seats, 10) || 0, pa)) : (parseInt(pb.seats, 10) || 0); this.grPb = pb; /* HKGR318 */
+                    if (!P.Adult[this.room]) { this.room = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (m) { return P.Adult[m]; })[0] || this.room; }
+                    var ids = this.grOpts.map(function (o) { return o.id; }), go = function () { require(['custom:hk-grlock'], function (L) { this.GL = L; fin(); }.bind(this)); }.bind(this);
+                    if (ids.length > 1) { Espo.Ajax.getRequest('CPackage', {maxSize: 200, select: 'seatsLeft,status', where: [{type: 'in', attribute: 'id', value: ids}]}).then(function (rr) { this.grSeats = {}; (rr.list || []).forEach(function (x) { this.grSeats[x.id] = x; }.bind(this)); go(); }.bind(this), go); } else { go(); }
                 }.bind(this), function () { this.gr = null; fin(); }.bind(this));
             }.bind(this));
         },
@@ -222,6 +225,17 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             if (this.gr && this.GL) { /* HKGR318 */
                 $r.find('h4').first().after(this.GL.strip(this.gr.name, (this.grPb || {}).createdAt, (parseInt(this.avail, 10) || 0) + ' seats still held', (this.grPb || {}).tbaProofId || (this.grPb || {}).tbaPdf));
                 $r.find('[data-grpdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF($(this).attr('data-grpdf'), 'Package held'); } });
+                if (this.grOpts && this.grOpts.length > 1 && this.grPb) { /* HKHO324: the hotels of this flight, each with the rates held on the day */
+                    var pn = function (v) { v = parseFloat(v); return v > 0 ? v.toLocaleString('en-US') : '-'; }, need = Math.max(1, this.pax.length);
+                    var hrows = this.grOpts.map(function (o) {
+                        var own = String(o.id) === String(self.grPb.packageId), sel = String(o.id) === String(self.gid), sk = (self.grSeats || {})[o.id], left = sk ? (parseInt(sk.seatsLeft, 10) || 0) : 0;
+                        var bad = !own && (!sk || sk.status !== 'Opened' || left < need), rt = o.rates || {};
+                        return '<tr data-hopt="' + e(o.id) + '"' + (bad ? ' style="opacity:.5"' : ' style="cursor:pointer' + (sel ? ';background:#fff4d6;font-weight:700' : '') + '"') + '><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #b8892b;vertical-align:middle;' + (sel ? 'background:#b8892b' : '') + '"></span></td><td>' + e(o.mk) + (o.mkN ? ' &middot; ' + o.mkN + ' n' : '') + (o.mk2 ? ' + ' + e(o.mk2) + (o.mk2N ? ' &middot; ' + o.mk2N + ' n' : '') : '') + '</td><td>' + e(o.md) + (o.mdN ? ' &middot; ' + o.mdN + ' n' : '') + '</td><td>' + pn(rt.adultSharing) + '</td><td>' + pn(rt.adultTriple) + '</td><td>' + pn(rt.adultQuad) + '</td><td>' + (own ? 'held' : (bad ? 'not enough seats' : left + ' seats')) + '</td></tr>';
+                    }).join('');
+                    var th = 'style="background:#0b2a5b;color:#f3d98b;text-align:left;padding:6px 10px;font-size:11px;letter-spacing:.8px"';
+                    $r.find('h4').filter(function () { return /^Passengers/.test($(this).text()); }).first().before('<h4>Hotel</h4><div class="card"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th ' + th + '></th><th ' + th + '>MAKKAH HOTEL</th><th ' + th + '>MADINAH HOTEL</th><th ' + th + '>SHARING</th><th ' + th + '>TRIPLE</th><th ' + th + '>QUAD</th><th ' + th + '>SEATS</th></tr>' + hrows + '</table><div style="font-size:12px;color:#64748b;margin-top:6px">Every hotel of this flight with the rates held on the day (adult, per person). Choose the hotel for these passengers.</div></div>');
+                    $r.find('[data-hopt]').on('click', function () { var id = String($(this).data('hopt')); if (id === String(self.gid) || $(this).css('opacity') === '0.5') { return; } self.gid = id; self.load(); });
+                }
                 if (this.prToday) { var hp = this.pr, held = this.total(), tt; this.pr = this.prToday; tt = this.total(); this.pr = hp; if (tt > held) { $r.find('.tot').after('<div style="color:#166534;font-size:12px;font-weight:700;text-align:right">you save PKR ' + Math.round(tt - held).toLocaleString('en-US') + ' against today</div>'); } }
             } /* HKGS315 */
             (function () { /* HKSTK247: the cards stay just under the fixed top bar, wherever it ends */
@@ -431,3 +445,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKGS317 */
 
 /* HKGR318 */
+
+/* HKHO324 */
