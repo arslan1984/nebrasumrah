@@ -24,23 +24,26 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
             c.opts = (c.opts || []).slice(); c.opts.forEach(function (o) { var k = ky(o); low[k] = Math.min(low[k] === undefined ? 1e12 : low[k], pr(o)); });
             c.opts.sort(function (x, y) { var kx = ky(x), kz = ky(y); if (kx !== kz) { return low[kx] - low[kz] || (kx < kz ? -1 : 1); } return pr(x) - pr(y) || (String(x.md) < String(y.md) ? -1 : 1); });
             var rows = (c.opts || []).map(function (o) {
-                var d = info[o.id] || {}, ok = !c.pick || !c.allowed || c.allowed(o, d), rt = o.rates || {};
+                var anyB = false, d = info[o.id] || {}, ok = !c.pick || !c.allowed || c.allowed(o, d), rt = o.rates || {};
                 var hk = Live.prototype.hcell.call(fake, o.mk, o.mk2, (parseInt(o.mkN, 10) || 0) + (parseInt(o.mk2N, 10) || 0), 'mk', d.makkahDistance);
                 var hd = Live.prototype.hcell.call(fake, o.md, '', parseInt(o.mdN, 10) || 0, 'md', d.madinahDistance);
                 var cells = rooms.map(function (r) {
                     var v = n(rt['adult' + r]); if (!v) { return '<td class="p">-</td>'; }
-                    var on = c.selId && String(c.selId) === String(o.id) && c.selRoom === r;
-                    return '<td class="p"><button type="button" class="bk pbk' + (on ? ' sel' : '') + (c.pick && ok ? '' : ' ro') + '" data-b="' + esc(o.id) + '" data-room="' + r + '"><b>' + v + '</b></button></td>';
+                    var on = c.selId && String(c.selId) === String(o.id) && c.selRoom === r, bn = (c.booked || {})[String(o.id) + '|' + r] || 0;
+                    if (bn) { anyB = true; }
+                    return '<td class="p"><button type="button" class="bk pbk' + ((on || bn) ? ' sel' : '') + (c.pick && ok ? '' : ' ro') + '" data-b="' + esc(o.id) + '" data-room="' + r + '"' + (bn ? ' title="' + bn + ' booked from this hold"' : '') + '><b>' + v + '</b>' + (bn ? '<small>' + bn + ' booked</small>' : '') + '</button></td>';
                 }).join('');
-                return '<tr class="' + (c.pick && !ok ? 'hko' : '') + '" data-dk="' + (/MARKAZIA/i.test(o.md || '') ? 1 : 0) + '"><td class="hn hb1">' + hk + '</td><td class="hn">' + hd + '</td>' + cells + '</tr>';
+                return '<tr class="' + (c.pick && !ok ? 'hko' : '') + (anyB ? ' hkb' : '') + '" data-dk="' + (/MARKAZIA/i.test(o.md || '') ? 1 : 0) + '"><td class="hn hb1">' + hk + (anyB ? '<span class="hkbt">BOOKED</span>' : '') + '</td><td class="hn">' + hd + '</td>' + cells + '</tr>';
             }).join('');
+            var nm = {}; (c.opts || []).forEach(function (o) { nm[String(o.id)] = String(o.mk || '') + (o.md ? ' / ' + o.md : ''); });
+            var blist = (c.bookedList || []).length ? '<div class="hkbl"><b>Booked from this hold</b>' + c.bookedList.map(function (z) { return '<div><span>' + esc(nm[z.pid] || 'Package') + ' \u00b7 ' + esc(z.room) + ' \u00b7 ' + z.seats + ' seat' + (z.seats === 1 ? '' : 's') + '</span><span>' + esc(z.num) + ' <i class="hkbs">' + esc(String(z.status).toUpperCase()) + '</i></span></div>'; }).join('') + '</div>' : '';
             var inf = n(((c.opts || [])[0] || {}).rates && ((c.opts || [])[0] || {}).rates.infant), many = (c.opts || []).length > 5;
             var f1 = '<div class="hkf2" data-side="mk"><button class="on" data-f="all">All hotels</button><button data-f="750">Up to 750 M</button><button data-f="1200">Up to 1,200 M</button><button data-f="sh">Shuttle</button></div>', f2 = '<div class="hkf2" data-side="md"><button class="on" data-f="all">All hotels</button><button data-f="mz">Markazia</button><button data-f="650">Up to 650 M</button><button data-f="sh">Shuttle</button></div>';
             $('#hk-pd').remove();
             var $m = $('<div id="hk-pd"><div class="bx"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;flex-wrap:wrap"><h3 style="margin:0;color:#0b2a5b;font-size:20px;font-weight:800">Hotel packages locked for UR ' + esc(c.name) + '</h3><div style="display:flex;gap:8px">' + (c.pdf ? '<button type="button" class="hkp-g" data-pdf>View package PDF</button>' : '') + '<button type="button" class="hkp-b" data-c>Close</button></div></div>' +
                 '<p style="margin:0 0 4px;color:#64748b;font-size:13px">Locked ' + esc(fd(c.lock)) + '.' + (c.pick ? ' Click a rate to choose that hotel and room type.' : '') + '</p>' +
                 '<div class="ps"><span class="t">Per Person Price (Includes Visa, Ticket, Accommodation &amp; Transport)</span><span class="ln"></span>' + (inf ? '<span class="ch">Infant: ' + inf + '</span>' : '') + '</div>' +
-                '<table><colgroup><col style="width:32%"><col style="width:32%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup><thead><tr><th>MAKKAH HOTEL' + (many ? f1 : '') + '</th><th>MADINAH HOTEL' + (many ? f2 : '') + '</th><th>SHARING</th><th>QUAD</th><th>TRIPLE</th><th>DOUBLE</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>').appendTo('body');
+                '<table><colgroup><col style="width:32%"><col style="width:32%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup><thead><tr><th>MAKKAH HOTEL' + (many ? f1 : '') + '</th><th>MADINAH HOTEL' + (many ? f2 : '') + '</th><th>SHARING</th><th>QUAD</th><th>TRIPLE</th><th>DOUBLE</th></tr></thead><tbody>' + rows + '</tbody></table>' + blist + '</div></div>').appendTo('body');
             $m.find('.hdet').remove();
             $m.find('tbody tr').each(function () { var $r = $(this), a = $r.find('td.hn').eq(0).find('.hd').first().text(), b = $r.find('td.hn').eq(1).find('.hd').first().text(); $r.data({sh: /shuttle/i.test(a) ? 1 : 0, m: parseInt(a.replace(/[^0-9]/g, ''), 10) || 0, dsh: /shuttle/i.test(b) ? 1 : 0, dm: parseInt(b.replace(/[^0-9]/g, ''), 10) || 0}); });
             var flM = 'all', flD = 'all', app = function () {
@@ -60,7 +63,7 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
             $m.find('[data-c]').on('click', closeM);
             $m.find('[data-pdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF(c.pdf, 'Package held \u00b7 UR ' + c.name); } });
             $m.on('click', '.pbk', function () { if ($(this).hasClass('ro') || !c.pick) { return; } var id = String($(this).data('b')), r = String($(this).data('room')); closeM(); c.pick(id, r); });
-            $('#hk-hh-css').length || $('head').append('<style id="hk-hh-css">#hk-pd .bk.sel::after{background:linear-gradient(135deg,#d9b25f,#f3d98b)!important}#hk-pd .bk.sel b{color:#0b2a5b!important}#hk-pd .bk.ro{cursor:default}#hk-pd tr.hko{opacity:.45}#hk-pd .bx{border-radius:16px}</style>');
+            $('#hk-hh2-css').length || $('head').append('<style id="hk-hh2-css">#hk-pd tr.hkb td{background:#fff8e6}#hk-pd tr.hkb td.hb1{border-left:5px solid #d9b25f}#hk-pd .hkbt{display:inline-block;background:#d9b25f;color:#0b2a5b;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}#hk-pd .bk small{display:block;font-size:10px;font-weight:700;color:#0b2a5b;position:relative;line-height:1}#hk-pd .hkbl{margin-top:12px;border:1px solid #d9b25f;border-radius:12px;padding:8px 14px;font-size:13px;color:#0b2a5b}#hk-pd .hkbl>div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #eee3c8}#hk-pd .hkbl>div:last-child{border-bottom:0}#hk-pd .hkbs{font-style:normal;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:#fde7c3;color:#8a5200;margin-left:6px}#hk-pd .bk.sel::after{background:linear-gradient(135deg,#d9b25f,#f3d98b)!important}#hk-pd .bk.sel b{color:#0b2a5b!important}#hk-pd .bk.ro{cursor:default}#hk-pd tr.hko{opacity:.45}#hk-pd .bx{border-radius:16px}</style>');
         };
         /* the distance chips and the seats of each hotel package are read once, then the pop-up opens */
         var ids = (c.opts || []).map(function (o) { return o.id; }).filter(Boolean), go = function () { require(['custom:views/c-package/live9'], run); };
@@ -101,3 +104,5 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
 // HKHO353
 
 // HKSO355
+
+// HKBK356
