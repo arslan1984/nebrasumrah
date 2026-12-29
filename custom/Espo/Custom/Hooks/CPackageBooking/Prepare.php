@@ -207,6 +207,18 @@ class Prepare implements BeforeSave
             $e->set('tbaRates', json_encode($pr));
             $pkgDiff = $gpar->get('packageId') !== $e->get('packageId');
 
+            if ($pkgDiff) { /* HKHO335: the hotels of one Umrah flight draw on the same seats, so the held seats are good for any of them */
+                $pp = $this->em->getEntityById('CPackage', (string) $gpar->get('packageId'));
+
+                if ($pp && (string) $pp->get('umrahKey') !== '') {
+                    foreach ((new \Espo\Custom\Classes\HotelKurki\SeatSync($this->em))->siblings($pp) as $sb) {
+                        if ($sb->getId() === $e->get('packageId')) {
+                            $pkgDiff = false;
+                        }
+                    }
+                }
+            }
+
             if ($pkgDiff && ($pkg->get('status') !== 'Opened' || ($pkg->get('agentClosed') && $this->user->isPortal()))) {
                 throw new BadRequest('This hotel is not open for booking.');
             }
@@ -998,3 +1010,5 @@ class Prepare implements BeforeSave
 /* HKGS315 */
 
 // HKHO324
+
+// HKHO335
