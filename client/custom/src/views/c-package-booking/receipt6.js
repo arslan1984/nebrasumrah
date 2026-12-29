@@ -87,9 +87,9 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc .hk-wm .wt.ap{color:#1b7a3a;border-color:#1b7a3a;opacity:.18}@media print{.hk-rc .hk-wm{display:flex!important}}' + /* HKWP368 */
                 '.hk-rc .nt2{background:#fbf3e2;border:1px solid #d9b25f;border-radius:8px;padding:7px 12px;font-size:11.5px;color:#8a4f0c;font-weight:700;margin:0 0 12px}' +
                 '.hk-rc .nt2.ok{background:#eaf6ee;border-color:#1f8f4e;padding:9px 14px}.hk-rc .okp{background:#1f7a4a;color:#fff;border-radius:16px;padding:5px 18px;font-weight:700;font-size:12px;letter-spacing:.5px}' +
-                '.hk-rc .fr2{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .fr2 b{font-size:17px;font-weight:700;min-width:96px}.hk-rc .fr2 .pl2{color:#d9b25f;display:inline-block}.hk-rc .fr2 .pl2.rv{transform:scaleX(-1)}.hk-rc .fr2 .dd{flex:1}.hk-rc .fr2 .al2 img{height:26px;max-width:90px;object-fit:contain}' +
-                '.hk-rc .hr2{display:flex;align-items:center;gap:12px;padding:9px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .hr2 .ct{width:66px;color:#7b86a0;font-size:11px;text-transform:uppercase}.hk-rc .hr2 .hn{flex:1;font-weight:700}.hk-rc .hr2 .hd2{width:130px}' +
-                '.hk-rc .nts{background:#0b2a5b;color:#f3d98b;border-radius:12px;padding:2px 11px;font-size:11px;white-space:nowrap;min-width:60px;text-align:center}' +
+                '.hk-rc .fr2{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .fr2 b{font-size:17px;font-weight:700;min-width:96px}.hk-rc .fr2 .pl2{color:#d9b25f;display:inline-block}.hk-rc .fr2 .pl2.rv{transform:scaleX(-1)}.hk-rc .fr2 .dd{flex:1 1 0;min-width:0}.hk-rc .fr2 b{flex:0 0 auto}.hk-rc .fr2 .al2{flex:0 0 90px;text-align:right}.hk-rc .fr2 .al2 img{height:26px;max-width:90px;object-fit:contain}' +
+                '.hk-rc .hr2{display:flex;align-items:center;gap:12px;padding:9px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .hr2 .ct{flex:0 0 66px;color:#7b86a0;font-size:11px;text-transform:uppercase}.hk-rc .hr2 .hn{flex:1 1 0;min-width:0;font-weight:700}.hk-rc .hr2 .hd2{flex:0 0 150px;text-align:center}' +
+                '.hk-rc .nts{background:#0b2a5b;color:#f3d98b;border-radius:12px;padding:2px 11px;font-size:11px;white-space:nowrap;flex:0 0 86px;min-width:86px;box-sizing:border-box;text-align:center}' +
                 '.hk-rc .em{display:inline-block;min-width:80px;height:12px;border-bottom:1px dashed #cdbf9b;vertical-align:middle}.hk-rc .info .em{border-bottom-color:#8fa3cf}' +
                 '.hk-rc .cps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.hk-rc .cps span{background:#f3ead9;border:1px solid #d9b25f;border-radius:14px;padding:3px 13px;font-size:12px;font-weight:600}' +
                 '</style>');
@@ -254,7 +254,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     [['Makkah', g.makkahHotel, g.makkahNights], ['Madinah', g.madinahHotel, g.madinahNights], ['Makkah', g.makkahHotel2, g.makkahNights2]].forEach(function (h) {
                         var n = parseInt(h[2], 10) || 0; if (!h[1]) { return; }
                         var a = dAdd(d0, cur), z = dAdd(d0, cur + n); cur += n;
-                        hrs += '<div class="hr2"><span class="ct">' + h[0] + '</span><span class="hn">' + up(h[1]) + ' / SIMILAR</span><span class="hd2">' + (a ? sh(a) + ' - ' + sh(z) : '') + '</span><span class="nts">' + n + ' nights</span></div>';
+                        hrs += '<div class="hr2"><span class="ct">' + h[0] + '</span><span class="hn">' + up(h[1]) + (/SIMILAR/i.test(String(h[1])) ? '' : ' / SIMILAR') + '</span><span class="hd2">' + (a ? sh(a) + ' - ' + sh(z) : '') + '</span><span class="nts">' + n + ' nights</span></div>';
                     });
                 }
                 var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
@@ -352,3 +352,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKCF369
 
 // HKUB370
+
+// HKAL371
