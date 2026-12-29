@@ -39,7 +39,7 @@ elif kind == 'reserve':
     i = s.index("                if (this.grOpts && this.grOpts.length > 1 && this.grPb) { /* HKHO324")
     j = s.index("                if (this.prToday) { var hp = this.pr, held")
     s = s[:i] + "                if (this.grOpts && this.grOpts.length > 1 && this.grPb) { this.grHotelCard($r); } /* HKHO337 */\n" + s[j:]
-    if (s.count("if (ok && (this.grSeats[this.gid] || {}).umrahKey === ok) {") == 1:  # the seat rule of p336 is part of p337 (the hotels of one Umrah flight share its seats)
+    if s.count("if (ok && (this.grSeats[this.gid] || {}).umrahKey === ok) {") == 1:  # the seat rule of p336 is part of p337 (the hotels of one Umrah flight share its seats)
         s = s.replace("if (ok && (this.grSeats[this.gid] || {}).umrahKey === ok) {", "if (ok && (this.grSeats[this.gid] || {}).umrahKey) { /* HKHO336 */")
     rep("var fin = function () { this.draw(); }.bind(this); /* HKGS315 */", "var fin = function () { if (this._mkAfter) { this._mkAfter = false; this.mk(); } this.draw(); }.bind(this); /* HKGS315 */ /* HKHO337 */")
     rep("else if (!this.pax.length) { msg = 'Add at least one passenger.'; }", "else if (!this.pax.length) { msg = 'Add at least one passenger.'; }\n            else if (this.gr && this.grOpts && this.grOpts.length > 1 && !this.grPicked) { msg = 'Choose the hotel and room type first.'; } /* HKHO337 */")
