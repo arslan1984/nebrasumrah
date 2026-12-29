@@ -370,7 +370,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
         },
         tbaRows: function () {
             var line = '<div class="rv-r" style="grid-template-columns:1fr auto"><div><b>' + this.esc(this.tbaSum()) + '</b></div><div class="rv-p"></div></div>';
-            return '<div class="rv-g">' + line + '</div><div style="margin-top:10px"><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>'; /* HKHO331 */
+            return '<div><button type="button" class="hkp-g" data-tl-chg="1">Change seats</button></div>'; /* HKHO333 */ /* HKHO331 */
         },
 
         onRemove: function () { $('.hkp-ov').remove(); /* HKTBA281: a pop-up of this screen never stays over the packages page */ },
@@ -453,3 +453,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKHO331 */
 
 /* HKHO332 */
+
+/* HKHO333 */
