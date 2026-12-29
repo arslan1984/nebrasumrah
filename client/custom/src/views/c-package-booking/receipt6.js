@@ -81,10 +81,10 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc .pok{color:#1b7a3a;font-weight:700}.hk-rc .phold{color:#c2410c;font-weight:700}' +
                 '@media print{html.hk-pr body>*:not(#hk-pc){display:none!important}html.hk-pr,html.hk-pr body{background:#fff!important;height:auto!important;overflow:visible!important}#hk-pc{display:block!important}#hk-pc .hk-rc{max-width:none;margin:0;border-radius:0;box-shadow:none;position:static;width:auto}#hk-pc .hk-rc,#hk-pc .fl,#hk-pc tr{break-inside:avoid}#hk-rc-hide{display:none}}@page{size:A4;margin:8mm}' +
                 '/*HKUR366*/.hk-rc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-                '.hk-rc .hk-wm{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;z-index:1}' +
+                '.hk-rc .hk-wm{position:absolute;left:0;right:0;top:0;bottom:0;display:none;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;z-index:1}' +
                 '.hk-rc .hk-wm .wl{position:absolute;width:62%;max-width:430px;opacity:.07;left:50%;top:50%;transform:translate(-50%,-50%)}' +
                 '.hk-rc .hk-wm .wt{position:relative;transform:rotate(-30deg);font:800 54px Arial,Helvetica,sans-serif;letter-spacing:4px;color:#b8862d;opacity:.16;white-space:nowrap;border:6px solid #b8862d;padding:6px 22px;border-radius:14px}' +
-                '.hk-rc .hk-wm .wt.ap{color:#1b7a3a;border-color:#1b7a3a;opacity:.18}' +
+                '.hk-rc .hk-wm .wt.ap{color:#1b7a3a;border-color:#1b7a3a;opacity:.18}@media print{.hk-rc .hk-wm{display:flex!important}}' + /* HKWP368 */
                 '.hk-rc .nt2{background:#fbf3e2;border:1px solid #d9b25f;border-radius:8px;padding:7px 12px;font-size:11.5px;color:#8a4f0c;font-weight:700;margin:0 0 12px}' +
                 '.hk-rc .fr2{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .fr2 b{font-size:17px;font-weight:700;min-width:96px}.hk-rc .fr2 .pl2{color:#d9b25f;display:inline-block}.hk-rc .fr2 .pl2.rv{transform:scaleX(-1)}.hk-rc .fr2 .dd{flex:1}.hk-rc .fr2 .al2 img{height:26px;max-width:90px;object-fit:contain}' +
                 '.hk-rc .hr2{display:flex;align-items:center;gap:12px;padding:9px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .hr2 .ct{width:66px;color:#7b86a0;font-size:11px;text-transform:uppercase}.hk-rc .hr2 .hn{flex:1;font-weight:700}.hk-rc .hr2 .hd2{width:130px}' +
@@ -345,3 +345,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKUR366
 
 // HKRV367
+
+// HKWP368
