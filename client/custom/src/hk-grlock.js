@@ -19,6 +19,10 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
             if (c.pick && !c.allowed && c.ownId) {
                 c.allowed = function (o, d) { var own = info[c.ownId] || {}; return String(o.id) === String(c.ownId) || (!!own.umrahKey && !!(d || {}).umrahKey) || ((d || {}).status === 'Opened' && (parseInt((d || {}).seatsLeft, 10) || 0) >= (c.need || 1)); };
             }
+            /* HKSO355: same order as the live package screen: Makkah hotels together, cheapest hotel first; inside a Makkah hotel the cheapest Madinah hotel first */
+            var pr = function (o) { var r = o.rates || {}, v = [r.adultSharing, r.adultDouble, r.adultTriple, r.adultQuad].map(function (x) { return parseFloat(x) || 0; }).filter(function (x) { return x > 0; }); return v.length ? ((parseFloat(r.adultSharing) || 0) > 0 ? parseFloat(r.adultSharing) : Math.min.apply(null, v)) : 1e12; }, ky = function (o) { return String(o.mk || '').toUpperCase().replace(/\s+/g, ' ').trim(); }, low = {};
+            c.opts = (c.opts || []).slice(); c.opts.forEach(function (o) { var k = ky(o); low[k] = Math.min(low[k] === undefined ? 1e12 : low[k], pr(o)); });
+            c.opts.sort(function (x, y) { var kx = ky(x), kz = ky(y); if (kx !== kz) { return low[kx] - low[kz] || (kx < kz ? -1 : 1); } return pr(x) - pr(y) || (String(x.md) < String(y.md) ? -1 : 1); });
             var rows = (c.opts || []).map(function (o) {
                 var d = info[o.id] || {}, ok = !c.pick || !c.allowed || c.allowed(o, d), rt = o.rates || {};
                 var hk = Live.prototype.hcell.call(fake, o.mk, o.mk2, (parseInt(o.mkN, 10) || 0) + (parseInt(o.mk2N, 10) || 0), 'mk', d.makkahDistance);
@@ -95,3 +99,5 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
 // HKHO350
 
 // HKHO353
+
+// HKSO355
