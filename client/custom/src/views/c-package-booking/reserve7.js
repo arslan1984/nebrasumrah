@@ -146,7 +146,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
                     this.prToday = this.pr; this.pr = P; var pa = this.avail; this.avail = String(pb.packageId) !== String(this.gid) ? Math.max(0, Math.min(parseInt(pb.seats, 10) || 0, pa)) : (parseInt(pb.seats, 10) || 0); this.grPb = pb; /* HKGR318 */
                     if (!P.Adult[this.room]) { this.room = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (m) { return P.Adult[m]; })[0] || this.room; }
                     var ids = this.grOpts.map(function (o) { return o.id; }), go = function () { require(['custom:hk-grlock'], function (L) { this.GL = L; fin(); }.bind(this)); }.bind(this);
-                    if (ids.length > 1) { Espo.Ajax.getRequest('CPackage', {maxSize: 200, select: 'seatsLeft,status,umrahKey', where: [{type: 'in', attribute: 'id', value: ids}]}).then(function (rr) { this.grSeats = {}; (rr.list || []).forEach(function (x) { this.grSeats[x.id] = x; }.bind(this)); var ok = (this.grSeats[pb.packageId] || {}).umrahKey; if (ok && (this.grSeats[this.gid] || {}).umrahKey === ok) { this.avail = parseInt(pb.seats, 10) || 0; } /* HKHO335 */ go(); }.bind(this), go); } else { go(); }
+                    if (ids.length > 1) { Espo.Ajax.getRequest('CPackage', {maxSize: 200, select: 'seatsLeft,status,umrahKey', where: [{type: 'in', attribute: 'id', value: ids}]}).then(function (rr) { this.grSeats = {}; (rr.list || []).forEach(function (x) { this.grSeats[x.id] = x; }.bind(this)); var ok = (this.grSeats[pb.packageId] || {}).umrahKey; if (ok && (this.grSeats[this.gid] || {}).umrahKey) { /* HKHO336 */ this.avail = parseInt(pb.seats, 10) || 0; } /* HKHO335 */ go(); }.bind(this), go); } else { go(); }
                 }.bind(this), function () { this.gr = null; fin(); }.bind(this));
             }.bind(this));
         },
@@ -230,7 +230,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                     var pn = function (v) { v = parseFloat(v); return v > 0 ? v.toLocaleString('en-US') : '-'; }, need = Math.max(1, this.pax.length);
                     var hrows = this.grOpts.map(function (o) {
                         var own = String(o.id) === String(self.grPb.packageId), sel = String(o.id) === String(self.gid), sk = (self.grSeats || {})[o.id], left = sk ? (parseInt(sk.seatsLeft, 10) || 0) : 0;
-                        var ok0 = ((self.grSeats || {})[self.grPb.packageId] || {}).umrahKey, pooled = !own && !!ok0 && !!sk && sk.umrahKey === ok0; /* HKHO335 */ var bad = !own && !pooled && (!sk || sk.status !== 'Opened' || left < need), rt = o.rates || {};
+                        var ok0 = ((self.grSeats || {})[self.grPb.packageId] || {}).umrahKey, pooled = !own && !!ok0 && !!sk && !!sk.umrahKey; /* HKHO336 */ /* HKHO335 */ var bad = !own && !pooled && (!sk || sk.status !== 'Opened' || left < need), rt = o.rates || {};
                         return '<tr data-hopt="' + e(o.id) + '"' + (bad ? ' style="opacity:.5"' : ' style="cursor:pointer' + (sel ? ';background:#fff4d6;font-weight:700' : '') + '"') + '><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #b8892b;vertical-align:middle;' + (sel ? 'background:#b8892b' : '') + '"></span></td><td>' + e(o.mk) + (o.mkN ? ' &middot; ' + o.mkN + ' n' : '') + (o.mk2 ? ' + ' + e(o.mk2) + (o.mk2N ? ' &middot; ' + o.mk2N + ' n' : '') : '') + '</td><td>' + e(o.md) + (o.mdN ? ' &middot; ' + o.mdN + ' n' : '') + '</td><td>' + pn(rt.adultSharing) + '</td><td>' + pn(rt.adultTriple) + '</td><td>' + pn(rt.adultQuad) + '</td><td>' + (own || pooled ? 'held' : (bad ? 'not enough seats' : left + ' seats')) + '</td></tr>';
                     }).join('');
                     var th = 'style="background:#0b2a5b;color:#f3d98b;text-align:left;padding:6px 10px;font-size:11px;letter-spacing:.8px"';
@@ -484,3 +484,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKHO334 */
 
 /* HKHO335 */
+
+/* HKHO336 */
