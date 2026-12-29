@@ -345,11 +345,21 @@
                 var last = main; while (last.nextElementSibling && last.nextElementSibling.classList.contains('hk-rb-sub-' + d.k)) { last = last.nextElementSibling; }
                 after = last;
                 main.classList.toggle('active', cur === d.k);
-                par.querySelectorAll('.hk-rb-sub-' + d.k).forEach(function (sub) { sub.style.display = cur === d.k ? '' : 'none'; sub.classList.toggle('active', cur === d.k && sub.getAttribute('data-hkst') === (cst || d.def)); });
+                if (cur !== d.k) { (window.HKRBCOL = window.HKRBCOL || {})[d.k] = false; } /* HKNV326 */
+                par.querySelectorAll('.hk-rb-sub-' + d.k).forEach(function (sub) { sub.style.display = cur === d.k && !(window.HKRBCOL || {})[d.k] ? '' : 'none'; sub.classList.toggle('active', cur === d.k && sub.getAttribute('data-hkst') === (cst || d.def)); });
             });
             if (cur) { li.classList.remove('active'); }
         });
     }
+    /* HKNV326: a click on the open Reservations / Bookings closes its drop-down, another click opens it again */
+    document.addEventListener('click', function (ev) {
+        var a = ev.target.closest && ev.target.closest('#navbar li.hk-rb-main > a'); if (!a) { return; }
+        var k = a.parentElement.classList.contains('hk-rb-main-res') ? 'res' : 'bk', m = location.hash.match(/^#CPackageBooking\/(res|bk)\b/);
+        if (!m || m[1] !== k) { (window.HKRBCOL = window.HKRBCOL || {})[k] = false; return; }
+        ev.preventDefault(); ev.stopPropagation();
+        window.HKRBCOL = window.HKRBCOL || {}; window.HKRBCOL[k] = !window.HKRBCOL[k];
+        document.querySelectorAll('#navbar li.hk-rb-sub-' + k).forEach(function (sub) { sub.style.display = window.HKRBCOL[k] ? 'none' : ''; });
+    }, true);
     setInterval(addRB, 1200);
     window.addEventListener('hashchange', function () { setTimeout(addRB, 200); });
     /* HKPB304: agents (portal) no longer see the old "Package Bookings" menu item: their UR / UB lists are now under Reservation and Booking.
@@ -404,10 +414,12 @@
         if (!/\/portal(\/|$)/.test(location.pathname)) { return; }
         document.querySelectorAll('#navbar ul.tabs > li[data-name="CHotelVoucher"]').forEach(function (li) { li.classList.add('hk-lv-off'); });
         var set = function (sel, from, to) { document.querySelectorAll(sel).forEach(function (sp) { if (sp.textContent.trim() === from) { sp.textContent = to; } }); };
-        set('#navbar li.hk-rb-main-res .full-label', 'Reservation', 'Reservations (UR)');
-        set('#navbar li.hk-rb-main-bk .full-label', 'Booking', 'Bookings (UB)');
+        set('#navbar li.hk-rb-main-res .full-label', 'Reservation', 'Reservations - (UR)'); /* HKNV326 */
+        set('#navbar li.hk-rb-main-bk .full-label', 'Booking', 'Bookings - (UB)');
         set('#navbar li[data-name="CAgentLedger"] .full-label', 'Agent Ledger', 'Account Ledger');
     }
     setInterval(nvNames, 1000);
     window.addEventListener('hashchange', function () { setTimeout(nvNames, 100); });
 }());
+
+/* HKNV326 */
