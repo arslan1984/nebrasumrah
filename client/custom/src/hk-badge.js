@@ -399,4 +399,15 @@
     }
     setInterval(hideLV, 1000);
     window.addEventListener('hashchange', function () { setTimeout(hideLV, 100); });
+    /* HKNV325: agents: no Travel Vouchers in the menu; Reservations (UR), Bookings (UB), Account Ledger */
+    function nvNames() {
+        if (!/\/portal(\/|$)/.test(location.pathname)) { return; }
+        document.querySelectorAll('#navbar ul.tabs > li[data-name="CHotelVoucher"]').forEach(function (li) { li.classList.add('hk-lv-off'); });
+        var set = function (sel, from, to) { document.querySelectorAll(sel).forEach(function (sp) { if (sp.textContent.trim() === from) { sp.textContent = to; } }); };
+        set('#navbar li.hk-rb-main-res .full-label', 'Reservation', 'Reservations (UR)');
+        set('#navbar li.hk-rb-main-bk .full-label', 'Booking', 'Bookings (UB)');
+        set('#navbar li[data-name="CAgentLedger"] .full-label', 'Agent Ledger', 'Account Ledger');
+    }
+    setInterval(nvNames, 1000);
+    window.addEventListener('hashchange', function () { setTimeout(nvNames, 100); });
 }());
