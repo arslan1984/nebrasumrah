@@ -86,7 +86,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc .hk-wm .wt{position:relative;transform:rotate(-30deg);font:800 54px Arial,Helvetica,sans-serif;letter-spacing:4px;color:#b8862d;opacity:.16;white-space:nowrap;border:6px solid #b8862d;padding:6px 22px;border-radius:14px}' +
                 '.hk-rc .hk-wm .wt.ap{color:#1b7a3a;border-color:#1b7a3a;opacity:.18}' +
                 '.hk-rc .nt2{background:#fbf3e2;border:1px solid #d9b25f;border-radius:8px;padding:7px 12px;font-size:11.5px;color:#8a4f0c;font-weight:700;margin:0 0 12px}' +
-                '.hk-rc .fr2{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .fr2 b{font-size:17px;font-weight:700;min-width:96px}.hk-rc .fr2 .pl2{color:#d9b25f}.hk-rc .fr2 .dd{flex:1}.hk-rc .fr2 .al2 img{height:26px;max-width:90px;object-fit:contain}' +
+                '.hk-rc .fr2{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .fr2 b{font-size:17px;font-weight:700;min-width:96px}.hk-rc .fr2 .pl2{color:#d9b25f;display:inline-block}.hk-rc .fr2 .pl2.rv{transform:scaleX(-1)}.hk-rc .fr2 .dd{flex:1}.hk-rc .fr2 .al2 img{height:26px;max-width:90px;object-fit:contain}' +
                 '.hk-rc .hr2{display:flex;align-items:center;gap:12px;padding:9px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .hr2 .ct{width:66px;color:#7b86a0;font-size:11px;text-transform:uppercase}.hk-rc .hr2 .hn{flex:1;font-weight:700}.hk-rc .hr2 .hd2{width:130px}' +
                 '.hk-rc .nts{background:#0b2a5b;color:#f3d98b;border-radius:12px;padding:2px 11px;font-size:11px;white-space:nowrap;min-width:60px;text-align:center}' +
                 '.hk-rc .em{display:inline-block;min-width:80px;height:12px;border-bottom:1px dashed #cdbf9b;vertical-align:middle}.hk-rc .info .em{border-bottom-color:#8fa3cf}' +
@@ -241,8 +241,9 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     (hold ? '<div><span>Seats Still Held</span>' + (parseInt(b.seats, 10) || 0) + '</div><div><span>Booked From This Hold</span><b data-gb>-</b></div><div><span>Deadline</span>' + e(self.fmtExpiry(b.tbaDeadline || b.holdExpiry)) + '</div>' : '') +
                     '<div><span>Family Head</span>' + (fam ? up(fam) : em(150)) + '</div>' +
                     '<div><span>Agent Name</span>' + up(self.agent.name || b.agentName || '') + '</div></div>';
-                var fl = legs.map(function (l) {
-                    return '<div class="fr2"><b>' + e(String(l.depCode || '').toUpperCase()) + '</b><span class="pl2"><i class="fas fa-plane"></i></span><b>' + e(String(l.destCode || '').toUpperCase()) + '</b><span class="dd">' + e(self.fmtDay(l.depDate)) + '</span><span>' + e(l.flightCode || '') + ' ' + e(l.flightNo || '') + ' &bull; ' + e(l.depTime || '') + ' - ' + e(l.arrTime || '') + '</span><span class="al2">' + airLogo(l) + '</span></div>';
+                var fl = legs.map(function (l, i) {
+                    var back = i > 0 && (String(l.destCode || '').toUpperCase() === String(legs[0].depCode || '').toUpperCase() || i === legs.length - 1); /* HKRV367 */
+                    return '<div class="fr2"><b>' + e(String(l.depCode || '').toUpperCase()) + '</b><span class="pl2' + (back ? ' rv' : '') + '"><i class="fas fa-plane"></i></span><b>' + e(String(l.destCode || '').toUpperCase()) + '</b><span class="dd">' + e(self.fmtDay(l.depDate)) + '</span><span>' + e(l.flightCode || '') + ' ' + e(l.flightNo || '') + ' &bull; ' + e(l.depTime || '') + ' - ' + e(l.arrTime || '') + '</span><span class="al2">' + airLogo(l) + '</span></div>';
                 }).join('');
                 var hrs = '';
                 if (hold) {
@@ -342,3 +343,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKAM354
 
 // HKUR366
+
+// HKRV367
