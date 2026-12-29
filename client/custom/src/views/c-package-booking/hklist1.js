@@ -94,7 +94,7 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
             this.$el.find('[data-viewpdf]').on('click', function (ev) { ev.stopPropagation(); window.HKVIEWPDF($(this).attr('data-viewpdf'), $(this).attr('data-title')); });
             clearInterval(this._tk); this._tk = setInterval(function () { var $t = me.$el.find('.tl'); if (!$t.length) { clearInterval(me._tk); return; } $t.each(function () { var id = $(this).data('id'), b = (me.rows || []).filter(function (x) { return x.id === id; })[0]; if (b) { $(this).text(me.left(b)); } }); }, 1000);
             this.$el.find('tr.r').on('click', function () { var $r = $(this), id = $r.data('id'), b0 = (me.rows || []).filter(function (x) { return x.id === id; })[0] || {}; /* HKVU339: a seats-only hold keeps its hold page; every other row opens the invoice (Reservations: the UR view, Bookings: the UB view) */
-                window.location.hash = (b0.tba && $r.data('st') === 'UR') ? '#CPackageBooking/confirm/id=' + id : '#CPackageBooking/receipt/id=' + id + (k === 'res' ? '&view=ur' : ''); });
+                window.location.hash = '#CPackageBooking/receipt/id=' + id + (k === 'res' ? '&view=ur' : ''); /* HKTH344: a hold opens as the UR invoice too */ });
         }
     });
 });
@@ -106,3 +106,5 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
 // HKUN340
 
 // HKRB343
+
+// HKTH344

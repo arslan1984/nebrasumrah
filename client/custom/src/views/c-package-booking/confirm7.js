@@ -270,7 +270,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
             }, function () {});
         },
         draw: function () {
-            if (this.bk && this.bk.tba && /seatHold/.test(String(this.bk.passengers || ''))) { this.drawHold(); return; } /* HKGS315 */
+            if (this.bk && this.bk.tba && /seatHold/.test(String(this.bk.passengers || ''))) { window.location.replace(window.location.pathname + window.location.search + '#CPackageBooking/receipt/id=' + this.bk.id + '&view=ur'); return; } /* HKGS315 */ /* HKTH344: the hold page is replaced by the UR invoice */
             var self = this, e = this.esc.bind(this), g = this.group, pk = function (n) { return 'PKR ' + Number(n).toLocaleString('en-US'); };
             var out = this.legs(g.outbound), all = out.concat(g.groupType === 'Return/Two way' ? this.legs(g.inbound) : []), lowest = Math.min.apply(null, ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].map(function (m) { return self.pr.Adult[m] || Infinity; }));
             var legRow = function (l, lab) {
@@ -528,3 +528,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKGR318 */
 
 /* HKHO337 */
+
+/* HKTH344 */
