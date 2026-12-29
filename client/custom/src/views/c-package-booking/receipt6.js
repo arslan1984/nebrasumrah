@@ -213,8 +213,8 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '<div class="ft">This is a computer-generated document by Nebras Al Fawz.</div></div></div>';
 
             var confirmed = b.status === 'Confirmed';
-            var usr = this.getUser && this.getUser(), canConf = isUR && !hold && !expired && usr && (usr.isPortal() || usr.isAdmin());
-            var canCancel = isUR && !hold && !expired && b.status === 'On Hold' && usr && usr.isPortal();
+            var usr = this.getUser && this.getUser(), canConf = false && isUR && !hold && !expired && usr && (usr.isPortal() || usr.isAdmin());
+            var canCancel = false && isUR && !hold && !expired && b.status === 'On Hold' && usr && usr.isPortal();
             var tabs = '<div class="tb" id="hk-rc-hide"><span class="sp"></span>' + (false && hold ? '<button class="pb" data-act="hhot" style="margin-right:8px;background:#fff;color:#0b2a5b;border:1px solid #c9a646">&#127976; Held hotels</button>' : '') + (false && hold && !expired && !b.tbaClosed && (parseInt(b.seats, 10) || 0) > 0 ? '<button class="pb" data-act="hbook" style="margin-right:8px;background:linear-gradient(135deg,#d9b25f,#f3d98b);color:#0b2a5b">Book passengers from this hold</button>' : '') + (canCancel ? '<button class="pb" data-act="cancel" style="margin-right:8px;background:#fff;color:#8a1c1c;border:1px solid #8a1c1c"><i class="fas fa-times-circle"></i> Cancel Reservation</button>' : '') + (canConf ? '<button class="pb" data-act="confirm" style="margin-right:8px;background:#0b2a5b;color:#f3d98b"><i class="fas fa-check-circle"></i> Confirm Reservation</button>' : '') + (vur ? '<button class="pb" data-act="ub" style="margin-right:8px;background:#0b2a5b;color:#f3d98b">Open booking UB ' + e(b.name) + ' &rarr;</button>' : '') + '<button class="pb" data-act="print"><i class="fas fa-print"></i> Print / Save PDF</button></div>';
             var $r = this.$el.find('.hk-rcw').html(tabs + card);
             if (hold) { /* HKTH344: the hold buttons and the booked count */
@@ -280,3 +280,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKGC345
 
 // HKNB349
+
+// HKNC351
