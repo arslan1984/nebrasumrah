@@ -86,6 +86,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc .hk-wm .wt{position:relative;transform:rotate(-30deg);font:800 54px Arial,Helvetica,sans-serif;letter-spacing:4px;color:#b8862d;opacity:.16;white-space:nowrap;border:6px solid #b8862d;padding:6px 22px;border-radius:14px}' +
                 '.hk-rc .hk-wm .wt.ap{color:#1b7a3a;border-color:#1b7a3a;opacity:.18}@media print{.hk-rc .hk-wm{display:flex!important}}' + /* HKWP368 */
                 '.hk-rc .nt2{background:#fbf3e2;border:1px solid #d9b25f;border-radius:8px;padding:7px 12px;font-size:11.5px;color:#8a4f0c;font-weight:700;margin:0 0 12px}' +
+                '.hk-rc .nt2.ok{background:#eaf6ee;border-color:#1f8f4e;padding:9px 14px}.hk-rc .okp{background:#1f7a4a;color:#fff;border-radius:16px;padding:5px 18px;font-weight:700;font-size:12px;letter-spacing:.5px}' +
                 '.hk-rc .fr2{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .fr2 b{font-size:17px;font-weight:700;min-width:96px}.hk-rc .fr2 .pl2{color:#d9b25f;display:inline-block}.hk-rc .fr2 .pl2.rv{transform:scaleX(-1)}.hk-rc .fr2 .dd{flex:1}.hk-rc .fr2 .al2 img{height:26px;max-width:90px;object-fit:contain}' +
                 '.hk-rc .hr2{display:flex;align-items:center;gap:12px;padding:9px 14px;border:1px solid #efe6d2;border-top:0;font-size:13px}.hk-rc .hr2 .ct{width:66px;color:#7b86a0;font-size:11px;text-transform:uppercase}.hk-rc .hr2 .hn{flex:1;font-weight:700}.hk-rc .hr2 .hd2{width:130px}' +
                 '.hk-rc .nts{background:#0b2a5b;color:#f3d98b;border-radius:12px;padding:2px 11px;font-size:11px;white-space:nowrap;min-width:60px;text-align:center}' +
@@ -259,7 +260,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td></tr>'; }).join('');
                 var inc = hold ? ['Air tickets'] : ['Air tickets', 'Umrah visa', 'Round trip bus transport', 'Accommodation', 'Ziyarat'];
                 var note = vur ? 'THIS RESERVATION IS CONFIRMED. IT IS NOW BOOKING UB ' + e(b.name) + '. IT IS NOT A TICKET.' : (hold ? 'SEATS ONLY: THE HOTELS AND ROOMS ARE CHOSEN WHEN THE PASSENGERS ARE BOOKED FROM THIS HOLD. SEATS NOT BOOKED BY THE DEADLINE ARE RELEASED.' : 'RESERVATION ONLY: NOT CONFIRMED AND NOT VALID FOR TRAVEL. Please pay before the time limit to avoid cancellation.');
-                card = head0 + '<div class="bd" style="position:relative">' + wm + '<h2>' + title + '</h2><div class="nt2">' + note + '</div>' + info +
+                card = head0 + '<div class="bd" style="position:relative">' + wm + '<h2>' + title + '</h2>' + (/^confirmed/i.test(String(fw.status || '')) ? '<div class="nt2 ok"><span class="okp">CONFIRMED</span></div>' : '<div class="nt2">' + note + '</div>') + info + /* HKCF369 */
                     '<div class="fh">Flights</div>' + fl +
                     '<div class="fh">Hotels' + (hold ? ' <small style="font-weight:400;font-size:12px">(chosen when booking from the hold)</small>' : '') + '</div>' + hrs +
                     '<div class="fh">Passengers</div><table><tr><th>Sr #</th><th>Passenger Name</th><th>Passport #</th><th>Type</th><th>Room</th></tr>' + prow + '</table>' +
@@ -347,3 +348,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKRV367
 
 // HKWP368
+
+// HKCF369
