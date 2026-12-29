@@ -229,7 +229,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     $r.find('[data-gb]').text(n);
                 }, function () {});
             }
-            $r.find('[data-act="ub"]').on('click', function () { window.location.hash = '#CPackageBooking/receipt/id=' + b.id; }); /* HKVU339 */
+            $r.find('[data-act="ub"]').on('click', function () { if (self.options.openIn) { self.options.openIn(b.id); } else { window.location.hash = '#CPackageBooking/receipt/id=' + b.id; } }); /* HKPV352 */ /* HKVU339 */
             require(['custom:hk-grlock'], function (L) { L.mark($r, b, {before: '.hk-rc', footer: st === 'final'}); }); /* HKGR318 */
             $r.find('.nope').on('click', function () { if ($(this).hasClass('off')) { Espo.Ui.warning('The final ticket is available after the booking is confirmed.'); return; } self.stage = $(this).data('s'); self.draw(); });
             /* HKRC150: browser print (Ctrl+P / menu) prints a clean copy of the receipt, not the whole portal page */
@@ -282,3 +282,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKNB349
 
 // HKNC351
+
+// HKPV352

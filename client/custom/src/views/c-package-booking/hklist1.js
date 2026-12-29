@@ -25,6 +25,15 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
             var me = this; this.css(); this.load();
             clearInterval(this._t); this._t = setInterval(function () { if (!document.hidden && me.$el.find('.hk-rb').length) { me.load(true); } else if (!me.$el.find('.hk-rb').length) { clearInterval(me._t); } }, 30000); /* the list updates by itself */
         },
+        /* HKPV352: the invoice, the confirm form and the booking form open in a pop-up; the list stays behind */
+        popView: function (view, options, title, width, esc) {
+            var me = this;
+            require(['custom:hk-popview'], function (PV) { PV.open({parent: me, view: view, options: options, title: title, width: width, esc: esc, onDone: function () { me.load(true); }}); });
+        },
+        popInv: function (id, view) {
+            var me = this, b0 = (this.rows || []).filter(function (x) { return x.id === id; })[0] || {}, num = b0.tbaLineOf ? String(b0.name).replace(/-\d+$/, '') : b0.name;
+            this.popView('custom:views/c-package-booking/receipt6', {id: id, view: view, openIn: function (nid) { me.popInv(nid, ''); }}, view === 'ur' ? 'Reservation UR ' + num : 'Booking UB ' + b0.name, '1000px', true);
+        },
         onRemove: function () { clearInterval(this._t); clearInterval(this._tk); },
         got: function (b) { var a = []; try { a = JSON.parse(b.passengers || '[]') || []; } catch (x) {} return a.filter(function (p) { return p && p.passport; }).length; },
         /* HKGS315: a group hold shows 25 held, 9 booked, 16 still held; the batches booked from it are its own records (UR 200006-1, 200006-2 ...) */
@@ -103,11 +112,11 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
             this.$el.find('[data-viewpdf]').on('click', function (ev) { ev.stopPropagation(); window.HKVIEWPDF($(this).attr('data-viewpdf'), $(this).attr('data-title')); });
             clearInterval(this._tk); this._tk = setInterval(function () { var $t = me.$el.find('.tl'); if (!$t.length) { clearInterval(me._tk); return; } $t.each(function () { var id = $(this).data('id'), b = (me.rows || []).filter(function (x) { return x.id === id; })[0]; if (b) { $(this).text(me.left(b)); } }); }, 1000);
             this.$el.find('[data-vw]').on('click', function () { var $r = $(this).closest('tr.r'), id = $r.data('id'), b0 = (me.rows || []).filter(function (x) { return x.id === id; })[0] || {}; /* HKVU339: a seats-only hold keeps its hold page; every other row opens the invoice (Reservations: the UR view, Bookings: the UB view) */
-                window.location.hash = '#CPackageBooking/receipt/id=' + id + (k === 'res' ? '&view=ur' : ''); /* HKTH344: a hold opens as the UR invoice too */ });
+                me.popInv(id, k === 'res' ? 'ur' : ''); /* HKTH344: a hold opens as the UR invoice too */ });
             this.$el.find('[data-a]').on('click', function () { /* HKAC347 */
                 var $b = $(this), a = $b.attr('data-a'), id = $b.closest('tr.r').data('id'), b0 = (me.rows || []).filter(function (x) { return x.id === id; })[0] || {};
-                if (a === 'book') { window.HKGR = {id: b0.id, name: b0.name, seats: parseInt(b0.seats, 10) || 0, pkg: String(b0.packageId), t: Date.now()}; window.HKROOM = null; window.location.hash = '#CPackageBooking/book/id=' + b0.packageId; }
-                else if (a === 'conf') { window.location.hash = '#CPackageBooking/confirm/id=' + id; }
+                if (a === 'book') { window.HKGR = {id: b0.id, name: b0.name, seats: parseInt(b0.seats, 10) || 0, pkg: String(b0.packageId), t: Date.now()}; window.HKROOM = null; me.popView('custom:views/c-package-booking/reserve7', {id: b0.packageId}, 'Book passengers from hold UR ' + b0.name, '1280px', false); }
+                else if (a === 'conf') { me.popView('custom:views/c-package-booking/confirm7', {id: id}, 'Confirming hold booking \u00b7 UR ' + (b0.tbaLineOf ? String(b0.name).replace(/-\d+$/, '') : b0.name), '1280px', false); }
                 else if (a === 'hot') {
                     var r0 = {}; try { r0 = JSON.parse(b0.tbaRates || '{}') || {}; } catch (x) {}
                     var opts = Array.isArray(r0.opts) && r0.opts.length ? r0.opts : [{id: b0.packageId, mk: b0.packageName || 'Package', md: '', rates: r0}];
@@ -138,3 +147,5 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
 // HKAC347
 
 // HKIC348
+
+// HKPV352
