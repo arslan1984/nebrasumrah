@@ -446,3 +446,13 @@
 // HKNF362
 
 // HKHM363
+
+/* HKRH364: refreshing the page (F5 / reload button) in the agent portal always opens Home. Pages opened from a link or a new tab keep their address. */
+(function () {
+    try {
+        if (!/\/portal(\/|$)/.test(location.pathname) || location.search.indexOf('entryPoint') >= 0) { return; }
+        var n = performance.getEntriesByType('navigation')[0];
+        if (n && n.type === 'reload' && location.hash && location.hash !== '#Welcome') { history.replaceState(null, '', location.pathname + location.search + '#Welcome'); }
+    } catch (e) {}
+}());
+// HKRH364
