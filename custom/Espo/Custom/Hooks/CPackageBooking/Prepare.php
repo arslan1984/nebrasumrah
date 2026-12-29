@@ -69,7 +69,7 @@ class Prepare implements BeforeSave
         $fromHold = trim((string) $e->get('tbaLineOf')) !== '';
 
         if (!$fromHold && $pkg->get('status') !== 'Opened') {
-            throw new BadRequest($pkg->get('status') === 'Sold' ? 'This package is sold out. If you hold seats on it, open your hold and book from there.' : 'Seats are not open for this package.');
+            throw new BadRequest($pkg->get('status') === 'Sold' ? 'This package is sold out. If you hold seats on it, open your hold and book from there.' : 'This package is not open for booking' . ($pkg->get('status') === 'Unopened' ? ' yet' : '') . '.'); /* HKNV320 */
         }
 
         /* HKSW198: the office can close a package to new agent reservations */

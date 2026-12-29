@@ -347,6 +347,11 @@
             pk: ['Choose another room, or open the package lot and add the missing price.'],
             ksa: ['This is a pricing message. Tell Pakistan staff.'],
             admin: ['Open the package (Manage Packages) and its seat lot, and fill the missing Adult, Child or Infant price for that room type.']}],
+        [/not open for (this package|booking)|sold out/i, 'This package is not open for booking.', {
+            agent: ['If you hold seats on this package, open your hold and use Book passengers from this hold.', 'Otherwise choose another package, or ask Nebras when it opens.'],
+            pk: ['Open the package and check its status: it must be Opened for new bookings.'],
+            ksa: ['This is a package status message for Pakistan staff.'],
+            admin: ['The package status is not Opened (Unopened, Closed or Sold). Open it from Manage Packages. A Sold package has every seat held or booked.']}], /* HKNV320 */
         [/only \d+ .*seat|seats? (left|available)|not enough seats|seats are/i, 'There are fewer seats available than you asked for.', {
             agent: ['Reduce the number of passengers to the seats shown, or choose another package.', 'Held seats may free up. Ask Nebras if you need more.'],
             pk: ['Check seats left on the package. Reduce the passengers, or open more seats from Manage Groups.'],

@@ -391,4 +391,12 @@
     }
     setInterval(hideDB, 1000);
     window.addEventListener('hashchange', function () { setTimeout(hideDB, 100); });
+    /* HKNV320: agents' menu is limited: Live Umrah Packages and Live Groups are not in the menu (the Home buttons open the same pages). To undo, run the p320 undo. */
+    function hideLV() {
+        if (!/\/portal(\/|$)/.test(location.pathname)) { return; }
+        if (!document.getElementById('hk-lv-off-css')) { var st = document.createElement('style'); st.id = 'hk-lv-off-css'; st.textContent = '.hk-lv-off{display:none!important}'; document.head.appendChild(st); }
+        document.querySelectorAll('#navbar ul.tabs > li > a').forEach(function (a) { var h = a.getAttribute('href') || ''; if (h === '#CPackage/live' || h === '#CAirGroup/live') { a.parentNode.classList.add('hk-lv-off'); } });
+    }
+    setInterval(hideLV, 1000);
+    window.addEventListener('hashchange', function () { setTimeout(hideLV, 100); });
 }());
