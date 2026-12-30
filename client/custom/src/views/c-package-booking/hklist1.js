@@ -107,7 +107,7 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
                 var rowOf = function (b, par, show) {
                 var c = cls[k](b), st = k === 'res' ? ({hold: chip('ON HOLD', '#fef3c7', '#b45309'), confirmed: chip('CONFIRMED', '#dcfce7', '#166534'), cancelled: chip('CANCELLED', '#fee2e2', '#991b1b')}[c] || '') : ({pending: chip('PENDING', '#fef3c7', '#b45309'), approved: chip('APPROVED', '#dcfce7', '#166534'), rejected: chip('REJECTED', '#fee2e2', '#991b1b'), cancelled: chip('CANCELLED', '#e5e7eb', '#374151')}[c] || '');
                 var isG = b.tba || !!b.tbaLineOf, tag = isG ? '<span class="gtag"><i class="fas fa-users"></i>GROUP</span>' + (!b.tba ? '<span class="gtag" style="background:#0b2a5b;color:#f3d98b" title="Booked at the rates locked on the hold day">&#128274; HELD RATES</span>' : '') : '', /* HKGR318 */ pk = '<div>' + e(me.pparts(b)[0]) + '</div>' + (me.pparts(b)[1] ? '<div class="sm2">' + e(me.pparts(b)[1]) + '</div>' : '') + (tag ? '<div style="margin-top:5px;white-space:nowrap">' + tag + '</div>' : ''), /* HKTG322 */ eye = (b.tba && (b.tbaProofId || b.tbaPdf)) ? '<span class="gtag pkt" title="View package" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package hold &middot; UR# ' + e(b.name) + '">PACKAGE</span>' : '';
-                var vb = '<button type="button" class="ib" data-vw title="View"><i class="fas fa-eye"></i></button>'; /* HKVB346 */
+                var vb = '<button type="button" class="ib" data-vw title="View"><i class="fas fa-file-alt"></i></button>'; /* HKVB346 */
                 if (k === 'res') { /* HKAC347: the buttons that were on the invoice are on the row */ /* HKNU374: four fixed slots, so the buttons line up on every row */
                     var us = me.getUser && me.getUser(), por = !!(us && us.isPortal && us.isPortal()), adm = !!(us && us.isAdmin && us.isAdmin()), live = !dead(b), ab = function (a, t, c, ic) { return '<button type="button" class="ib ' + c + '" data-a="' + a + '" title="' + t + '"><i class="fas ' + ic + '"></i></button>'; }, sp = ''; /* HKTD377 */
                     if (b.tbaLineOf && c === 'hold') { st = chip('AWAITING CONFIRM', '#dbe6f7', '#0b2a5b'); }
@@ -204,3 +204,5 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
 /* HKPH380 */
 
 /* HKAH382 */
+
+/* HKDI390 */
