@@ -102,12 +102,12 @@ class Tba
         $dl = $b->get('tbaDeadline') ? (new \DateTime((string) $b->get('tbaDeadline') . ' UTC'))->setTimezone(new \DateTimeZone('Asia/Karachi'))->format('l | d F Y, H:i') : '-';
 
         return '<html><head><meta charset="utf-8"><style>body{font-family:DejaVu Sans,sans-serif;color:#0b2a5b;font-size:11px}h1{background:#0b2a5b;color:#f3d98b;padding:10px 14px;font-size:16px;margin:0 0 10px}h2{font-size:12px;border-bottom:2px solid #d9b25f;padding-bottom:3px;margin:14px 0 6px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #e6dcc0;padding:5px 7px;text-align:left}th{background:#f3ead3}.n{background:#fff4d6;border:1px solid #d9b25f;padding:8px;margin-top:14px;font-weight:bold}</style></head><body>'
-            . '<h1>NEBRAS UMRAH PACKAGE - PROOF OF HELD RATES</h1>'
+            . '<h1>NEBRAS UMRAH PACKAGE - PROOF OF HOLD RATES</h1>'
             . '<table><tr><td><b>UR #</b> ' . self::nm((string) $b->get('name')) . '</td><td><b>GROUP</b> ' . self::nm((string) $b->get('tbaName')) . '</td><td><b>AGENT</b> ' . self::nm((string) $b->get('agentName')) . '</td></tr>'
-            . '<tr><td><b>SEATS HELD</b> ' . (int) $b->get('seats') . '</td><td><b>HELD ON</b> ' . $at . '</td><td><b>HOLDING DEADLINE</b> ' . $dl . '</td></tr></table>'
+            . '<tr><td><b>SEATS ON HOLD</b> ' . (int) $b->get('seats') . '</td><td><b>HOLD DATE</b> ' . $at . '</td><td><b>HOLDING DEADLINE</b> ' . $dl . '</td></tr></table>'
             . '<h2>PACKAGE</h2><table><tr><td>' . self::nm((string) $pkg->get('name')) . '</td><td>MAKKAH: ' . self::nm((string) $pkg->get('makkahHotel')) . ' (' . (int) $pkg->get('makkahNights') . ' N)</td><td>MADINAH: ' . self::nm((string) $pkg->get('madinahHotel')) . ' (' . (int) $pkg->get('madinahNights') . ' N)</td></tr></table>'
             . '<h2>FLIGHT</h2><table><tr><th>LEG</th><th>FLIGHT</th><th>SECTOR</th><th>DATE</th><th>TIME</th></tr>' . $legs . '</table>'
-            . '<h2>RATES PER PERSON HELD FOR THIS GROUP</h2><table><tr><th>ROOM</th><th>ADULT</th><th>CHILD</th></tr>' . $rows . '<tr><td>INFANT</td><td colspan="2">' . self::pk($r['infant'] ?? 0) . '</td></tr></table>'
+            . '<h2>HOLD RATES PER PERSON FOR THIS GROUP</h2><table><tr><th>ROOM</th><th>ADULT</th><th>CHILD</th></tr>' . $rows . '<tr><td>INFANT</td><td colspan="2">' . self::pk($r['infant'] ?? 0) . '</td></tr></table>'
             . '<div class="n">These rates stay the same for every passenger of this group, even if the package rates are changed later.</div></body></html>';
     }
 
@@ -135,3 +135,5 @@ class Tba
         }
     }
 }
+
+// HKHD409

@@ -365,7 +365,7 @@ class Prepare implements BeforeSave
         }
 
         if ($n > (int) $p->get('seats')) {
-            throw new BadRequest('Only ' . (int) $p->get('seats') . ' seat(s) are still held on this group reservation.');
+            throw new BadRequest('Only ' . (int) $p->get('seats') . ' seat(s) are still on hold on this group reservation.');
         }
 
         return $p;
@@ -1020,3 +1020,5 @@ class Prepare implements BeforeSave
 // HKHO335
 
 // HKNS388
+
+// HKHD409

@@ -224,7 +224,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             if (this.tba) { var tc = function (t) { return self.pax.filter(function (x) { return x.type === t; }).length; }; $r.find('.rv-s').html('Adults <b>' + tc('Adult') + '</b> &middot; Children <b>' + tc('Child') + '</b> &middot; Infants <b>' + tc('Infant') + '</b>'); $r.find('.ft').css({marginTop: 0, paddingTop: 0, borderTop: 0}); $r.find('h4').filter(function () { return $(this).text() === 'Passengers'; }).append('<span class="gp">' + this.pax.length + ' PAX</span>'); /* HKHS381 HKGP383 */ $r.find('.tot').hide(); $r.find('.sum .big').text('PENDING').closest('div').find('small').first().text('Hotel'); /* HKHP394 */ } /* HKGS316: no price for a seats-only hold */
             if (this.tba) { $r.find('.ht').replaceWith('<div class="rv-note" style="margin:0 0 10px"><i class="fas fa-info-circle"></i> <b>Hotels:</b> not chosen now. The agent chooses the hotel and rooms when the passengers are booked from this hold.</div>'); } /* HKHO328 */
             if (this.gr && this.GL) { /* HKGR318 */
-                $r.find('h4').first().after(this.GL.strip(this.gr.name, (this.grPb || {}).createdAt, (parseInt(this.avail, 10) || 0) + ' seats still held', (this.grPb || {}).tbaProofId || (this.grPb || {}).tbaPdf));
+                $r.find('h4').first().after(this.GL.strip(this.gr.name, (this.grPb || {}).createdAt, (parseInt(this.avail, 10) || 0) + ' seats still on hold', (this.grPb || {}).tbaProofId || (this.grPb || {}).tbaPdf));
                 $r.find('[data-grpdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF($(this).attr('data-grpdf'), 'Package hold'); } });
                 if (this.grOpts && this.grOpts.length > 1 && this.grPb) { this.grHotelCard($r); } /* HKHO337 */
                 if (this.prToday) { var hp = this.pr, held = this.total(), tt; this.pr = this.prToday; tt = this.total(); this.pr = hp; if (tt > held) { $r.find('.tot').after('<div style="color:#166534;font-size:12px;font-weight:700;text-align:right">you save PKR ' + Math.round(tt - held).toLocaleString('en-US') + ' against today</div>'); } }
@@ -421,7 +421,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             else if (!this.pax.length) { msg = 'Add at least one passenger.'; }
             else if (this.gr && this.grOpts && this.grOpts.length > 1 && !this.grPicked) { msg = 'Choose the hotel and room type first.'; } /* HKHO337 */
             else if (!this.tba && this.pax.some(function (x) { return !self.cost(x); })) { msg = 'No price is set for this passenger type in this room. Choose another room.'; }
-            else if (this.seatN() > this.avail) { msg = this.gr ? 'Only ' + this.avail + ' seat(s) are still held for you on this group reservation.' : 'Only ' + this.avail + ' seat(s) are available.'; }
+            else if (this.seatN() > this.avail) { msg = this.gr ? 'Only ' + this.avail + ' seat(s) are still on hold for you on this group reservation.' : 'Only ' + this.avail + ' seat(s) are available.'; }
             /* HKROOMCAP204: a Double / Triple / Quad room must be filled (adults + children in multiples of the room size) */
             else if (!this.tba && {Double: 2, Triple: 3, Quad: 4}[this.room] && (function () { var n = self.pax.filter(function (x) { return x.type !== 'Infant'; }).length, c = {Double: 2, Triple: 3, Quad: 4}[self.room]; if (n % c) { msg = self.room + ' rooms hold ' + c + ' people: you chose ' + n + '. Add ' + (c - n % c) + ' more passenger(s) or choose another room type.'; return true; } return false; })()) { }
             if (msg) { X.info('Check the reservation', msg); return; }
@@ -523,3 +523,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKRB403 */
 
 /* HKPF406 */
+
+/* HKHD409 */

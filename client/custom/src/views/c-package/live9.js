@@ -86,7 +86,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             window.HKTBAON = false; $('#hk-tba-bar').remove(); $('#hk-grbar').remove();
             var gp = window.HKGRPICK; /* HKGS315: the agent came from the group page to book passengers from the hold */
             if (gp && Date.now() - gp.t < 3600000) {
-                $('body').append('<div id="hk-grbar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">BOOK FROM HOLD UR# ' + $('<div>').text(gp.name).html() + ' (' + (parseInt(gp.seats, 10) || 0) + ' seats held): choose the same package and a price.<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
+                $('body').append('<div id="hk-grbar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">BOOK FROM HOLD UR# ' + $('<div>').text(gp.name).html() + ' (' + (parseInt(gp.seats, 10) || 0) + ' seats on hold): choose the same package and a price.<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
                 $('#hk-grbar [data-x]').on('click', function () { window.HKGRPICK = null; $('#hk-grbar').remove(); });
             }
             if (window.HKTBAMODE && Date.now() - window.HKTBAMODE < 600000) {
@@ -565,7 +565,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $tr.find('.bk').filter(function () { return (L.rooms[$(this).attr('data-room')] || 0) > 0; }).css({outline: '4px solid #b8862d', outlineOffset: '-2px', background: 'linear-gradient(135deg,#d9b25f,#f3d98b)', color: '#0b2a5b'}).find('b,small').css('color', '#0b2a5b');
             $c.find('th').filter(function () { var tx = $(this).text().trim(); return (L.rooms[tx.charAt(0).toUpperCase() + tx.slice(1).toLowerCase()] || 0) > 0; }).css({background: '#d9b25f', color: '#0b2a5b'});
             var at = new Date(), f = function (o) { return at.toLocaleString('en-GB', Object.assign({timeZone: 'Asia/Karachi'}, o)); };
-            $c.find('.bx').prepend('<div style="background:#0b2a5b;color:#f3d98b;border:2px solid #d9b25f;border-radius:10px;padding:10px 16px;margin:0 0 10px;font:700 15px Arial,sans-serif;letter-spacing:.3px">SEATS HELD: ' + $('<div>').text(names.join(' + ') + ' \u00b7 ' + L.txt).html() + ' &nbsp;\u00b7&nbsp; ' + f({weekday: 'long'}) + ' | ' + f({day: '2-digit', month: 'long', year: 'numeric'}) + ', ' + f({hour: '2-digit', minute: '2-digit', hour12: false}) + '</div>');
+            $c.find('.bx').prepend('<div style="background:#0b2a5b;color:#f3d98b;border:2px solid #d9b25f;border-radius:10px;padding:10px 16px;margin:0 0 10px;font:700 15px Arial,sans-serif;letter-spacing:.3px">SEATS ON HOLD: ' + $('<div>').text(names.join(' + ') + ' \u00b7 ' + L.txt).html() + ' &nbsp;\u00b7&nbsp; ' + f({weekday: 'long'}) + ' | ' + f({day: '2-digit', month: 'long', year: 'numeric'}) + ', ' + f({hour: '2-digit', minute: '2-digit', hour12: false}) + '</div>');
             window.HKTBASNAP = null;
             window.HKTBASNAPP = lib('/client/custom/lib/html2canvas.min.js').then(function () { return lib('/client/custom/lib/jspdf.umd.min.js'); }).then(function () { return new Promise(function (ok) { var n = 0, t = setInterval(function () { if (document.querySelector('[data-tbaname]') || ++n > 40) { clearInterval(t); setTimeout(ok, 250); } }, 100); }); }).then(function () { /* HKTBA278 */
                 $('body').append($c);
@@ -604,7 +604,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 require(['custom:hk-pax3'], function (X) {
                     X.css();
                     X.modal('<h3>You Already Hold Seats On This Package</h3><div class="hkp-act" style="flex-direction:column;align-items:stretch">' +
-                        hs.map(function (h, i) { return '<button class="hkp-b" data-h="' + i + '">Book Passengers From This Hold<small style="display:block;font-weight:400">UR# ' + $('<div>').text(h.name).html() + ' &middot; ' + $('<div>').text(h.tbaName || '').html() + ' &middot; ' + (parseInt(h.seats, 10) || 0) + ' Seats Still Held &middot; Ends ' + fd(h.tbaDeadline) + '</small></button>'; }).join('') +
+                        hs.map(function (h, i) { return '<button class="hkp-b" data-h="' + i + '">Book Passengers From This Hold<small style="display:block;font-weight:400">UR# ' + $('<div>').text(h.name).html() + ' &middot; ' + $('<div>').text(h.tbaName || '').html() + ' &middot; ' + (parseInt(h.seats, 10) || 0) + ' Seats Still On Hold &middot; Ends ' + fd(h.tbaDeadline) + '</small></button>'; }).join('') +
                         '<button class="hkp-g" data-new>New Booking At Today\'s Rates</button><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
                         $o.find('[data-h]').on('click', function () { var h = hs[parseInt($(this).attr('data-h'), 10)]; close(); self.grGo($b, closeM, {id: h.id, name: h.name, seats: parseInt(h.seats, 10) || 0}); });
                         $o.find('[data-new]').on('click', function () { close(); self.grGo($b, closeM, null); });
@@ -846,3 +846,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKYH400 */
 
 /* HKFH401 */
+
+/* HKHD409 */

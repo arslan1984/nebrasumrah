@@ -8,8 +8,8 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
     };
     var strip = function (name, iso, extra, pdf) {
         return '<div class="hk-grstrip" style="background:linear-gradient(135deg,#0b2a5b,#16438c);border:1.5px solid #d9b25f;border-radius:10px;padding:9px 16px;color:#f3d98b;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">' +
-            '<span>&#128274; HELD RATES &middot; locked ' + esc(fd(iso)) + ' &middot; from hold UR ' + esc(name) + (extra ? ' &middot; ' + extra : '') + '</span>' +
-            (pdf ? '<span data-grpdf="' + esc(pdf) + '" style="cursor:pointer;font-weight:600;color:#fff;font-size:13px"><i class="fas fa-eye"></i> View package as held</span>' : '') + '</div>';
+            '<span>&#128274; HOLD RATES &middot; locked ' + esc(fd(iso)) + ' &middot; from hold UR ' + esc(name) + (extra ? ' &middot; ' + extra : '') + '</span>' +
+            (pdf ? '<span data-grpdf="' + esc(pdf) + '" style="cursor:pointer;font-weight:600;color:#fff;font-size:13px"><i class="fas fa-eye"></i> View Package On Hold</span>' : '') + '</div>';
     };
     /* HKHO337: the hotel packages locked for a hold: hotel names, Sharing / Quad / Triple / Double, the rates held on the day. With pick() a rate is a button that chooses that hotel and room. */
     var hotels = function (c) { /* HKHO353 */
@@ -111,3 +111,5 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
 // HKBF360
 
 /* HKPH380 */
+
+/* HKHD409 */
