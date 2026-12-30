@@ -221,7 +221,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 '<h4>Passengers</h4><div class="card">' + rows +
                 '<div class="ft"><div class="rv-s">Seats needed <b>' + this.seatN() + '</b> &nbsp;(Adults <b>' + this.n.Adult.M + '</b> &middot; Children <b>' + this.n.Child.M + '</b> &middot; Infants <b>' + this.n.Infant.M + '</b>)</div><!-- HKSEAT237 --><div class="tot">Total: ' + self.money(self.total()) + '</div><button class="bt' + (this.tba ? ' gb' : '') + '" data-act="reserve">' + (this.tba ? 'Hold ' + this.seatN() + ' Seats' : 'Reserve') + '</button></div></div>';
             var $r = this.$el.find('.hk-bk').html(h);
-            if (this.tba) { var tc = function (t) { return self.pax.filter(function (x) { return x.type === t; }).length; }; $r.find('.rv-s').html('Adults <b>' + tc('Adult') + '</b> &middot; Children <b>' + tc('Child') + '</b> &middot; Infants <b>' + tc('Infant') + '</b>'); $r.find('.ft').css({marginTop: 0, paddingTop: 0, borderTop: 0}); $r.find('h4').filter(function () { return $(this).text() === 'Passengers'; }).append('<span class="gp">' + this.pax.length + ' PAX</span>'); /* HKHS381 HKGP383 */ $r.find('.tot').hide(); $r.find('.sum .big').text('ALL ROOM TYPES').closest('div').find('small').first().text('Rates'); } /* HKGS316: no price for a seats-only hold */
+            if (this.tba) { var tc = function (t) { return self.pax.filter(function (x) { return x.type === t; }).length; }; $r.find('.rv-s').html('Adults <b>' + tc('Adult') + '</b> &middot; Children <b>' + tc('Child') + '</b> &middot; Infants <b>' + tc('Infant') + '</b>'); $r.find('.ft').css({marginTop: 0, paddingTop: 0, borderTop: 0}); $r.find('h4').filter(function () { return $(this).text() === 'Passengers'; }).append('<span class="gp">' + this.pax.length + ' PAX</span>'); /* HKHS381 HKGP383 */ $r.find('.tot').hide(); $r.find('.sum .big').text('PENDING').closest('div').find('small').first().text('Hotel'); /* HKHP394 */ } /* HKGS316: no price for a seats-only hold */
             if (this.tba) { $r.find('.ht').replaceWith('<div class="rv-note" style="margin:0 0 10px"><i class="fas fa-info-circle"></i> <b>Hotels:</b> not chosen now. The agent chooses the hotel and rooms when the passengers are booked from this hold.</div>'); } /* HKHO328 */
             if (this.gr && this.GL) { /* HKGR318 */
                 $r.find('h4').first().after(this.GL.strip(this.gr.name, (this.grPb || {}).createdAt, (parseInt(this.avail, 10) || 0) + ' seats still held', (this.grPb || {}).tbaProofId || (this.grPb || {}).tbaPdf));
@@ -513,3 +513,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKBL389 */
 
 /* HKOH392 */
+
+/* HKHP394 */
