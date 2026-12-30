@@ -440,7 +440,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
                 window.HKPK = null; window.HKGR = null; Espo.Ui.success('On hold. UR# ' + b.name);
                 self._pf = null; window.HKTBASNAP = null; window.HKTBASNAPP = null; var go = (self.tba ? '#CPackageBooking/confirm/id=' : '#CPackageBooking/receipt/id=') + b.id; if (self.gr) { go = '#CPackageBooking/confirm/id=' + self.gr.id; Espo.Ui.success('Batch ' + b.name + ' reserved for ' + self.seatN() + ' seats. Open it below to add the passports.'); } /* HKGS317 */
                 if (!self.tba) { window.location.hash = go; return; }
-                X.modal('<h3>Seats held</h3><p>UR# <b>' + b.name + '</b> holds <b>' + self.seatN() + '</b> seats, with the package PDF attached. When the passports are in, choose the same package and book the passengers from this hold.</p><div class="hkp-act"><button class="hkp-b" data-ok>OK</button></div>', function ($o, close) { $o.find('[data-ok]').on('click', function () { close(); window.location.hash = '#CPackageBooking/res/st=hold'; }); }); /* HKGS315 */
+                X.modal('<h3>UR# ' + b.name + ' ON HOLD</h3><p style="margin:0 0 6px"><b>Time limit :</b> ' + (function () { var d = b.tbaDeadline ? new Date(String(b.tbaDeadline).replace(' ', 'T') + 'Z') : null; if (!d || isNaN(d.getTime())) { return '-'; } var z = function (n) { return (n < 10 ? '0' : '') + n; }; return self.fdate(d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate())) + ', ' + z(d.getHours()) + ':' + z(d.getMinutes()); })() + '</p><p style="margin:0"><b>Note:</b> Submit Passports &amp; Choose Package Hotels For UR Confirmation</p><div class="hkp-act"><button class="hkp-b" data-ok>OK</button></div>', function ($o, close) { $o.find('[data-ok]').on('click', function () { close(); window.location.hash = '#CPackageBooking/res/st=hold'; }); }); /* HKGS315 */
             }, function (xhr) {
                 Espo.Ui.notify(false);
                 var m = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-Status-Reason') : '';
@@ -511,3 +511,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKNS388 */
 
 /* HKBL389 */
+
+/* HKOH392 */
