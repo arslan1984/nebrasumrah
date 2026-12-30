@@ -61,7 +61,7 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
             $(document).off('keydown.hkhot').on('keydown.hkhot', function (ev) { if (ev.key === 'Escape' && $.contains(document.body, $m[0]) && !$('#hk-pdfv').length) { closeM(); } });
             $m.on('click', function (ev) { if (ev.target === $m[0]) { closeM(); } });
             $m.find('[data-c]').on('click', closeM);
-            $m.find('[data-pdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF(c.pdf, 'Package held \u00b7 UR ' + c.name); } });
+            $m.find('[data-pdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF(c.pdf, 'Package hold \u00b7 UR ' + c.name); } });
             $m.on('click', '.pbk', function () { if ($(this).hasClass('ro') || !c.pick) { return; } var id = String($(this).data('b')), r = String($(this).data('room')); closeM(); c.pick(id, r); });
             $('#hk-hh3-css').length || $('head').append('<style id="hk-hh3-css">#hk-pd{z-index:20150!important}#hk-pd .bk.bkd{height:auto!important;min-height:44px;padding:4px 0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}#hk-pd .bk.bkd b{position:relative;display:block}#hk-pd .bk small{font-size:11px!important;font-weight:700;color:#0b2a5b;position:relative;margin-top:2px}</style>'); /* HKBF360 */
             $('#hk-hh2-css').length || $('head').append('<style id="hk-hh2-css">#hk-pd tr.hkb td{background:#fff8e6}#hk-pd tr.hkb td.hb1{border-left:5px solid #d9b25f}#hk-pd .hkbt{display:inline-block;background:#d9b25f;color:#0b2a5b;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}#hk-pd .bk small{display:block;font-size:10px;font-weight:700;color:#0b2a5b;position:relative;line-height:1}#hk-pd .hkbl{margin-top:12px;border:1px solid #d9b25f;border-radius:12px;padding:8px 14px;font-size:13px;color:#0b2a5b}#hk-pd .hkbl>div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #eee3c8}#hk-pd .hkbl>div:last-child{border-bottom:0}#hk-pd .hkbs{font-style:normal;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:#fde7c3;color:#8a5200;margin-left:6px}#hk-pd .bk.sel::after{background:linear-gradient(135deg,#d9b25f,#f3d98b)!important}#hk-pd .bk.sel b{color:#0b2a5b!important}#hk-pd .bk.ro{cursor:default}#hk-pd tr.hko{opacity:.45}#hk-pd .bx{border-radius:16px}</style>');
@@ -86,7 +86,7 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
                 var el = $(strip(p.name, p.createdAt, '', p.tbaProofId || p.tbaPdf)), at = o.before ? $root.find(o.before).first() : $root.find('h4').first();
                 if (at.length) { if (o.before) { at.before(el); } else { at.after(el); } } else { $root.prepend(el); }
                 el.find('[data-grpdf]').on('click', function () {
-                    if (window.HKVIEWPDF) { window.HKVIEWPDF($(this).attr('data-grpdf'), 'Package held \u00b7 UR ' + p.name); }
+                    if (window.HKVIEWPDF) { window.HKVIEWPDF($(this).attr('data-grpdf'), 'Package hold \u00b7 UR ' + p.name); }
                 });
                 if (o.footer) {
                     $root.find('.hk-rc').first().append('<div class="hk-grfoot" style="margin:12px 0 0;padding:9px 12px;background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;color:#7a5200;font-weight:700;font-size:13px">Rates locked on ' + esc(fd(p.createdAt)) + ' under group hold UR ' + esc(p.name) + '. These are not the current package rates.</div>');
@@ -109,3 +109,5 @@ define('custom:hk-grlock', ['custom:views/c-package-booking/tba1', 'custom:hk-pa
 // HKBK356
 
 // HKBF360
+
+/* HKPH380 */

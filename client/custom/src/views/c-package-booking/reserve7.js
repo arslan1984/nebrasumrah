@@ -225,7 +225,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             if (this.tba) { $r.find('.ht').replaceWith('<div class="rv-note" style="margin:0 0 10px"><i class="fas fa-info-circle"></i> <b>Hotels:</b> not chosen now. The agent chooses the hotel and rooms when the passengers are booked from this hold.</div>'); } /* HKHO328 */
             if (this.gr && this.GL) { /* HKGR318 */
                 $r.find('h4').first().after(this.GL.strip(this.gr.name, (this.grPb || {}).createdAt, (parseInt(this.avail, 10) || 0) + ' seats still held', (this.grPb || {}).tbaProofId || (this.grPb || {}).tbaPdf));
-                $r.find('[data-grpdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF($(this).attr('data-grpdf'), 'Package held'); } });
+                $r.find('[data-grpdf]').on('click', function () { if (window.HKVIEWPDF) { window.HKVIEWPDF($(this).attr('data-grpdf'), 'Package hold'); } });
                 if (this.grOpts && this.grOpts.length > 1 && this.grPb) { this.grHotelCard($r); } /* HKHO337 */
                 if (this.prToday) { var hp = this.pr, held = this.total(), tt; this.pr = this.prToday; tt = this.total(); this.pr = hp; if (tt > held) { $r.find('.tot').after('<div style="color:#166534;font-size:12px;font-weight:700;text-align:right">you save PKR ' + Math.round(tt - held).toLocaleString('en-US') + ' against today</div>'); } }
             } /* HKGS315 */
@@ -494,3 +494,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKHO337 */
 
 /* HKHO353 */
+
+/* HKPH380 */
