@@ -81,8 +81,14 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             }
             if (window.HKTBAMODE && Date.now() - window.HKTBAMODE < 600000) {
                 window.HKTBAMODE = 0; window.HKTBAON = true;
-                $('body').append('<div id="hk-tba-bar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">' + (window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000 ? (window.HKTBAADD.mode === 'beds' ? 'UR# ' + window.HKTBAADD.name + ': choose a room of the same package to add beds.' : 'UR# ' + window.HKTBAADD.name + ': choose another hotel or package to add to this UR.') : 'GROUP RESERVATION: choose the flight, then the number of seats (adults, children, infants). No hotel or room is chosen now.') + '<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
+                $('body').append('<div id="hk-tba-bar" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1040;background:linear-gradient(135deg,#0b2a5b,#16438c);color:#f3d98b;border:1.5px solid #d9b25f;border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:0 6px 24px rgba(7,29,66,.45);display:flex;gap:14px;align-items:center">' + (window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000 ? (window.HKTBAADD.mode === 'beds' ? 'UR# ' + window.HKTBAADD.name + ': choose a room of the same package to add beds.' : 'UR# ' + window.HKTBAADD.name + ': choose another hotel or package to add to this UR.') : 'GROUP RESERVATION: Choose the Flights and Reserve # of Seats') + '<button type="button" data-x style="background:#d9b25f;color:#1a1a1a;border:0;border-radius:8px;padding:5px 14px;font-weight:800;cursor:pointer">Cancel</button></div>');
                 $('#hk-tba-bar [data-x]').on('click', function () { window.HKTBAADD = null; window.HKTBAON = false; $('#hk-tba-bar').remove(); });
+                if (!(window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000)) { /* HKGC393 */
+                    var $gb = $('#hk-tba-bar').hide(), $gc = $('<div id="hk-tba-card" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1050;width:min(440px,92vw);box-sizing:border-box;background:#fff;border-radius:16px;border-top:8px solid #d9b25f;padding:20px 24px;box-shadow:0 18px 50px rgba(7,29,66,.4)"><h3 style="margin:0 0 8px;color:#0b2a5b;font-weight:800;font-size:20px">Group Reservation</h3><p style="margin:0 0 18px;color:#0b2a5b;font-size:15px;font-weight:600">Choose the Flights and Reserve # of Seats</p><div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" data-gc style="background:#fff;color:#0b2a5b;border:1.5px solid #0b2a5b;border-radius:8px;padding:6px 16px;font-weight:800;cursor:pointer">Cancel</button><button type="button" data-go style="background:#0b2a5b;color:#f3d98b;border:1.5px solid #d9b25f;border-radius:8px;padding:6px 22px;font-weight:800;cursor:pointer">OK</button></div></div>');
+                    $('body').append($gc);
+                    $gc.find('[data-go]').on('click', function () { $gc.remove(); $gb.show(); });
+                    $gc.find('[data-gc]').on('click', function () { $gc.remove(); window.HKTBAADD = null; window.HKTBAON = false; $gb.remove(); $('.hk-up [data-act="grb"]').removeClass('on'); });
+                }
             }
             $('.hk-up [data-act="grb"]').toggleClass('on', !!window.HKTBAON);
         },
@@ -816,3 +822,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKAO386 */
 
 /* HKNS388 */
+
+/* HKGC393 */
