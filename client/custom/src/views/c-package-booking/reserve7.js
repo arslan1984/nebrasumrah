@@ -143,7 +143,7 @@ define('custom:views/c-package-booking/reserve7', ['custom:hk-pax3', 'view'], fu
                 Espo.Ajax.getRequest('CPackageBooking/' + this.gr.id).then(function (pb) { /* the rates held on the day, and only the seats still held */
                     var r = {}, P = {Adult: {}, Child: {}, Infant: {}}; try { r = JSON.parse(pb.tbaRates || '{}') || {}; } catch (x) {} /* HKHO324 */ this.grOpts = Array.isArray(r.opts) ? r.opts : []; if (String(pb.packageId) !== String(this.gid)) { var oo = this.grOpts.filter(function (o) { return String(o.id) === String(this.gid); }.bind(this))[0]; r = (oo && oo.rates) || {}; }
                     ['Sharing', 'Double', 'Triple', 'Quad'].forEach(function (m) { if (parseFloat(r['adult' + m]) > 0) { P.Adult[m] = parseFloat(r['adult' + m]); } if (parseFloat(r['child' + m]) > 0) { P.Child[m] = parseFloat(r['child' + m]); } if (parseFloat(r.infant) > 0) { P.Infant[m] = parseFloat(r.infant); } });
-                    this.prToday = this.pr; this.pr = P; var pa = this.avail; this.avail = String(pb.packageId) !== String(this.gid) ? Math.max(0, Math.min(parseInt(pb.seats, 10) || 0, pa)) : (parseInt(pb.seats, 10) || 0); this.grPb = pb; /* HKGR318 */
+                    this.prToday = this.pr; this.pr = P; var pa = this.avail; this.avail = String(pb.packageId) !== String(this.gid) ? Math.max(0, Math.min(parseInt(pb.seats, 10) || 0, pa)) : (parseInt(pb.seats, 10) || 0); this.grPb = pb; /* HKGR318 */ /* HKPF406 */ try { var hp = JSON.parse(pb.passengers || '[]'), nA = 0, nC = 0, nI = 0; hp.forEach(function (x) { if (x.type === 'Infant') { nI++; } else if (x.type === 'Child') { nC++; } else { nA++; } }); if (nA + nC > 0) { this.n = {Adult: {M: nA, F: 0}, Child: {M: nC, F: 0}, Infant: {M: nI, F: 0}}; this.kids = []; for (var ki = 0; ki < nC; ki++) { this.kids.push('Without'); } this.mk(); } } catch (x2) {}
                     if (!P.Adult[this.room]) { this.room = ['Sharing', 'Quad', 'Triple', 'Double'].filter(function (m) { return P.Adult[m]; })[0] || this.room; }
                     var ids = this.grOpts.map(function (o) { return o.id; }), go = function () { require(['custom:hk-grlock'], function (L) { this.GL = L; fin(); }.bind(this)); }.bind(this);
                     if (ids.length > 1) { Espo.Ajax.getRequest('CPackage', {maxSize: 200, select: 'seatsLeft,status,umrahKey', where: [{type: 'in', attribute: 'id', value: ids}]}).then(function (rr) { this.grSeats = {}; (rr.list || []).forEach(function (x) { this.grSeats[x.id] = x; }.bind(this)); var ok = (this.grSeats[pb.packageId] || {}).umrahKey; if (ok && (this.grSeats[this.gid] || {}).umrahKey) { /* HKHO336 */ this.avail = parseInt(pb.seats, 10) || 0; } /* HKHO335 */ go(); }.bind(this), go); } else { go(); }
@@ -521,3 +521,5 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 /* HKPA402 */
 
 /* HKRB403 */
+
+/* HKPF406 */

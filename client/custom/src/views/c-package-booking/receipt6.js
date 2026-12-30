@@ -257,7 +257,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                         hrs += '<div class="hr2"><span class="ct">' + h[0] + '</span><span class="hn">' + up(h[1]) + (/SIMILAR/i.test(String(h[1])) ? '' : ' / SIMILAR') + '</span><span class="hd2">' + (a ? sh(a) + ' - ' + sh(z) : '') + '</span><span class="nts">' + n + ' nights</span></div>';
                     });
                 }
-                var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
+                var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room && !hold && !p.seatHold ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' /* HKPF406 */ + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
                 var inc = hold ? ['Air tickets'] : ['Air tickets', 'Umrah visa', 'Round trip bus transport', 'Accommodation', 'Ziyarat'];
                 var note = ubDoc ? 'THIS BOOKING IS WITH THE NEBRAS TEAM FOR REVIEW. IT IS NOT A TICKET.' : vur ? 'THIS RESERVATION IS CONFIRMED. IT IS NOW BOOKING UB ' + e(b.name) + '. IT IS NOT A TICKET.' : (hold ? 'SEATS ONLY: THE HOTELS AND ROOMS ARE CHOSEN WHEN THE PASSENGERS ARE BOOKED FROM THIS HOLD. SEATS NOT BOOKED BY THE DEADLINE ARE RELEASED.' : 'RESERVATION ONLY: NOT CONFIRMED AND NOT VALID FOR TRAVEL. Please pay before the time limit to avoid cancellation.');
                 card = head0 + '<div class="bd" style="position:relative">' + wm + '<h2>' + title + '</h2>' + ((/^confirmed/i.test(String(fw.status || '')) || (ubDoc && /approved/i.test(String(fw.status || '')))) ? '<div class="nt2 ok"><span class="okp">' + (ubDoc ? 'APPROVED' : 'CONFIRMED') + '</span></div>' : '<div class="nt2">' + note + '</div>') + info + /* HKCF369 */
@@ -356,3 +356,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 // HKAL371
 
 // HKPN372
+
+/* HKPF406 */
