@@ -638,10 +638,10 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                     var paint = function () {
                         var n = need(), p = placed(), h;
                         if (st.step === 1) {
-                            h = '<h3>How many seats to hold?</h3><p style="margin:0 0 8px">Seats only. Rooms and beds are chosen later, when the passports are in.</p>' +
-                                row('ADULTS', '12 years and above', stp('p', 'adult', st.adult)) + row('CHILDREN', '2 to 11 years' + '', stp('p', 'child', st.childWith + st.childWo)) + row('INFANTS', 'under 2 years, no bed', stp('p', 'infant', st.infant)) +
+                            h = '<h3>How many seats to hold?</h3>' +
+                                row('ADULTS', '12 years and above', stp('p', 'adult', st.adult)) + row('CHILDREN', '2 to 11 years' + '', stp('p', 'child', st.childWith + st.childWo)) + row('INFANTS', 'under 2 years, no seat', stp('p', 'infant', st.infant)) +
                                 box('Seats to hold: ' + sn() + (st.infant ? ' <span style="font-weight:400">+ ' + st.infant + (st.infant > 1 ? ' infants' : ' infant') + ' (no seat)</span>' : '') + (tot() > 0 && st.adult < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '')) + /* HKGS315 */
-                                '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-go' + (tot() > 0 && st.adult >= 1 && (!cap || sn() <= cap) ? '' : ' disabled') + '>Hold seats</button></div>';
+                                '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b hkrl" data-go' + (tot() > 0 && st.adult >= 1 && (!cap || sn() <= cap) ? '' : ' disabled') + '>Hold Seats</button></div><style>@property --hkb{syntax:"<angle>";initial-value:0deg;inherits:false}.hkp-b.hkrl{position:relative;isolation:isolate;background:none!important;border:0!important;color:#f3d98b!important;font-weight:800}.hkp-b.hkrl::before{content:"";position:absolute;inset:-2px;border-radius:10px;z-index:-2;pointer-events:none;background:conic-gradient(from var(--hkb),#16438c 0deg,#16438c 120deg,#f3d98b 170deg,#fff 190deg,#16438c 200deg,#16438c 300deg,#f3d98b 330deg,#fff 350deg,#16438c 360deg);animation:hkrl 4.8s linear infinite}.hkp-b.hkrl::after{content:"";position:absolute;inset:1px;border-radius:8px;z-index:-1;pointer-events:none;background:linear-gradient(135deg,#0b2a5b,#16438c)}.hkp-b.hkrl:disabled::before{animation:none;opacity:.35}.hkp-b.hkrl:disabled{opacity:.7}@keyframes hkrl{to{--hkb:360deg}}@media (prefers-reduced-motion:reduce){.hkp-b.hkrl::before{animation:none}}</style>';
                         } else {
                             h = '<h3>Place the ' + n + ' beds in rooms</h3><p style="margin:0 0 8px">Step 2 of 2. ' + st.adult + ' adult(s), ' + (st.childWith + st.childWo) + ' child(ren), ' + st.infant + ' infant(s).</p>' +
                                 rooms.map(function (r) { return row(r === 'Sharing' ? 'SHARING' : r.toUpperCase(), r === 'Sharing' ? 'seats, one person each' + (st.shares.length ? ' \u00b7 ' + shT() : '') : size[r] + ' people in a room', stp('r', r, st.rooms[r])); }).join('') +
@@ -840,3 +840,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKGM397 */
 
 /* HKNB398 */
+
+/* HKSP399 */
