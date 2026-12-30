@@ -2,6 +2,16 @@
 define('custom:views/c-package/live9', ['view'], function (Dep) {
 
     var R = 'client/custom/res/hotels/';
+    function grLook() { /* HKGM397 */
+        var on = !!window.HKTBAON && !(window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000);
+        $('.hk-up .fld').each(function () {
+            var t = $(this).find('label').text().toUpperCase(); if (t.indexOf('MAKKAH HOTEL') < 0 && t.indexOf('MADINAH HOTEL') < 0) { return; }
+            var $s = $(this).find('select');
+            if (on) { if (!$s.data('hkg')) { $s.data('hkg', 1).prop('disabled', true); $(this).css({opacity: 0.45, filter: 'grayscale(1)', pointerEvents: 'none'}); } }
+            else if ($s.data('hkg')) { $s.data('hkg', 0).prop('disabled', false); $(this).css({opacity: '', filter: '', pointerEvents: ''}); }
+        });
+        $('.hk-up .sd').each(function () { var n = this.firstChild; if (n && n.nodeType === 3) { var w = on ? 'Select Flights' : 'View Options & Prices'; if (n.nodeValue !== w) { n.nodeValue = w; } } });
+    }
     function hkDates() { /* HKDT118: today's date, normal and Hijri (Umm al-Qura) */
         var n = new Date(), g = '', w = '', h = '';
         try { g = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}).format(n); w = new Intl.DateTimeFormat('en-GB', {weekday: 'long'}).format(n); } catch (e) {}
@@ -94,7 +104,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
         },
 
         afterRender: function () {
-            var self = this; this.css(); /* HKNF362 */ if (!(window.HKPK && window.HKPK.r)) { this.$el.find('.hk-up').html(hkSk(3, false)); } this.load();
+            var self = this; this.css(); /* HKNF362 */ /* HKGM397 */ try { var gob = new MutationObserver(grLook); gob.observe(this.$el[0], {childList: true, subtree: true}); var giv = setInterval(function () { if (!$.contains(document.body, self.$el[0])) { clearInterval(giv); gob.disconnect(); return; } grLook(); }, 400); } catch (er) {} if (!(window.HKPK && window.HKPK.r)) { this.$el.find('.hk-up').html(hkSk(3, false)); } this.load();
             /* HKTBA274: opened from TBA Groups > New TBA Group: the package the agent picks is held as a TBA group */
             /* HKGR309 */ this.tbaBar();
             var hkRj = function (done) { var t = window.__hkRjAt || 0; if (Date.now() - t < 60000) { return; } window.__hkRjAt = Date.now(); try { fetch('?entryPoint=RunJobs', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (j) { if (j && j.released > 0) { window.HKPK = null; if (done) { done(); } } }).catch(function () {}); } catch (e) {} };
@@ -826,3 +836,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKGC393 */
 
 /* HKGD396 */
+
+/* HKGM397 */
