@@ -603,9 +603,9 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 if (!$('#hk-ovz').length) { $('head').append('<style id="hk-ovz">.hkp-ov{z-index:20100!important}</style>'); }
                 require(['custom:hk-pax3'], function (X) {
                     X.css();
-                    X.modal('<h3>You hold seats on this package</h3><p style="margin:0 0 8px">Book the passengers from your hold, at the rates held on the day, or make a new booking at today\'s rates.</p><div class="hkp-act" style="flex-direction:column;align-items:stretch">' +
-                        hs.map(function (h, i) { return '<button class="hkp-b" data-h="' + i + '">Book passengers from this hold<small style="display:block;font-weight:400">UR# ' + $('<div>').text(h.name).html() + ' &middot; ' + $('<div>').text(h.tbaName || '').html() + ' &middot; ' + (parseInt(h.seats, 10) || 0) + ' seats still held &middot; ends ' + fd(h.tbaDeadline) + '</small></button>'; }).join('') +
-                        '<button class="hkp-g" data-new>New booking at today\'s rates</button><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
+                    X.modal('<h3>You Already Hold Seats On This Package</h3><div class="hkp-act" style="flex-direction:column;align-items:stretch">' +
+                        hs.map(function (h, i) { return '<button class="hkp-b" data-h="' + i + '">Book Passengers From This Hold<small style="display:block;font-weight:400">UR# ' + $('<div>').text(h.name).html() + ' &middot; ' + $('<div>').text(h.tbaName || '').html() + ' &middot; ' + (parseInt(h.seats, 10) || 0) + ' Seats Still Held &middot; Ends ' + fd(h.tbaDeadline) + '</small></button>'; }).join('') +
+                        '<button class="hkp-g" data-new>New Booking At Today\'s Rates</button><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
                         $o.find('[data-h]').on('click', function () { var h = hs[parseInt($(this).attr('data-h'), 10)]; close(); self.grGo($b, closeM, {id: h.id, name: h.name, seats: parseInt(h.seats, 10) || 0}); });
                         $o.find('[data-new]').on('click', function () { close(); self.grGo($b, closeM, null); });
                         $o.find('[data-c]').on('click', function () { close(); });
@@ -842,3 +842,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKNB398 */
 
 /* HKSP399 */
+
+/* HKYH400 */
