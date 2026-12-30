@@ -135,6 +135,7 @@ class HotelVoucherPrint implements EntryPoint
 
         /* hotel cards */
         $cards = '';
+        $hrows = '';
         $cityCount = [];
         $cityNights = [];
         $cityStays = [];
@@ -170,6 +171,10 @@ class HotelVoucherPrint implements EntryPoint
 
             $line = fn($k, $val) => $val === '' ? '' : '<div class="ln"><span>' . $k . '</span><b>' . $val . '</b></div>';
 
+            $nN = (int) $s->get('nights');
+            $hrows .= '<tr><td><b>' . $e($city === 'Self' ? 'Own hotel' : ($city ?: 'Hotel')) . '</b></td><td>' . $e($s->get('name')) . '</td><td>'
+                . ($in ? date('l', $in) . '<br>' . date('d F Y', $in) : '') . '</td><td>' . ($out ? date('l', $out) . '<br>' . date('d F Y', $out) : '') . '</td><td>'
+                . $e($room) . ($meal !== '' ? '<br><span class="lb">' . $e($meal) . '</span>' : '') . '</td><td class="mo">' . $e($s->get('confirmationNo')) . '</td><td class="c"><span class="nt">' . $nN . '</span></td></tr>'; /* HKTV373 */
             $cards .= '<div class="hc ' . $kind . '"><div class="hh">' . $e($title) . '</div><div class="hb"><div class="hn">' . $e($s->get('name')) . '</div>'
                 . ($address !== '' ? '<div class="ha">' . nl2br($e($address)) . '</div>' : '<div class="ha">&nbsp;</div>')
                 . $line('Check-in Date', $in ? date('d M Y', $in) . $day($in) : '')
@@ -187,7 +192,7 @@ class HotelVoucherPrint implements EntryPoint
         /* mutamers (passport list) */
         $guests = '';
         if ($mutamers) {
-            $guests = '<div class="sec"><div class="st">ALL GUESTS</div><table class="t"><tr><th>#</th><th>Passport No</th><th>Guest name</th><th>Gender</th><th>Type</th><th>Bed</th><th>Group No</th></tr>';
+            $guests = '<div class="sec"><div class="st">1 · Guests</div><table class="t"><colgroup><col style="width:5%"><col style="width:18%"><col style="width:33%"><col style="width:12%"><col style="width:10%"><col style="width:8%"><col style="width:14%"></colgroup><tr><th>#</th><th>Passport</th><th>Guest name</th><th>Gender</th><th>Type</th><th>Bed</th><th>Group no</th></tr>';
 
             foreach ($mutamers as $i => $m) {
                 $guests .= '<tr><td class="c">' . ($i + 1) . '</td><td>' . $e($m['passport'] ?? '') . '</td><td><b>' . $e($m['name'] ?? '') . '</b>' . (!empty($m['head']) ? ' <small>(Head)</small>' : '') . '</td><td>'
@@ -207,21 +212,20 @@ class HotelVoucherPrint implements EntryPoint
         foreach ($services as $t) {
             $svcTypes[(string) $t->get('serviceType')] = true;
             $hasTransport = true;
-            $transport .= '<tr><td>' . $this->d($t->get('travelDate')) . '</td><td><b>' . $e($t->get('vehicleType')) . '</b></td><td>'
+            $transport .= '<tr><td>' . ($t->get('travelDate') ? date('l | d F Y', strtotime((string) $t->get('travelDate'))) : '') . '</td><td><b>' . $e($t->get('vehicleType')) . '</b></td><td>'
                 . $e($t->get('serviceType')) . '</td><td>' . $e($t->get('route') ?: trim($t->get('pickupLocation') . ($t->get('dropoffLocation') ? ' → ' . $t->get('dropoffLocation') : ''))) . '</td><td>'
-                . $e($t->get('supplierName')) . '</td><td>'
-                . $e(((string) $t->get('confirmed') === 'Yes' || in_array((string) $t->get('status'), ['Confirmed', 'Completed'], true)) ? 'Yes' : 'No') . '</td></tr>';
+                . $e($t->get('supplierName')) . '</td></tr>';
         }
 
         if ($transport !== '') {
-            $transport = '<div class="sec"><div class="st">TRANSPORT</div><table class="t"><tr><th>Date</th><th>Type</th><th>Service</th><th>Route</th><th>Transporter</th><th>Confirmed</th></tr>' . $transport . '</table></div>';
+            $transport = '<div class="sec"><div class="st">4 · Transport</div><table class="t"><colgroup><col style="width:30%"><col style="width:8%"><col style="width:22%"><col style="width:24%"><col style="width:16%"></colgroup><tr><th>Date</th><th>Type</th><th>Service</th><th>Route</th><th>Transporter</th></tr>' . $transport . '</table></div>';
         }
 
         /* flight text scanned from the portal: "Flight: SV723 | Sector: ISB - JED | Departure: 21-Nov - 10:30 | Arrival: ..." */
         $flightPart = function (string $text, string $label): string {
             return preg_match('/' . $label . '\s*:\s*([^|]+)/i', $text, $m) ? trim($m[1]) : '';
         };
-        $fmt = fn($d) => $d ? date('d M Y  H:i', strtotime((string) $d . ' UTC') + 0) : '';
+        $fmt = fn($d) => $d ? date('l | d F Y · H:i', strtotime((string) $d . ' UTC') + 0) : ''; /* HKTV373 */
         $flightRow = function (string $title, $flight, $sector, $dep, $arr, $depAt, $arrAt, $no = '') use ($e, $flightPart, $fmt): string {
             $f = (string) $flight;
             $structured = stripos($f, 'Flight:') !== false || stripos($f, 'Sector:') !== false;
@@ -247,9 +251,9 @@ class HotelVoucherPrint implements EntryPoint
                 if ($one($secDep) && $pr && $pr[1] === $one($secDep)) { $secDep = $one($secDep) . ' - ' . $pr[0]; }
                 if ($one($secRet) && $pd && $pd[0] === $one($secRet)) { $secRet = $pd[1] . ' - ' . $one($secRet); }
             }
-            $flights = '<div class="sec"><div class="st">FLIGHTS</div><table class="t"><tr><th></th><th>Flight</th><th>Sector</th><th>Departure</th><th>Arrival</th></tr>'
-                . $flightRow('Departure (Pakistan → KSA)', $v->get('departureFlight'), $secDep, $v->get('departureDate'), $v->get('departureArrival'), $v->get('depDepartureAt'), $v->get('depArrivalAt'), $v->get('departureFlightNo'))
-                . $flightRow('Arrival (KSA → Pakistan)', $v->get('returnFlight'), $secRet, $v->get('returnDeparture'), $v->get('returnArrival'), $v->get('retDepartureAt'), $v->get('retArrivalAt'), $v->get('returnFlightNo')) . '</table></div>';
+            $flights = '<div class="sec"><div class="st">2 · Flights</div><table class="t"><colgroup><col style="width:17%"><col style="width:9%"><col style="width:13%"><col style="width:30.5%"><col style="width:30.5%"></colgroup><tr><th>Direction</th><th>Flight</th><th>Sector</th><th>Departure</th><th>Arrival</th></tr>'
+                . $flightRow('Pakistan to KSA', $v->get('departureFlight'), $secDep, $v->get('departureDate'), $v->get('departureArrival'), $v->get('depDepartureAt'), $v->get('depArrivalAt'), $v->get('departureFlightNo'))
+                . $flightRow('KSA to Pakistan', $v->get('returnFlight'), $secRet, $v->get('returnDeparture'), $v->get('returnArrival'), $v->get('retDepartureAt'), $v->get('retArrivalAt'), $v->get('returnFlightNo')) . '</table></div>';
         }
 
         $acc = '';
@@ -360,87 +364,72 @@ class HotelVoucherPrint implements EntryPoint
 
         $css = <<<'CSS'
 *{box-sizing:border-box}
-body{font:13px/1.45 Arial,Helvetica,sans-serif;color:#10233f;margin:0;background:#e9eef6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page{width:210mm;min-height:297mm;margin:12px auto;background:#fff;position:relative;overflow:hidden}
-.hero{padding:4mm 11mm 2mm;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:8px;background:linear-gradient(180deg,#f4f8fd,#fff)}
-.hero .a{font-size:19px;font-weight:800;color:#0a2c55;line-height:1.1}.hero .a .alg{display:block;height:10mm;width:auto;max-width:48mm;object-fit:contain;margin:0 0 2mm}.hero .a small{display:block;font-weight:400;font-style:italic;color:#51648a;font-size:11px;margin-top:3px}
-.hero .m{text-align:center;border-left:1px solid #cdd7e8;border-right:1px solid #cdd7e8;padding:2px 8px}
-.logo{font-size:24px;font-weight:800;letter-spacing:3px;color:#0a2c55}.logo img{display:block;margin:0 auto 2px;max-height:15mm;max-width:46mm;width:auto}.tag{font-size:8px;letter-spacing:1.6px;color:#51648a}
-.hero .p{text-align:right;font-size:26px;font-weight:800;letter-spacing:1px;color:#0a2c55;line-height:1}.hero .p small{display:block;font-size:12px;letter-spacing:5px;color:#b8893a;margin-top:5px;font-weight:600}
-.band{background:#0a2c55;color:#fff;padding:2.5mm 11mm;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #d9b25f}
-.band h1{margin:0;font-size:26px;letter-spacing:1.5px;font-weight:700}.band h1+div{color:#e3bc66;letter-spacing:4px;font-size:15px;margin-top:2px}
-.band .off{display:flex;align-items:center;gap:8px;background:#fff;border-radius:8px;padding:3px 10px;margin:0 10px 0 auto}.band .off img{height:11mm;width:auto;display:block}.band .off span{color:#0a2c55;font-weight:800;font-size:11px;letter-spacing:.6px;max-width:34mm;line-height:1.2}
-.band i{font:italic 17px Georgia,serif;text-align:right;line-height:1.3;color:#eaf0fa}
-.body{padding:3mm 11mm 0}
-.strip{display:grid;grid-template-columns:1fr .9fr 1.3fr 28mm;align-items:center;border:1px solid #cfdaec;border-radius:9px;padding:4px 6px;margin-bottom:6px;background:#fbfcff}
-.strip div{padding:2px 14px;border-right:1px solid #dbe4f2}.strip div:last-child{border-right:0}.qr{padding:0 6px!important;text-align:center}.qr #hkqr{width:22mm;height:22mm;margin:0 auto}.qr small{font-size:8.5px!important;margin-top:1px}
-.strip small{display:block;color:#6d7c99;font-size:11px}.strip b{font-size:16px;color:#0a2c55}.strip em{font-size:11.5px;font-style:normal;color:#51648a;display:block}
-.guest{display:grid;grid-template-columns:1.25fr 1fr;border:1px solid #cfdaec;border-radius:9px;overflow:hidden;margin-bottom:6px}
-.gt{background:#0a2c55;color:#fff;padding:5px 16px;font-weight:700;letter-spacing:1px;display:inline-block;border-radius:0 0 18px 0;font-size:13px}
-.gl{padding:0 0 8px}.gl .rows{padding:6px 16px 0}.gr{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 20px;font:italic 17px/1.4 Georgia,serif;color:#27406a;border-left:1px solid #dbe4f2}
-.ln{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dotted #dde5f2}.ln span{color:#51648a;white-space:nowrap}.ln b{text-align:right;color:#0a2c55}.ln em{font-style:normal;color:#6d7c99;font-weight:400}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
-.plan{margin:6px 0;padding:5px 12px;border:1px solid #cfdaec;border-radius:10px;background:#f5f9ff}.plan .pt{font-size:11px;letter-spacing:2px;color:#5a6f89;font-weight:700;margin-bottom:6px}.plan .pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.plan .pl{padding:5px 10px;border-radius:14px;color:#fff;font-size:12px;background:#0a2c55}.plan .pl.md{background:#1b6b5a}.plan .pl.sf{background:#6a4c93}.plan i{font-style:normal;color:#5a6f89}.plan .ps{margin-top:6px;font-size:12px;color:#35516b;font-weight:600}
-.hc{border:1px solid #cfdaec;border-radius:10px;overflow:hidden;background:#fff;page-break-inside:avoid}
-.hh{padding:8px 14px;color:#fff;font-weight:700;letter-spacing:1px;font-size:14px;background:#0a2c55}
-.hc.madinah .hh{background:#1b6b5a}.hc.self .hh{background:#6a4c93}
-.hb{padding:5px 12px 6px}.hn{font:700 19px Georgia,serif;color:#0a2c55;margin-bottom:2px}.ha{color:#51648a;font-size:11.5px;margin-bottom:3px}
-.sec{margin-bottom:6px;page-break-inside:avoid}.st{font-size:12px;font-weight:700;letter-spacing:1px;color:#0a2c55;border-bottom:2px solid #d9b25f;padding-bottom:3px;margin-bottom:5px}
-.t{width:100%;border-collapse:collapse}.t th{background:#0a2c55;color:#fff;font-size:11px;padding:5px 7px;text-align:left}.t td{border-bottom:1px solid #e3e9f3;padding:5px 7px;font-size:12px}.c{text-align:center}
-.sp{padding:6px 10px;background:#fffaf0;border:1px solid #efdcae;border-radius:6px}
-.three{display:grid;grid-template-columns:1fr 1.45fr .8fr;gap:8px;margin-bottom:6px}
-.box{border:1px solid #cfdaec;border-radius:10px;padding:6px 10px;background:#f4f8fd}.box h4{margin:0 0 6px;font-size:13px;letter-spacing:.5px;color:#0a2c55}
-.box ul{margin:0;padding-left:16px;font-size:11.5px}.box li{margin-bottom:3px}.inc ul{list-style:none;padding:0}.inc li:before{content:"✓ ";color:#1b6b5a;font-weight:700}
-.safe{display:flex;align-items:center;justify-content:center;text-align:center;font:italic 21px/1.3 Georgia,serif;color:#0a2c55;background:#e6f0fb}
-.contact{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-radius:10px;background:#eef4fb;padding:5px 12px;margin-bottom:6px}
-.sl{font-size:9px;font-weight:700;letter-spacing:.4px;color:#51648a}.sn{background:#fff8e8;border-radius:4px;padding:1px 5px;font-weight:700;color:#0a2c55;white-space:nowrap}.contact .sp{font-size:12px;display:flex;gap:8px;justify-content:space-between;line-height:1.35}.contact .sp i{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.5px;color:#51648a;align-self:center}.contact small{display:block;font-size:10px;letter-spacing:.5px;font-weight:700;color:#0a2c55}.contact b{display:block;font-size:13px}.contact span{display:block;font-size:11px;color:#51648a}
-.foot{background:#0a2c55;color:#e3bc66;display:flex;justify-content:space-between;align-items:center;padding:3mm 11mm;border-bottom:5px solid #d9b25f;margin-top:auto}
-.foot .l{letter-spacing:3px;font-size:11px}.foot .r{text-align:right;font-size:11px;letter-spacing:1px}.foot .ar{display:block;font-size:18px;direction:rtl;margin-bottom:2px;color:#f3d487}
-.stamp.draft{border-color:#6b7a90;color:#6b7a90}.stamp.pending{border-color:#d98a00;color:#d98a00}.pill{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;vertical-align:middle}.pill.Approved{background:#1b8a5a}.pill.Pending{background:#d98a00}.pill.Draft{background:#6b7a90}.pill.Cancelled{background:#c62828}.dnote{background:#fff7e0;border:1px solid #efd58a;border-radius:8px;padding:6px 12px;margin-bottom:10px;font-size:12px;color:#6a4b00}.stamp{position:absolute;left:48mm;top:112mm;transform:rotate(-14deg);border:4px solid #c62828;color:#c62828;font-size:34px;font-weight:700;padding:2px 16px;opacity:.7;z-index:5}
-.bar{position:fixed;top:0;left:0;right:0;padding:8px;background:#0a2c55;text-align:center;z-index:9}.bar button{background:#d9b25f;border:0;border-radius:20px;padding:7px 22px;font-weight:700;cursor:pointer}
+body{font:11px/1.3 Arial,Helvetica,sans-serif;color:#0b2a5b;margin:0;background:#e9eef6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;margin:12px auto;background:#fff;position:relative;overflow:hidden;border:2px solid #d9b25f}
 .pg{display:flex;flex-direction:column;min-height:297mm}
+.top{background:linear-gradient(135deg,#071d42,#0b2a5b 55%,#16438c);color:#fff;padding:3mm 6mm;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;border-bottom:3px solid #d9b25f}
+.ag{display:flex;align-items:center;gap:8px}.ag img{height:11mm;max-width:36mm;object-fit:contain;background:#fff;border-radius:5px;padding:2px 5px}.ag b{font-size:13px;font-weight:600}.ag small{display:block;font-size:9px;color:#f3d98b}
+.nb{background:#fff;border-radius:6px;padding:3px 10px;text-align:center;color:#0b2a5b}.nb img{display:block;margin:0 auto;max-height:11mm;max-width:40mm}.nb .logo{font-size:17px;font-weight:700;letter-spacing:2px}
+.vn{display:flex;gap:8px;align-items:center;justify-content:flex-end;text-align:right}.vn small{display:block;font-size:9px;letter-spacing:1px;color:#f3d98b}.vn b{display:block;font-size:17px;font-family:Consolas,monospace}.vn span{font-size:10px}
+.qr{background:#fff;padding:3px;border-radius:5px;width:17mm;height:17mm}.qr #hkqr{width:100%;height:100%}
+.body{padding:0 4mm 2mm}
+.tl{display:flex;justify-content:space-between;align-items:center;margin:2.5mm 0 0}.tl b{font-size:13px;font-weight:600}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:11px;font-weight:700;color:#fff}.pill.Approved{background:#1b7a3a}.pill.Pending{background:#16438c}.pill.Draft{background:#c47a1a}.pill.Cancelled{background:#c62828}
+.dnote{background:#fbf3e2;border:1px solid #d9b25f;border-radius:6px;padding:4px 10px;margin-top:5px;font-size:10.5px;color:#8a4f0c}
+.sec{margin-top:6px}.st{background:linear-gradient(135deg,#b88a2f,#f3d98b 55%,#d9b25f);color:#0b2a5b;font-weight:600;font-size:11px;padding:4px 10px;letter-spacing:.6px;text-transform:uppercase}
+.lead{display:flex;justify-content:space-between;gap:8px;border:1px solid #efe6d2;border-top:0;padding:4px 8px}.lead span span{font-size:9.5px;letter-spacing:.6px;color:#7b86a0;text-transform:uppercase;margin-right:4px}
+.t{width:100%;border-collapse:collapse;table-layout:fixed}.t th{background:#0b2a5b;color:#f3d98b;text-align:left;font-weight:500;font-size:10px;padding:4px 6px;text-transform:uppercase;vertical-align:middle}.t td{padding:4px 6px;border-bottom:1px solid #efe6d2;vertical-align:middle;overflow-wrap:anywhere}.t .c,.t th.c{text-align:center}.t .mo{font-family:Consolas,monospace}
+.lb{font-size:9.5px;color:#7b86a0;text-transform:uppercase;letter-spacing:.4px}
+.nt{display:inline-block;min-width:44px;text-align:center;background:#d9b25f;color:#0b2a5b;font-weight:700;border-radius:10px;padding:2px 8px;border:1px solid #b88a2f}
+.hnote{padding:3px 6px 0;color:#7b86a0;font-size:10px}
+.sp{padding:6px 10px;background:#fffaf0;border:1px solid #efdcae;border-radius:6px}
+.two{display:grid;grid-template-columns:1.4fr 1fr;border:1px solid #efe6d2;border-top:0}.two .n{padding:6px 10px;font-size:10.5px}.two .n ul{margin:0;padding-left:14px}.two .n li{margin-bottom:2px}.two .n h5{margin:4px 0 2px;font-size:10px;letter-spacing:.6px;color:#7b86a0;text-transform:uppercase;font-weight:600}.two .n .inc{list-style:none;padding:0}.two .n .inc li:before{content:"✓ ";color:#1b7a3a;font-weight:700}
+.two .h{padding:6px 10px;background:#fbf3e2;border-left:1px solid #efe6d2;font-size:10.5px}.two .h b{font-weight:600}.two .h div{margin-top:2px}
+.foot{background:linear-gradient(135deg,#071d42,#0b2a5b 55%,#16438c);color:#f3d98b;display:flex;justify-content:space-between;align-items:center;padding:2.2mm 6mm;font-size:10px;margin-top:auto}
+.wm{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}.wm span{transform:rotate(-30deg);font:800 64px Arial,sans-serif;letter-spacing:5px;border:7px solid;padding:4px 24px;border-radius:14px;opacity:.16;white-space:nowrap}
+.bar{position:fixed;top:0;left:0;right:0;padding:8px;background:#0b2a5b;text-align:center;z-index:9}.bar button{background:#d9b25f;border:0;border-radius:20px;padding:7px 22px;font-weight:700;cursor:pointer}
 @page{size:A4;margin:0}
 @media print{.bar,.bar-gap{display:none}html,body{background:#fff;height:296mm;overflow:hidden}.page{margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;page-break-after:avoid;page-break-inside:avoid}}
-.page{height:297mm}.pg{transform-origin:0 0}
+.pg{transform-origin:0 0}
 CSS;
 
-        $house = '<svg width="38" height="30" viewBox="0 0 38 30" fill="none" stroke="#c99a3f" stroke-width="2.4"><path d="M3 15 19 3l16 12M8 13v15h22V13M15 28V18h8v10"/></svg>';
+        $wmCol = ['Draft' => '#c47a1a', 'Pending' => '#16438c', 'Approved' => '#1b7a3a', 'Cancelled' => '#c62828'][$status] ?? '';
+        $wm = $wmCol !== '' ? '<div class="wm"><span style="color:' . $wmCol . ';border-color:' . $wmCol . '">' . $e(strtoupper($status)) . '</span></div>' : '';
+
+        $agentName = $e(preg_replace('/\bSKY\s+PASS\b/i', 'SKYPASS', (string) ($v->get('agentName') ?: 'Travel Voucher')));
+        $gname = $v->get('customName') ?: $v->get('familyHead') ?: ($lead['name'] ?? '');
+        $gpass = $v->get('passportNo') ?: ($lead['passport'] ?? '');
+
+        $hotels = '<div class="sec"><div class="st">3 · Hotels</div>' . ($hrows !== '' ? '<table class="t"><colgroup><col style="width:9%"><col style="width:25%"><col style="width:17%"><col style="width:17%"><col style="width:11%"><col style="width:12%"><col style="width:9%"></colgroup><tr><th>City</th><th>Hotel</th><th>Check-in</th><th>Check-out</th><th>Room</th><th>Confirmation</th><th class="c">Nights</th></tr>' . $hrows . '</table><div class="hnote">Check-in ' . $e($cfg['checkInTime']) . ' · check-out ' . $e($cfg['checkOutTime']) . ($paxText !== '' ? ' · occupancy ' . $e($paxText) : '') . ($plan ? ' · ' . $e(implode(', ', array_map(fn($k) => ($k === 'Self' ? 'Own hotel' : $k) . ' ' . $cityNights[$k] . ' nights', array_keys($cityCount)))) : '') . '</div>' : '<div class="dnote"><b>NO HOTEL ADDED</b> — open this voucher and choose the Makkah / Madinah hotels in Accommodation Details.</div>') . '</div>';
+
+        $helpLines = '';
+        foreach ([['Makkah', $cfg['supportMakkah']], ['Madinah', $cfg['supportMadinah']], ['Transport', $cfg['supportTransport']], ['Support', $cfg['supportPhone']]] as [$hl, $hn]) {
+            if (trim((string) $hn) !== '') { $helpLines .= '<div>' . $hl . ' <b>' . $e($hn) . '</b></div>'; }
+        }
+        $helpLines .= (trim((string) $cfg['email']) !== '' ? '<div>' . $e($cfg['email']) . '</div>' : '') . (trim((string) $cfg['website']) !== '' ? '<div><b>' . $e($cfg['website']) . '</b></div>' : '');
+        $notesOnly = '';
+        foreach ($notes as $n) { if (stripos((string) $n, 'contact our support team') === false) { $notesOnly .= '<li>' . $e(rtrim((string) $n, '.')) . '.</li>'; } }
+        $instr = '<div class="sec"><div class="st">5 · Instructions and help</div><div class="two"><div class="n"><ul>' . $notesOnly . '</ul><h5>Included services</h5><ul class="inc">' . preg_replace('/<span class="sl">.*?<\/span> <span class="sn">.*?<\/span>/', '', $incHtml) . '</ul></div><div class="h"><b>Help line · 24/7</b>' . $helpLines . '</div></div></div>';
+
+        $logoHtml = $hkB ? '<img src="' . $hkB['logo'] . '" alt="" onerror="this.style.display=\'none\'">' : '';
+        $pkgTitle = strtoupper(preg_replace('/\s*package$/i', '', $package)) ?: 'VOUCHER';
 
         return '<!doctype html><html><head><meta charset="utf-8"><link rel="icon" type="image/png" href="?entryPoint=hkFavicon"><title>Voucher ' . $e($v->get('name')) . '</title><style>' . $css . '</style></head><body>'
             . '<div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div><div style="height:44px" class="bar-gap"></div>'
-            . '<div class="page"><div class="pg">' . ($cancelled ? '<div class="stamp">CANCELLED</div>' : (in_array($status, ['Draft', 'Pending'], true) ? '<div class="stamp ' . strtolower($status) . '">' . strtoupper($status) . '</div>' : ''))
-            . '<div class="hero"><div class="a">' . ($hkB ? '<img class="alg" src="' . $hkB['logo'] . '" alt="" onerror="this.style.display=\'none\'">' : '') . $e(preg_replace('/\bSKY\s+PASS\b/i', 'SKYPASS', (string) ($v->get('agentName') ?: 'Travel Voucher'))) . '<small>Gateway to Global Journeys</small></div>'
-            . '<div class="m"><div class="logo"><img src="?entryPoint=LogoImage&size=large" alt="" onerror="this.style.display=\'none\'">NEBRAS</div></div>'
-            . '<div class="p">' . ($package !== '' ? $e(strtoupper(preg_replace('/\s*package$/i', '', $package))) . '<small>PACKAGE</small>' : 'VOUCHER') . '</div></div>'
-            . '<div class="band"><div><h1>TRAVEL VOUCHER</h1>' . ($subtitle !== '' ? '<div>' . $e($subtitle) . '</div>' : '') . '</div>'
-            . ''
-            . '<i>Your Journey<br>Our Priority</i></div>'
-            . '<div class="body">'
-            . '<div class="strip"><div><small>Voucher No</small><b>' . $e($v->get('name')) . '</b>' . ($status !== '' ? '<span class="pill ' . $e($status) . '">' . $e(strtoupper($status)) . '</span>' : '') . ($v->get('manualNo') ? '<em>Ref ' . $e($v->get('manualNo')) . '</em>' : '') . '</div>'
-            . '<div><small>Issue Date</small><b>' . ($v->get('voucherDate') ? date('d M Y', strtotime((string) $v->get('voucherDate'))) : '') . '</b></div>'
-            . '<div><small>Package</small><b>' . $e($package ?: '—') . '</b><em>' . ($nights ? $nights . ' Nights' : '') . ($v->get('sector') ? '' : ($cities ? ' (' . $e(implode(' + ', $cities)) . ')' : '')) . '</em>' . ($v->get('sector') ? '<em>' . $e($v->get('sector')) . '</em>' : '') . '</div>'
-            . ($qrScript !== '' ? '<div class="qr"><div id="hkqr"></div><small>Scan for Booking Details</small></div>' : '') . '</div>'
-            . '<div class="guest"><div class="gl"><div class="gt">GUEST DETAILS</div><div class="rows">'
-            . $info('Lead Guest Name', $e($v->get('customName') ?: $v->get('familyHead') ?: ($lead['name'] ?? '')))
-            . $info('Passport No', $e($v->get('passportNo') ?: ($lead['passport'] ?? '')))
-            . $info('Agent', $e(preg_replace('/\bSKY\s+PASS\b/i', 'SKYPASS', (string) $v->get('agentName'))))
-            . ($v->get('iata') ? $info('IATA', $e($v->get('iata'))) : '')
-            . $info('No. of Guests', $e($pax ? $pax . ($paxText ? ' (' . $paxText . ')' : '') : ''))
-            . $info('Beds', $e((int) $v->get('beds') ?: ''))
-            . '</div></div><div class="gr">' . $e($cfg['blessing']) . '</div></div>'
+            . '<div class="page">' . $wm . '<div class="pg">'
+            . '<div class="top"><div class="ag">' . $logoHtml . '<div><b>' . $agentName . '</b><small>Agent</small></div></div>'
+            . '<div class="nb"><img src="?entryPoint=LogoImage&size=large" alt="" onerror="this.style.display=\'none\'"><span class="logo">NEBRAS</span></div>'
+            . '<div class="vn"><div><small>TRAVEL VOUCHER</small><b>' . $e($v->get('name')) . '</b><span>' . ($v->get('voucherDate') ? date('l | d F Y', strtotime((string) $v->get('voucherDate'))) : '') . '</span></div>'
+            . ($qrScript !== '' ? '<div class="qr"><div id="hkqr"></div></div>' : '') . '</div></div>'
+            . '<div class="body"><div class="tl"><b>' . $e($pkgTitle) . ' PACKAGE' . ($subtitle !== '' ? ' · ' . $e($subtitle) : '') . ($nights ? ' · ' . $nights . ' nights' : '') . ($v->get('manualNo') ? ' · Ref ' . $e($v->get('manualNo')) : '') . '</b>' . ($status !== '' ? '<span class="pill ' . $e($status) . '">' . $e(ucfirst(strtolower($status))) . '</span>' : '') . '</div>'
             . (in_array($status, ['Draft', 'Pending'], true) ? '<div class="dnote"><b>' . ($status === 'Draft' ? 'DRAFT VOUCHER' : 'PENDING APPROVAL') . '</b> — this voucher is not confirmed yet and is not posted to the accounts.</div>' : '')
-            . ($plan ? '<div class="plan"><div class="pt">STAY PLAN</div><div class="pr">' . implode('<i>→</i>', $plan) . '</div><div class="ps">' . $e(implode('   ·   ', array_map(
-                fn($k) => ($k === 'Self' ? 'Own hotel' : $k) . ': ' . $cityNights[$k] . ' night' . ($cityNights[$k] === 1 ? '' : 's') . ($cityCount[$k] > 1 ? ' (' . $cityCount[$k] . ' stays)' : ''),
-                array_keys($cityCount)))) . '</div></div>' : '')
-            . '<div class="cards">' . ($cards !== '' ? $cards : '<div class="dnote" style="grid-column:1/3"><b>NO HOTEL ADDED</b> — open this voucher and choose the Makkah / Madinah hotels in Accommodation Details.</div>') . '</div>'
-            . $guests . $transport . $flights . $acc . $special
-            . '<div class="three"><div class="box inc"><h4>INCLUDED SERVICES</h4><ul>' . $incHtml . '</ul></div>'
-            . '<div class="box"><h4>IMPORTANT NOTES</h4><ul>' . $noteHtml . '</ul></div>'
-            . '<div class="box safe">' . $e($cfg['closing']) . '</div></div>'
-            . $contact
-            . '</div><div class="foot"><div class="l">NEBRAS · QUALITY STAYS · BETTER JOURNEYS</div><div class="r"><span class="ar">لبيك اللهم لبيك</span>LABBAIK ALLAHUMMA LABBAIK</div></div>'
+            . '<div class="sec" style="margin-top:4px"><div class="lead"><span><span>Lead guest</span><b>' . $e($gname) . '</b></span><span><span>Passport</span><b>' . $e($gpass) . '</b></span><span><span>Guests</span><b>' . $e($pax ? $pax . ($paxText ? ' (' . $paxText . ')' : '') : '') . '</b></span></div></div>'
+            . ($guests !== '' ? $guests : '')
+            . $flights . $hotels . $transport . $acc . $special . $instr
+            . '</div><div class="foot"><span>Safe travels and a blessed Umrah · LABBAIK ALLAHUMMA LABBAIK</span><span>' . $e($cfg['website']) . ' · Nebras Al Fawz (Pvt.) Ltd.</span></div>'
             . '</div></div>' . $qrScript . '<script>(function(){var H=1117;function fit(){var pg=document.querySelector(\'.pg\');if(!pg)return;var z=1,i,h;for(i=0;i<5;i++){pg.style.transform=\'none\';pg.style.width=(100/z)+\'%\';pg.style.height=\'auto\';pg.style.minHeight=\'0\';h=pg.offsetHeight;var n=Math.min(1,H/h);if(Math.abs(n-z)<0.004){z=n;break}z=n}
 pg.style.width=(100/z)+\'%\';pg.style.height=(H/z)+\'px\';pg.style.transform=z<1?\'scale(\'+z+\')\':\'none\'}
 window.addEventListener(\'load\',function(){fit();setTimeout(fit,400)});window.addEventListener(\'beforeprint\',fit);if(window.matchMedia){var m=window.matchMedia(\'print\');if(m.addListener)m.addListener(function(e){if(e.matches)fit()})}})();</script></body></html>';
     }
 }
+// HKTV373
