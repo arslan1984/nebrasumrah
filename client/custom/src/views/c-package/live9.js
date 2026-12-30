@@ -766,6 +766,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
             $m.on('click', '.pp', function () { window.print(); });
             document.body.style.overflow = 'hidden';
             $('body').append($m);
+            if (window.HKTBAON && !(window.HKTBAADD && Date.now() - window.HKTBAADD.t < 3600000)) { setTimeout(function () { var $f = $m.find('.bk').first(); if ($f.length && $.contains(document.body, $m[0]) && !$('.hkp-ov').length) { self.tbaAsk($m, $f, closeM); } }, 120); } /* HKAO386: a new group hold asks for the seats as soon as the prices open (it uses the first price; the hotel is chosen later) */
             /* every hotel name on one line: one common font size, as large as fits the longest name (never below 12px; the very longest names take a second line) */
             var fit = function () {
                 var $s = $m.find('td.hn .nm span'); if (!$s.length) { return; }
@@ -811,3 +812,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 /* HKHO330 */
 
 // HKNF362
+
+/* HKAO386 */
