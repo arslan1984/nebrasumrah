@@ -611,7 +611,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                 X.css();
                 var cap = 0; /* HKTBA293: no more people than the seats of this package */
                 (self.cards || []).forEach(function (g) { (g.opts || []).forEach(function (o) { if (String(o.id) === id) { cap = parseInt(o.seats, 10) || 0; } }); });
-                var tot = function () { return st.adult + st.childWith + st.childWo + st.infant; };
+                var tot = function () { return st.adult + st.childWith + st.childWo + st.infant; }, sn = function () { return st.adult + st.childWith + st.childWo; }; /* HKNS388: an infant has no seat */
                 var need = function () { return st.adult + st.childWith; };
                 var shT = function () { var g = st.shares.filter(function (x) { return x === 'Gender'; }).length, f = st.shares.length - g; return [g ? g + ' GENDER' : '', f ? f + ' FAMILY' : ''].filter(Boolean).join(' + ') + ' SHARING'; }; /* HKTBA292 */
                 var placed = function () { return rooms.reduce(function (a, r) { return a + st.rooms[r] * size[r]; }, 0); };
@@ -624,8 +624,8 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                         if (st.step === 1) {
                             h = '<h3>How many seats to hold?</h3><p style="margin:0 0 8px">Seats only. Rooms and beds are chosen later, when the passports are in.</p>' +
                                 row('ADULTS', '12 years and above', stp('p', 'adult', st.adult)) + row('CHILDREN', '2 to 11 years' + '', stp('p', 'child', st.childWith + st.childWo)) + row('INFANTS', 'under 2 years, no bed', stp('p', 'infant', st.infant)) +
-                                box('Seats to hold: ' + tot() + (tot() > 0 && st.adult < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '')) + /* HKGS315 */
-                                '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-go' + (tot() > 0 && st.adult >= 1 && (!cap || tot() <= cap) ? '' : ' disabled') + '>Hold seats</button></div>';
+                                box('Seats to hold: ' + sn() + (st.infant ? ' <span style="font-weight:400">+ ' + st.infant + (st.infant > 1 ? ' infants' : ' infant') + ' (no seat)</span>' : '') + (tot() > 0 && st.adult < 1 ? '<br><span style="color:#b00020">At least one adult is needed.</span>' : '')) + /* HKGS315 */
+                                '<div class="hkp-act"><button class="hkp-g" data-c>Cancel</button><button class="hkp-b" data-go' + (tot() > 0 && st.adult >= 1 && (!cap || sn() <= cap) ? '' : ' disabled') + '>Hold seats</button></div>';
                         } else {
                             h = '<h3>Place the ' + n + ' beds in rooms</h3><p style="margin:0 0 8px">Step 2 of 2. ' + st.adult + ' adult(s), ' + (st.childWith + st.childWo) + ' child(ren), ' + st.infant + ' infant(s).</p>' +
                                 rooms.map(function (r) { return row(r === 'Sharing' ? 'SHARING' : r.toUpperCase(), r === 'Sharing' ? 'seats, one person each' + (st.shares.length ? ' \u00b7 ' + shT() : '') : size[r] + ' people in a room', stp('r', r, st.rooms[r])); }).join('') +
@@ -635,7 +635,7 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
                         $o.find('[data-tq]').html(h);
                         $o.find('[data-s]').on('click', function () {
                             var k = $(this).data('k'), d = parseInt($(this).data('d'), 10), t = $(this).data('s');
-                            if (t === 'p' && d > 0 && cap && tot() >= cap) { X.info('Seats', 'Only ' + cap + ' seats are available in this package. You cannot book more than ' + cap + '.'); return; }
+                            if (t === 'p' && d > 0 && k !== 'infant' && cap && sn() >= cap) { X.info('Seats', 'Only ' + cap + ' seats are available in this package. You cannot book more than ' + cap + '.'); return; }
                             var reset = function () { rooms.forEach(function (r) { st.rooms[r] = 0; }); st.share = ''; st.shares = []; };
                             if (t === 'r') {
                                 if (k === 'Sharing' && d > 0) {
@@ -814,3 +814,5 @@ define('custom:views/c-package/live9', ['view'], function (Dep) {
 // HKNF362
 
 /* HKAO386 */
+
+/* HKNS388 */

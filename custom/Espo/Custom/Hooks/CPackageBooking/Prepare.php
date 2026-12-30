@@ -199,7 +199,7 @@ class Prepare implements BeforeSave
             $e->set('tbaName', strtoupper(trim((string) $e->get('tbaName'))));
         } elseif (trim((string) $e->get('tbaLineOf')) !== '') {
             /* HKGS315: passengers booked from a group hold: the held rates, the seats come out of the hold */
-            $gpar = $this->batchParent($e, $pkg, count($pax));
+            $gpar = $this->batchParent($e, $pkg, $this->seatCount($pax)); /* HKNS388 */
             $e->set('tba', false);
             $e->set('tbaName', $gpar->get('tbaName'));
             $e->set('tbaNo', $gpar->get('tbaNo'));
@@ -233,7 +233,7 @@ class Prepare implements BeforeSave
         if (empty($gpar) || !empty($pkgDiff)) { /* HKHO324: another hotel of the hold needs seats of its own */
             $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, '');
 
-            if (count($pax) > $avail) {
+            if ($this->seatCount($pax) > $avail) {
                 throw new BadRequest('Only ' . max($avail, 0) . ' seat(s) available.');
             }
         }
@@ -247,7 +247,7 @@ class Prepare implements BeforeSave
         $e->set('roe', $roe > 0 ? $roe : null);
         $e->set(['totalPkr' => round($totalPkr, 2), 'totalSar' => round($totalSar, 2)]);
         $e->set('passengers', json_encode($pax));
-        $e->set('seats', count($pax));
+        $e->set('seats', $this->seatCount($pax));
         $e->set('totalAmount', $total);
         $e->set('status', 'On Hold');
         $e->set('stage', 'UR');
@@ -293,7 +293,7 @@ class Prepare implements BeforeSave
                 }
             }
 
-            $all = $prev === 0 && count($pax) === (int) $gpar->get('seats');
+            $all = $prev === 0 && $this->seatCount($pax) === (int) $gpar->get('seats');
             $e->set('name', $all ? $base : $base . '-' . ($top + 1));
         }
 
@@ -343,6 +343,12 @@ class Prepare implements BeforeSave
             $e->set('tbaClosed', false);
             $e->set('holdExpiry', gmdate('Y-m-d H:i:s', $dep !== null ? min($end, $dep) : $end));
         }
+    }
+
+    /** HKNS388: an infant has no seat of its own: only adults and children are counted as seats */
+    private function seatCount(array $pax): int
+    {
+        return count(array_filter($pax, fn($p) => is_array($p) && ($p['type'] ?? '') !== 'Infant'));
     }
 
     /** HKGS315: the open group hold that a batch of passengers is booked from: the agent's own, same package, before the deadline, enough seats still held */
@@ -439,7 +445,7 @@ class Prepare implements BeforeSave
         $e->set('roe', $roe > 0 ? $roe : null);
         $e->set(['totalPkr' => round($totalPkr, 2), 'totalSar' => round($totalSar, 2)]);
         $e->set('passengers', json_encode($pax));
-        $e->set('seats', count($pax));
+        $e->set('seats', $this->seatCount($pax));
         $e->set('totalAmount', $total);
     }
 
@@ -957,7 +963,7 @@ class Prepare implements BeforeSave
         $rooms = ['Sharing', 'Quad', 'Triple', 'Double'];
         $min = $this->ratesFor($e, $pkg);
         $avail = $this->openSeats($pkg) - $this->bookedSeats($pkg, (string) $e->getId());
-        $seatPax = count(array_filter($pax, fn($p) => empty($p['ownTicket'])));
+        $seatPax = count(array_filter($pax, fn($p) => empty($p['ownTicket']) && ($p['type'] ?? '') !== 'Infant'));
 
         if ($seatPax > $avail) {
             throw new BadRequest('Only ' . max($avail, 0) . ' seat(s) available.');
@@ -1012,3 +1018,5 @@ class Prepare implements BeforeSave
 // HKHO324
 
 // HKHO335
+
+// HKNS388

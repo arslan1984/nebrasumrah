@@ -42,8 +42,18 @@ class GroupBatch implements AfterSave
                 }
             }
 
+            if ($at === null && ($t['type'] ?? '') !== 'Infant') { /* HKNS388: an infant booked without a held infant takes no adult's seat */
+                $at = -1;
+
+                foreach ($held as $i => $h) {
+                    if (($h['type'] ?? '') !== 'Infant') {
+                        $at = $i;
+                    }
+                }
+            }
+
             if ($at === null) {
-                $at = count($held) - 1;
+                $at = -1;
             }
 
             if ($at >= 0) {
@@ -51,8 +61,14 @@ class GroupBatch implements AfterSave
             }
         }
 
+        $seatsLeft = count(array_filter($held, fn($h) => ($h['type'] ?? '') !== 'Infant')); /* HKNS388 */
+
+        if ($seatsLeft === 0) {
+            $held = [];
+        }
+
         $p->set('passengers', json_encode(array_values($held)));
-        $p->set('seats', count($held));
+        $p->set('seats', $seatsLeft);
 
         if (!$held) {
             $p->set('tbaClosed', true);
@@ -62,3 +78,5 @@ class GroupBatch implements AfterSave
         $this->em->saveEntity($p, ['skipHooks' => true, 'silent' => true]);
     }
 }
+
+// HKNS388
