@@ -790,7 +790,33 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
             ];
         }
 
-        return ['legs' => $out];
+        $rows = [];
+
+        try {
+            $rows = \Espo\Custom\Classes\HotelKurki\UrTransport::rows($this->entityManager, $e); /* HKTS428 */
+        } catch (\Throwable $x) {
+            $rows = [];
+        }
+
+        $vend = ['arr' => '', 'dep' => ''];
+
+        foreach ($out as $l) {
+            if (isset($vend[$l['key']]) && $l['assigned']) {
+                $vend[$l['key']] = (string) $l['transporter'];
+            }
+        }
+
+        foreach ($rows as $i => $r) {
+            if ($r['transporter'] === '') {
+                if (preg_match('/^JEDDAH AIRPORT\s*-/i', $r['route'])) {
+                    $rows[$i]['transporter'] = $vend['arr'];
+                } elseif (preg_match('/-\s*JEDDAH AIRPORT$/i', $r['route'])) {
+                    $rows[$i]['transporter'] = $vend['dep'];
+                }
+            }
+        }
+
+        return ['legs' => $out, 'rows' => $rows];
     }
 
     private function deptData(Entity $e): array
@@ -1422,3 +1448,5 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 }
 
 // HKTR421
+
+// HKTS428
