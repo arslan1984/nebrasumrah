@@ -112,7 +112,7 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
                     var us = me.getUser && me.getUser(), por = !!(us && us.isPortal && us.isPortal()), adm = !!(us && us.isAdmin && us.isAdmin()), live = !dead(b), ab = function (a, t, c, ic) { return '<button type="button" class="ib ' + c + '" data-a="' + a + '" title="' + t + '"><i class="fas ' + ic + '"></i></button>'; }, sp = ''; /* HKTD377 */
                     if (b.tbaLineOf && c === 'hold') { st = chip('AWAITING CONFIRM', '#dbe6f7', '#0b2a5b'); }
                     if (b.tba && (/seatHold/.test(String(b.passengers || '')) || b.tbaClosed)) { /* HKBF360 */
-                        vb += ab('hot', 'Hold Hotels', 'w rl', 'fa-hotel') + sp + (live && b.status === 'On Hold' && por && !b.tbaClosed && (parseInt(b.seats, 10) || 0) > 0 ? ab('cancel', 'Cancel hold', 'r', 'fa-times-circle') : sp);
+                        vb += ab('hot', 'Select Hotels', 'w rl', 'fa-hotel') + sp + (live && b.status === 'On Hold' && por && !b.tbaClosed && (parseInt(b.seats, 10) || 0) > 0 ? ab('cancel', 'Cancel hold', 'r', 'fa-times-circle') : sp);
                     } else if (b.stage === 'UR') {
                         vb += sp + (live && (por || adm) ? ab('conf', 'Confirm Reservation', 'rl', 'fa-check-circle') : sp) + (live && b.status === 'On Hold' && por ? ab('cancel', 'Cancel Reservation', 'r', 'fa-times-circle') : sp);
                     }
@@ -224,3 +224,5 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
 /* HKTB439 */
 
 /* HKNX450 */
+
+/* HKSH451 */

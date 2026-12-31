@@ -249,7 +249,7 @@ define('custom:views/c-package-booking/confirm7', ['custom:hk-pax3', 'view'], fu
                 '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px">' + card(all ? 'STATUS' : (closed ? 'STATUS' : 'HOLD ENDS'), all ? 'ALL BOOKED' : this.tcd(), 'hk-tba-cd') + card('SEATS STILL ON HOLD', seats) + card('BOOKED', '<span data-gb>-</span>') + card('DEADLINE', this.tdate(b.tbaDeadline)) + '</div>' +
                 '<div style="background:#fff4d6;border:1px solid #d9b25f;border-radius:8px;padding:8px 12px;font-weight:700;color:#7a5200">' + e(b.tbaName || '') + ' (' + e(b.agentName || '') + '): only seats are on hold. When the passports are in, book the passengers from this hold at the rates of the hold day. Seats not booked by the deadline are released.</div>' +
                 '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' + ((b.tbaProofId || b.tbaPdf) ? '<button type="button" class="bg" data-viewpdf="' + e(b.tbaProofId || b.tbaPdf) + '" data-title="Package hold &middot; UR# ' + e(b.name) + '" style="display:inline-block;cursor:pointer"><i class="fas fa-eye"></i> View package &middot; UR-' + e(b.name) + '</button>' : '') +
-                '<button type="button" data-grhotels class="bg" style="cursor:pointer">&#127976; Hold Hotels</button>' + (!closed ? '<button type="button" data-grcancel class="bg" style="cursor:pointer">Cancel hold</button>' : '') + (!closed && seats > 0 ? '<button type="button" data-grbook style="border:0;border-radius:8px;padding:8px 18px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#d9b25f,#f3d98b);color:#0b2a5b">Book passengers from this hold</button>' : '') + '</div><div data-gbl style="margin-top:14px"></div>';
+                '<button type="button" data-grhotels class="bg" style="cursor:pointer">&#127976; Select Hotels</button>' + (!closed ? '<button type="button" data-grcancel class="bg" style="cursor:pointer">Cancel hold</button>' : '') + (!closed && seats > 0 ? '<button type="button" data-grbook style="border:0;border-radius:8px;padding:8px 18px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#d9b25f,#f3d98b);color:#0b2a5b">Book passengers from this hold</button>' : '') + '</div><div data-gbl style="margin-top:14px"></div>';
             $r.html(h);
             $r.find('[data-act="back"]').on('click', function () { window.location.hash = '#CPackageBooking/res/st=hold'; });
             $r.find('[data-grhotels]').on('click', function () { /* HKHO337 */
@@ -540,3 +540,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKHD409 */
 
 /* HKCW422 */
+
+/* HKSH451 */
