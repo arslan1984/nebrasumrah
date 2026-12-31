@@ -64,7 +64,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc h2{margin:0 0 14px;font-size:24px;font-weight:600;color:#0b2a5b;border-bottom:3px solid #d9b25f;display:inline-block;padding-bottom:4px}' +
                 '.hk-rc .info{background:linear-gradient(135deg,#0b2a5b,#16438c);border-radius:12px;padding:14px 22px;color:#fff;border-left:6px solid #d9b25f}' +
                 '.hk-rc .info div{display:flex;padding:3px 0;font-size:13px}.hk-rc .info span{width:300px;color:#f3d98b}' +
-                '.hk-rc .fh{margin-top:18px;background:linear-gradient(135deg,#b8862d,#f3d98b 55%,#d9b25f);color:#0b2a5b;font-weight:800;font-size:17px;padding:10px 18px;border-radius:10px 10px 0 0}.hk-rc .fh .fal{display:inline-flex;align-items:center;gap:10px;margin-left:16px;vertical-align:middle;font-size:13px}.hk-rc .fh .fal img{height:24px;max-width:90px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 8px}' +
+                '.hk-rc .fh{margin-top:18px;background:linear-gradient(135deg,#b8862d,#f3d98b 55%,#d9b25f);color:#0b2a5b;font-weight:800;font-size:17px;padding:10px 18px;border-radius:10px 10px 0 0}.hk-rc .fh .fal{display:inline-flex;align-items:center;gap:10px;margin-left:16px;vertical-align:middle;font-size:13px}.hk-rc .fh .fal img{height:26px;max-width:90px;object-fit:contain;background:none;padding:0}.hk-rc .fr2 b.fc1{min-width:0;width:64px;text-align:right}.hk-rc .fr2 b.fc2{min-width:0;width:64px;text-align:left}.hk-rc .fr2 .pl2{width:46px;text-align:center}' +
                 '.hk-rc .fl{display:grid;grid-template-columns:1.3fr .9fr 1.5fr 70px 1.4fr;gap:8px;padding:14px 8px 10px;align-items:start;font-size:13.5px}' +
                 '.hk-rc .fl .h{font-weight:800;color:#0b2a5b;font-size:12.5px;letter-spacing:.4px}' +
                 '.hk-rc .fl .pl{color:#0b2a5b;font-size:28px;text-align:center}.pl.rv i{display:inline-block;transform:scaleX(-1)}' +
@@ -247,7 +247,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 var fal = []; legs.forEach(function (l) { var h = airLogo(l); if (h && fal.indexOf(h) < 0) { fal.push(h); } });
                 var fl = legs.map(function (l, i) {
                     var back = i > 0 && (String(l.destCode || '').toUpperCase() === String(legs[0].depCode || '').toUpperCase() || i === legs.length - 1); /* HKRV367 */
-                    return '<div class="fr2"><b>' + e(String(l.depCode || '').toUpperCase()) + '</b><span class="pl2' + (back ? ' rv' : '') + '"><i class="fas fa-plane"></i></span><b>' + e(String(l.destCode || '').toUpperCase()) + '</b><span class="fn">' + e(l.flightCode || '') + ' ' + e(l.flightNo || '') + '</span>' + (function () { var d1 = dAdd(l.depDate, 0), d2 = l.arrDate ? dAdd(l.arrDate, 0) : (d1 && l.arrTime && l.depTime && String(l.arrTime) < String(l.depTime) ? dAdd(l.depDate, 1) : d1); /* HKFT424 */ return '<span class="fdp"><span class="fdl">DEPARTURE</span><span class="fdv">' + e(fd(d1)) + ' &bull; ' + e(l.depTime || '') + '</span></span><span class="fdp"><span class="fdl">ARRIVAL</span><span class="fdv">' + e(fd(d2)) + ' &bull; ' + e(l.arrTime || '') + '</span></span>'; }()) + '</div>';
+                    return '<div class="fr2"><b class="fc1">' + e(String(l.depCode || '').toUpperCase()) + '</b><span class="pl2' + (back ? ' rv' : '') + '"><i class="fas fa-plane"></i></span><b class="fc2">' + e(String(l.destCode || '').toUpperCase()) + '</b><span class="fn">' + e(l.flightCode || '') + ' ' + e(l.flightNo || '') + '</span>' + (function () { var d1 = dAdd(l.depDate, 0), d2 = l.arrDate ? dAdd(l.arrDate, 0) : (d1 && l.arrTime && l.depTime && String(l.arrTime) < String(l.depTime) ? dAdd(l.depDate, 1) : d1); /* HKFT424 */ return '<span class="fdp"><span class="fdl">DEPARTURE</span><span class="fdv">' + e(fd(d1)) + ' &bull; ' + e(l.depTime || '') + '</span></span><span class="fdp"><span class="fdl">ARRIVAL</span><span class="fdv">' + e(fd(d2)) + ' &bull; ' + e(l.arrTime || '') + '</span></span>'; }()) + '</div>';
                 }).join('');
                 var hrs = '';
                 if (hold) {
@@ -261,7 +261,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     });
                     hrs += '</div>'; /* HKHS429 */
                 }
-                var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : '<span class="tb2" style="color:#8a93a8;font-weight:600">To Be Advised</span>') + '</td><td>' + (p.passport ? e(p.passport) : '<span class="tb2" style="color:#8a93a8;font-weight:600">To Be Advised</span>') + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room && !hold && !p.seatHold ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : '<span class="tb2" style="color:#8a93a8;font-weight:600">To Be Advised</span>') + '</td>' /* HKPF406 */ + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
+                var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : '<span class="tb2" style="color:#8a93a8;font-weight:600">To Be Advised</span>') + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room && !hold && !p.seatHold ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' /* HKPF406 */ + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
                 var trs = '';
                 if ((b.status === 'Confirmed' || ubDoc || vur) && !hold && legs.length && b.status !== 'Cancelled' && b.status !== 'Expired' && b.status !== 'Voided') { trs = '<div data-trw></div>'; } /* HKTS428: filled from the same lines the travel voucher shows */
                 var inc = hold ? ['Air tickets'] : ['Air tickets', 'Umrah visa', 'Round trip bus transport', 'Accommodation', 'Ziyarat'];
@@ -395,3 +395,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKLG438 */
 
 /* HKTB439 */
+
+/* HKLP440 */
