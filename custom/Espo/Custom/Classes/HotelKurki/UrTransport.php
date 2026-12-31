@@ -71,6 +71,49 @@ class UrTransport
         return $rows;
     }
 
+    /** HKHS429: the stays the voucher gets when the Makkah nights are split: Makkah, Madinah, Makkah. Empty when the plain layout already applies. */
+    public static function hotels(EntityManager $em, Entity $b): array
+    {
+        $pkg = $b->get('packageId') ? $em->getEntityById('CPackage', (string) $b->get('packageId')) : null;
+
+        if (!$pkg || (string) $pkg->get('umrahKey') === '' || trim((string) $pkg->get('makkahHotel2')) !== '') {
+            return [];
+        }
+
+        $outb = json_decode((string) $pkg->get('outbound'), true);
+        $leg = is_array($outb) && $outb ? $outb[0] : [];
+        $arrive = substr((string) ($leg['arrDate'] ?? '') ?: (string) $pkg->get('departureDate'), 0, 10);
+        $trip = self::trip($em, $pkg);
+        $mkN = (int) $pkg->get('makkahNights');
+        $mdN = (int) $pkg->get('madinahNights');
+        $first = $trip ? (int) $trip['mkFirst'] : 0;
+
+        if ($first === 0 && (!$trip || (string) ($trip['stay'] ?? '') !== 'MK') && $mkN > 1) {
+            $first = (int) ceil($mkN / 2);
+        }
+
+        if ($arrive === '' || !($first > 0 && $first < $mkN)) {
+            return [];
+        }
+
+        $mk = trim((string) $pkg->get('makkahHotel'));
+        $md = trim((string) $pkg->get('madinahHotel'));
+        $out = [];
+        $cur = $arrive;
+
+        foreach ([[$mk, $first, 'Makkah'], [$md, $mdN, 'Madinah'], [$mk, $mkN - $first, 'Makkah']] as [$name, $n, $city]) {
+            if ($name === '' || $n < 1) {
+                continue;
+            }
+
+            $z = date('Y-m-d', strtotime($cur . ' +' . $n . ' days'));
+            $out[] = ['city' => $city, 'name' => $name, 'from' => $cur, 'to' => $z, 'nights' => $n];
+            $cur = $z;
+        }
+
+        return $out;
+    }
+
     private static function trip(EntityManager $em, $pkg): ?array
     {
         $key = (string) $pkg->get('umrahKey');

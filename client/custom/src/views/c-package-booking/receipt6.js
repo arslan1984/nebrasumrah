@@ -250,12 +250,13 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 if (hold) {
                     hrs = ['Makkah', 'Madinah', 'Makkah'].map(function (c) { return '<div class="hr2"><span class="ct">' + c + '</span><span class="hn">' + em(200) + '</span><span class="hd2">' + em(100) + '</span><span class="nts" style="opacity:.35">&nbsp;</span></div>'; }).join('');
                 } else {
-                    var cur = 0, d0 = legs.length ? (legs[0].arrDate || legs[0].depDate) : '';
+                    hrs = '<div data-hw>'; var cur = 0, d0 = legs.length ? (legs[0].arrDate || legs[0].depDate) : '';
                     [['Makkah', g.makkahHotel, g.makkahNights], ['Madinah', g.madinahHotel, g.madinahNights], ['Makkah', g.makkahHotel2, g.makkahNights2]].forEach(function (h) {
                         var n = parseInt(h[2], 10) || 0; if (!h[1]) { return; }
                         var a = dAdd(d0, cur), z = dAdd(d0, cur + n); cur += n;
                         hrs += '<div class="hr2"><span class="ct">' + h[0] + '</span><span class="hn">' + up(h[1]) + (/SIMILAR/i.test(String(h[1])) ? '' : ' / SIMILAR') + '</span><span class="hd2">' + (a ? sh(a) + ' - ' + sh(z) : '') + '</span><span class="nts">' + n + ' nights</span></div>';
                     });
+                    hrs += '</div>'; /* HKHS429 */
                 }
                 var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room && !hold && !p.seatHold ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' /* HKPF406 */ + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
                 var trs = '';
@@ -275,10 +276,14 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var canCancel = false && isUR && !hold && !expired && b.status === 'On Hold' && usr && usr.isPortal();
             var tabs = '<div class="tb" id="hk-rc-hide"><span class="sp"></span>' + (false && hold ? '<button class="pb" data-act="hhot" style="margin-right:8px;background:#fff;color:#0b2a5b;border:1px solid #c9a646">&#127976; Hold Hotels</button>' : '') + (false && hold && !expired && !b.tbaClosed && (parseInt(b.seats, 10) || 0) > 0 ? '<button class="pb" data-act="hbook" style="margin-right:8px;background:linear-gradient(135deg,#d9b25f,#f3d98b);color:#0b2a5b">Book passengers from this hold</button>' : '') + (canCancel ? '<button class="pb" data-act="cancel" style="margin-right:8px;background:#fff;color:#8a1c1c;border:1px solid #8a1c1c"><i class="fas fa-times-circle"></i> Cancel Reservation</button>' : '') + (canConf ? '<button class="pb" data-act="confirm" style="margin-right:8px;background:#0b2a5b;color:#f3d98b"><i class="fas fa-check-circle"></i> Confirm Reservation</button>' : '') + (vur ? '<button class="pb" data-act="ub" style="margin-right:8px;background:#0b2a5b;color:#f3d98b">Open booking UB ' + e(b.name) + ' &rarr;</button>' : '') + '<button class="pb" data-act="print"><i class="fas fa-print"></i> Print / Save PDF</button></div>';
             var $r = this.$el.find('.hk-rcw').html(tabs + card);
-            if ($r.find('[data-trw]').length && b.id) { /* HKTS428 */
+            if ($r.find('[data-trw],[data-hw]').length && b.id) { /* HKTS428 */
                 Espo.Ajax.getRequest('CPackageBooking/action/transportView', {id: b.id}).then(function (tv) {
+                    if (tv.hotels && tv.hotels.length && $r.find('[data-hw]').length) { /* HKHS429 */
+                        var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], hdt = function (d) { var q = String(d || '').split('-'); return q.length < 3 ? '' : q[2] + ' ' + MN[+q[1] - 1]; };
+                        $r.find('[data-hw]').html(tv.hotels.map(function (h) { return '<div class="hr2"><span class="ct">' + e(h.city) + '</span><span class="hn">' + e(String(h.name).toUpperCase()) + (/SIMILAR/i.test(String(h.name)) ? '' : ' / SIMILAR') + '</span><span class="hd2">' + hdt(h.from) + ' - ' + hdt(h.to) + '</span><span class="nts">' + h.nights + ' nights</span></div>'; }).join(''));
+                    }
                     var rows = (tv.rows && tv.rows.length) ? tv.rows : (tv.legs || []).map(function (l) { return {date: l.date, type: 'BUS', service: l.key === 'arr' ? 'Airport Transfer' : (l.key === 'dep' ? 'Jeddah Airport' : 'Other'), route: l.route, transporter: l.assigned ? l.transporter : ''}; });
-                    if (!rows.length) { return; }
+                    if (!rows.length || !$r.find('[data-trw]').length) { return; }
                     $r.find('[data-trw]').replaceWith('<div class="fh">Transport</div><table class="trt"><tr><th>Date</th><th>Type</th><th>Service</th><th>Route</th><th>Transporter</th></tr>' + rows.map(function (x) { return '<tr><td>' + e(x.date ? self.fmtDay(x.date) : '') + '</td><td><b>' + e(x.type || 'BUS') + '</b></td><td>' + e(x.service || '') + '</td><td>' + e(x.route || '') + '</td><td>' + (x.transporter ? e(x.transporter) : '<b style="color:#b45309">PENDING</b>') + '</td></tr>'; }).join('') + '</table>');
                 }, function (x) { if (x) { x.errorIsHandled = true; } });
             }
@@ -377,3 +382,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKTV425 */
 
 /* HKTS428 */
+
+/* HKHS429 */

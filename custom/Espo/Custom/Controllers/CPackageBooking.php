@@ -816,7 +816,15 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
             }
         }
 
-        return ['legs' => $out, 'rows' => $rows];
+        $hot = [];
+
+        try {
+            $hot = \Espo\Custom\Classes\HotelKurki\UrTransport::hotels($this->entityManager, $e); /* HKHS429 */
+        } catch (\Throwable $x) {
+            $hot = [];
+        }
+
+        return ['legs' => $out, 'rows' => $rows, 'hotels' => $hot];
     }
 
     private function deptData(Entity $e): array
@@ -1450,3 +1458,5 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
 // HKTR421
 
 // HKTS428
+
+// HKHS429
