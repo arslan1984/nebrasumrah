@@ -324,8 +324,19 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
         askShare: function () {
             var self = this;
             X.modal('<h3>Please choose the sharing type</h3><!-- HKSHP244 --><div class="hkp-ch" style="grid-template-columns:repeat(2,1fr)"><button data-v="Gender">GENDER SHARING<small>Men with Men, Women with Women</small></button><button data-v="Family">FAMILY SHARING<small>Family with Family</small></button></div><div class="hkp-act"><button class="hkp-g" data-c>Cancel</button></div>', function ($o, close) {
-                $o.find('[data-v]').on('click', function () { self.share = String($(this).data('v')); close(); self.mk(); self.draw(); });
+                $o.find('[data-v]').on('click', function () { self.share = String($(this).data('v')); close(); self.mk(); self.draw(); if (self.quintAsk()) { setTimeout(function () { self.askQuint(); }, 150); } /* HKQR452 */ });
                 $o.find('[data-c]').on('click', function () { close(); });
+            });
+        },
+
+        /* HKQR452: five passengers in a family room: offer a separate Quint room when the package has one */
+        quintBeds: function () { return (this.pax || []).filter(function (x) { return x.type !== 'Infant' && !(x.type === 'Child' && x.childBed === 'Without'); }).length; },
+        quintAsk: function () { return !this.tba && !this.gr && this.room === 'Sharing' && this.share === 'Family' && this.quintBeds() === 5 && !!((this.pr || {}).Adult || {}).Quint && this.quintFor !== 5; },
+        askQuint: function () {
+            var self = this; this.quintFor = 5;
+            X.modal('<h3>Quint Room</h3><p>Do you need a separate Quint room for these 5 passengers?</p><div class="hkp-act"><button class="hkp-g" data-n>No, Sharing</button><button class="hkp-b" data-y>Yes, Quint Room</button></div>', function ($o, close) {
+                $o.find('[data-n]').on('click', function () { close(); });
+                $o.find('[data-y]').on('click', function () { close(); self.room = 'Quint'; self.share = ''; self.mk(); self.draw(); });
             });
         },
 
@@ -417,6 +428,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             var self = this, msg = '';
             if (this.tba) { this.tbaName = String(this._tbaPre ? this.tbaName : this.tbaAuto()).trim().toUpperCase(); /* HKGN311: automatic */ if (!this.tbaName) { X.info('Check the group', 'Enter the group name.'); return; } } /* HKTBA271 */
             if (!this.tba && this.room === 'Sharing' && !this.share) { this.askShare(); return; }
+            if (this.quintAsk()) { this.askQuint(); return; } /* HKQR452 */
             if (!this.agentId) { msg = 'Select the travel agent.'; }
             else if (!this.pax.length) { msg = 'Add at least one passenger.'; }
             else if (this.gr && this.grOpts && this.grOpts.length > 1 && !this.grPicked) { msg = 'Choose the hotel and room type first.'; } /* HKHO337 */
