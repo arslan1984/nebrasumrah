@@ -259,7 +259,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 }
                 var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room && !hold && !p.seatHold ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' /* HKPF406 */ + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
                 var trs = '';
-                if ((b.status === 'Confirmed' || ubDoc) && !hold && legs.length && b.status !== 'Cancelled' && b.status !== 'Expired' && b.status !== 'Voided') { /* HKTR421: transport, like the travel voucher */
+                if ((b.status === 'Confirmed' || ubDoc || vur) && !hold && legs.length && b.status !== 'Cancelled' && b.status !== 'Expired' && b.status !== 'Voided') { /* HKTR421: transport, like the travel voucher */
                     var hcs = []; [['MAKKAH', g.makkahHotel], ['MADINAH', g.madinahHotel], ['MAKKAH', g.makkahHotel2]].forEach(function (h) { if (h[1]) { hcs.push(h[0]); } });
                     var rT = function (k, svc, dt, rt) { return '<tr data-tl="' + k + '"><td class="tl-d">' + e(self.fmtDay(dt)) + '</td><td><b>BUS</b></td><td class="tl-s">' + svc + '</td><td class="tl-r">' + e(rt) + '</td><td class="tl-t"><b style="color:#b45309">PENDING</b></td></tr>'; };
                     trs = '<div class="fh">Transport</div><table class="trt"><tr><th>Date</th><th>Type</th><th>Service</th><th>Route</th><th>Transporter</th></tr>' +
@@ -382,3 +382,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKTR421 */
 
 /* HKFV423 */
+
+/* HKTV425 */
