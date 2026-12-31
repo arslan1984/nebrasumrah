@@ -239,7 +239,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             $r.find('[data-agentq]').on('input change', function () { var v = String($(this).val() || '').trim().toUpperCase(), m = self.agents.filter(function (a) { return String(a.name || '').toUpperCase() === v; })[0]; self.agentId = m ? m.id : ''; $(this).removeClass('hk-bad'); });
             $r.find('[data-n]').on('click', function () { var t = $(this).data('n'), g = $(this).data('g'), d = parseInt($(this).data('d'), 10); if (t === 'Child' && d > 0) { self.askKid(g); return; } if (t === 'Child' && d < 0) { self.kids.pop(); } self.n[t][g] = Math.max(0, self.n[t][g] + d); self.mk(); self.draw(); });
             $r.find('[data-room]').on('change', function () { self.room = $(this).val(); if (self.room === 'Sharing' && !self.share) { self.askedShare = false; } self.mk(); self.draw(); });
-            $r.find('[data-share]').on('change', function () { self.share = String($(this).val() || ''); self.mk(); self.draw(); });
+            $r.find('[data-share]').on('change', function () { self.share = String($(this).val() || ''); self.mk(); self.draw(); if (self.quintAsk()) { setTimeout(function () { self.askQuint(); }, 150); } /* HKQG454 */ });
             if (!this.tba && this.room === 'Sharing' && !this.share && !this.askedShare) { this.askedShare = true; setTimeout(function () { self.askShare(); }, 0); }
             $r.find('[data-tl-seats]').on('click', function () { self.askSeats(); }); /* HKHO334 */
             $r.find('[data-tl-chg]').on('click', function () { window.HKTBAMODE = Date.now(); window.location.hash = '#CPackage/live'; });
@@ -331,7 +331,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 
         /* HKQR452: five passengers in a family room: offer a separate Quint room when the package has one */
         quintBeds: function () { return (this.pax || []).filter(function (x) { return x.type !== 'Infant' && !(x.type === 'Child' && x.childBed === 'Without'); }).length; },
-        quintAsk: function () { return !this.tba && !this.gr && this.room === 'Sharing' && this.share === 'Family' && this.quintBeds() === 5 && !/MASARAT KHALIL/i.test(String((this.group || {}).makkahHotel || '') + ' ' + String((this.group || {}).madinahHotel || '')) /* HKQB453 */ && this.quintFor !== 5; },
+        quintAsk: function () { if (this.quintBeds() !== 5) { this.quintFor = 0; } /* HKQG454 */ return !this.tba && this.room === 'Sharing' && this.share === 'Family' && this.quintBeds() === 5 && !/MASARAT KHALIL/i.test(String((this.group || {}).makkahHotel || '') + ' ' + String((this.group || {}).madinahHotel || '')) /* HKQB453 */ && this.quintFor !== 5; },
         askQuint: function () {
             var self = this; this.quintFor = 5;
             X.modal('<h3>Quint Room</h3><p>Do you need a separate Quint room for these 5 passengers?</p><div class="hkp-act"><button class="hkp-g" data-n>No, Sharing</button><button class="hkp-b" data-y>Yes, Quint Room</button></div>', function ($o, close) {
