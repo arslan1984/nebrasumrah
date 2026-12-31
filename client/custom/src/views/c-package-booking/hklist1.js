@@ -44,7 +44,7 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
             if (!/seatHold/.test(String(b.passengers || ''))) { return this.got(b) + ' of ' + e(b.seats) + ' named'; }
             var bk = 0; (this.rows || []).forEach(function (x) { if (x.tbaLineOf === b.id && !dead(x)) { bk += parseInt(x.seats, 10) || 0; } });
             var left = parseInt(b.seats, 10) || 0;
-            return '<div>' + (left + bk) + ' Seats On Hold</div><div class="sm2">' + bk + ' Booked</div>'; /* HKTD377 HKPX441 */
+            return '<div>' + (left + bk) + ' Seats On Hold</div><div class="sm2">' + bk + ' Booked</div><div class="sm2">' + left + ' Pending</div>'; /* HKTD377 HKPX441 HKPN449 */
         },
         pparts: function (b) { var q = (this.pkp || {})[b.packageId]; return (q && (q[0] || q[1])) ? q : [b.packageName || '', '']; }, /* HKCL375 */
         hotelCell: function (b) { /* HKHT376: the hotel the booking picked; a main group UR has none, so "-" */
