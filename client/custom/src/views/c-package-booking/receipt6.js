@@ -238,7 +238,8 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 var head0 = card.split('<div class="bd">')[0];
                 var named = pax.filter(function (p) { return p && p.name; });
                 var fam = b.familyHead || (named[0] ? named[0].name : '');
-                var info = '<div class="info">' + (g.pnr ? '<div><span>PNR</span><b style="color:#f3d98b;letter-spacing:1px">' + e(String(g.pnr).toUpperCase()) + '</b></div>' : '') + '<div><span>Sector</span>' + e(sector) + '</div>' +
+                var info = '<div class="info">' + (g.pnr ? '<div><span>PNR</span><b style="color:#f3d98b;letter-spacing:1px">' + e(String(g.pnr).toUpperCase()) + '</b></div>' : '') + '<div><span>Sector</span>' + e(sector) + (function () { /* HKGN430 */ var nn = (parseInt(g.makkahNights, 10) || 0) + (parseInt(g.madinahNights, 10) || 0) + (parseInt(g.makkahNights2, 10) || 0); if (!nn && legs.length > 1 && legs[0].arrDate && legs[legs.length - 1].depDate) { nn = Math.round((Date.parse(legs[legs.length - 1].depDate) - Date.parse(legs[0].arrDate || legs[0].depDate)) / 86400000) || 0; } return !hold && nn > 0 ? ' (' + nn + ' Nights)' : ''; })() + '</div>' +
+                    (hold ? '' : (function () { var c = {Adult: 0, Child: 0, Infant: 0}; pax.forEach(function (x) { if (!x) { return; } var t = /inf/i.test(String(x.type)) ? 'Infant' : (/chi/i.test(String(x.type)) ? 'Child' : 'Adult'); c[t]++; }); var tot = c.Adult + c.Child + c.Infant; if (!tot) { return ''; } var parts = []; ['Adult', 'Child', 'Infant'].forEach(function (k) { if (c[k]) { parts.push(c[k] + ' ' + k); } }); return '<div><span>Guest Total</span>' + tot + ' (' + parts.join(', ') + ')</div>'; })()) +
                     (hold ? '<div><span>Seats Still On Hold</span>' + (parseInt(b.seats, 10) || 0) + '</div><div><span>Booked From This Hold</span><b data-gb>-</b></div><div><span>Deadline</span>' + e(self.fmtExpiry(b.tbaDeadline || b.holdExpiry)) + '</div>' : '') +
                     '<div><span>Family Head</span>' + (fam ? up(fam) : em(150)) + '</div>' +
                     '<div><span>Agent Name</span>' + up(self.agent.name || b.agentName || '') + '</div></div>';
@@ -384,3 +385,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKTS428 */
 
 /* HKHS429 */
+
+/* HKGN430 */
