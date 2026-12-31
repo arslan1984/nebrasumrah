@@ -335,8 +335,8 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
         askQuint: function () {
             var self = this; this.quintFor = 5;
             X.modal('<h3>Quint Room</h3><p>Do you need a separate Quint room for these 5 passengers?</p><div class="hkp-act"><button class="hkp-g" data-n>No, Sharing</button><button class="hkp-b" data-y>Yes, Quint Room</button></div>', function ($o, close) {
-                $o.find('[data-n]').on('click', function () { close(); });
-                $o.find('[data-y]').on('click', function () { close(); self.quintYes = true; self.draw(); Espo.Ui.success('Quint room added'); /* HKQB453 */ });
+                $o.find('[data-n]').on('click', function () { close(); self.quintYes = false; self.reserve(); /* HKQC455 */ });
+                $o.find('[data-y]').on('click', function () { close(); self.quintYes = true; self.reserve(); /* HKQB453 HKQC455 */ });
             });
         },
 

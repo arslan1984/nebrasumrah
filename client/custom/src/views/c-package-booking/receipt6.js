@@ -179,7 +179,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             if ((fw.stage === 'UB' || vur) && pax.length) {
                 var grp = {}, order = [];
                 pax.forEach(function (p) {
-                    var t = p.type || 'Adult', bed = t === 'Child' ? (p.childBed === 'Without' ? ' (without bed)' : (p.childBed === 'With' ? ' (with bed)' : '')) : '', rm = t === 'Infant' ? '-' : (p.room || '-') + (p.sharing ? ' &middot; ' + e(p.sharing) : '');
+                    var t = p.type || 'Adult', bed = t === 'Child' ? (p.childBed === 'Without' ? ' (without bed)' : (p.childBed === 'With' ? ' (with bed)' : '')) : '', rm = t === 'Infant' ? '-' : (p.quint ? 'Quint' : (p.room || '-')) + (p.sharing /* HKQC455 */ ? ' &middot; ' + e(p.sharing) : '');
                     var pr = Number(p.price != null ? p.price : p.pkr) || 0, k = t + '|' + bed + '|' + rm + '|' + pr;
                     if (!grp[k]) { grp[k] = {n: 0, t: t, bed: bed, rm: rm, pr: pr}; order.push(k); }
                     grp[k].n++;
@@ -198,7 +198,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var head = '<tr><th>Sr #</th><th>Passenger Name</th><th>Passport #</th>' + (showStatus ? '<th>Status</th>' : '') + '<th>Room</th>' + (showPrice ? '<th>Price</th>' : '') + '</tr>';
             var rows = pax.map(function (p, i) {
                 return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? e(p.name.toUpperCase()) : '<span style="color:#b45309">DETAILS PENDING (' + e(p.type || 'Adult').toUpperCase() + (p.slotSex ? ', ' + (p.slotSex === 'F' ? 'FEMALE' : 'MALE') : '') + ')</span>') + '</td><td>' + e(p.passport || '') + '</td>' +
-                    (showStatus ? '<td class="' + (st === 'final' ? 'pok' : 'phold') + '">' + statusTxt + '</td>' : '') + '<td>' + e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') + '</td>' + (showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>';
+                    (showStatus ? '<td class="' + (st === 'final' ? 'pok' : 'phold') + '">' + statusTxt + '</td>' : '') + '<td>' + e(p.quint ? 'Quint' : p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') + '</td>' + (showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>';
             }).join('');
             var total = showPrice ? '<tr class="tt"><td colspan="' + (showStatus ? 4 : 3) + '"></td><td style="text-align:right">Total</td><td class="am">' + pk(b.totalAmount) + '<span class="aw">RUPEES ' + words(b.totalAmount) + ' ONLY</span></td></tr>' : '';
 
@@ -261,7 +261,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     });
                     hrs += '</div>'; /* HKHS429 */
                 }
-                var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : '<span class="tb2" style="color:#8a93a8;font-weight:600">To Be Advised</span>') + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room && !hold && !p.seatHold ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' /* HKPF406 */ + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
+                var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : '<span class="tb2" style="color:#8a93a8;font-weight:600">To Be Advised</span>') + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room && !hold && !p.seatHold ? e(p.quint ? 'Quint' : p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' /* HKPF406 */ + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
                 var trs = '';
                 if ((b.status === 'Confirmed' || ubDoc || vur) && !hold && legs.length && b.status !== 'Cancelled' && b.status !== 'Expired' && b.status !== 'Voided') { trs = '<div data-trw></div>'; } /* HKTS428: filled from the same lines the travel voucher shows */
                 var inc = hold ? ['Air tickets'] : ['Air tickets', 'Umrah visa', 'Round trip bus transport', 'Accommodation', 'Ziyarat'];
