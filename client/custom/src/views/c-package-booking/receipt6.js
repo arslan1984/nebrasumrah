@@ -64,7 +64,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc h2{margin:0 0 14px;font-size:24px;font-weight:600;color:#0b2a5b;border-bottom:3px solid #d9b25f;display:inline-block;padding-bottom:4px}' +
                 '.hk-rc .info{background:linear-gradient(135deg,#0b2a5b,#16438c);border-radius:12px;padding:14px 22px;color:#fff;border-left:6px solid #d9b25f}' +
                 '.hk-rc .info div{display:flex;padding:3px 0;font-size:13px}.hk-rc .info span{width:300px;color:#f3d98b}' +
-                '.hk-rc .fh{margin-top:18px;background:linear-gradient(135deg,#b8862d,#f3d98b 55%,#d9b25f);color:#0b2a5b;font-weight:800;font-size:17px;padding:10px 18px;border-radius:10px 10px 0 0}.hk-rc .fh .fal{display:inline-flex;align-items:center;gap:10px;margin-left:16px;vertical-align:middle;font-size:13px}.hk-rc .fh .fal img{height:28px;max-width:110px;object-fit:contain;background:none;padding:0;filter:brightness(0)}.hk-rc .fr2 b.fc1{min-width:0;width:64px;text-align:right}.hk-rc .fr2 b.fc2{min-width:0;width:64px;text-align:left}.hk-rc .fr2 .pl2{width:46px;text-align:center}' +
+                '.hk-rc .fh{margin-top:18px;background:linear-gradient(135deg,#b8862d,#f3d98b 55%,#d9b25f);color:#0b2a5b;font-weight:800;font-size:17px;padding:10px 18px;border-radius:10px 10px 0 0}.hk-rc .fh .fal{display:inline-flex;align-items:center;gap:10px;margin-left:16px;vertical-align:middle;font-size:13px}.hk-rc .fh .fal{margin-block:-10px}.hk-rc .fh .fal img{height:42px;max-width:150px;object-fit:contain;background:none;padding:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2px #fff)}.hk-rc .fr2 b.fc1{min-width:0;width:64px;text-align:right}.hk-rc .fr2 b.fc2{min-width:0;width:64px;text-align:left}.hk-rc .fr2 .pl2{width:46px;text-align:center}' +
                 '.hk-rc .fl{display:grid;grid-template-columns:1.3fr .9fr 1.5fr 70px 1.4fr;gap:8px;padding:14px 8px 10px;align-items:start;font-size:13.5px}' +
                 '.hk-rc .fl .h{font-weight:800;color:#0b2a5b;font-size:12.5px;letter-spacing:.4px}' +
                 '.hk-rc .fl .pl{color:#0b2a5b;font-size:28px;text-align:center}.pl.rv i{display:inline-block;transform:scaleX(-1)}' +
@@ -401,3 +401,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKLR442 */
 
 /* HKNL443 */
+
+/* HKLB444 */
