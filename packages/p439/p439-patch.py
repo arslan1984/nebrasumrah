@@ -11,7 +11,7 @@ def rep(a, b):
 TB = "'<span class=\"tb2\" style=\"color:#8a93a8;font-weight:600\">To Be Advised</span>'"
 if kind == 'receipt':
     rep("""' + (hold ? ' <small style="font-weight:400;font-size:12px">(chosen when booking from the hold)</small>' : '') + '""", "' + '")
-    rep("""'<span class="hn">' + em(200) + '</span>'""", """'<span class="hn" style="color:#8a93a8;font-weight:600">To Be Selected</span>'""")
+    rep("""<span class="hn">' + em(200) + '</span>""", """<span class="hn" style="color:#8a93a8;font-weight:600">To Be Selected</span>""")
     rep("(p.name ? up(p.name) : em(150))", "(p.name ? up(p.name) : " + TB + ")")
     rep("(p.passport ? e(p.passport) : em(90))", "(p.passport ? e(p.passport) : " + TB + ")")
     rep(": em(60))", ": " + TB + ")")
