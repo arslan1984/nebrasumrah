@@ -495,8 +495,7 @@ var rows = this.pax.map(function (p, i) {
                 return;
             }
             this.post(this.corr() ? 'resubmit' : 'confirmReservation', function (b) {
-                Espo.Ui.success(self.corr() ? 'Sent back to Nebras. UB# ' + self.bk.name + ' is pending review again.' : 'Submitted. UB# ' + b.name + ' is now pending review.');
-                window.location.hash = '#CPackageBooking/receipt/id=' + self.bid;
+                Espo.Ui.success(self.corr() ? 'Sent back to Nebras. UB# ' + self.bk.name + ' is pending review again.' : 'Submitted. UB# ' + b.name + ' is now pending review.'); window.HKNEW = {id: self.bid, t: Date.now()}; window.location.hash = '#CPackageBooking/bk/st=pending'; /* HKGL420 */
             });
         },
     });
