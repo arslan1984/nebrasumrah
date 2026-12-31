@@ -331,12 +331,12 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
 
         /* HKQR452: five passengers in a family room: offer a separate Quint room when the package has one */
         quintBeds: function () { return (this.pax || []).filter(function (x) { return x.type !== 'Infant' && !(x.type === 'Child' && x.childBed === 'Without'); }).length; },
-        quintAsk: function () { return !this.tba && !this.gr && this.room === 'Sharing' && this.share === 'Family' && this.quintBeds() === 5 && !!((this.pr || {}).Adult || {}).Quint && this.quintFor !== 5; },
+        quintAsk: function () { return !this.tba && !this.gr && this.room === 'Sharing' && this.share === 'Family' && this.quintBeds() === 5 && !/MASARAT KHALIL/i.test(String((this.group || {}).makkahHotel || '') + ' ' + String((this.group || {}).madinahHotel || '')) /* HKQB453 */ && this.quintFor !== 5; },
         askQuint: function () {
             var self = this; this.quintFor = 5;
             X.modal('<h3>Quint Room</h3><p>Do you need a separate Quint room for these 5 passengers?</p><div class="hkp-act"><button class="hkp-g" data-n>No, Sharing</button><button class="hkp-b" data-y>Yes, Quint Room</button></div>', function ($o, close) {
                 $o.find('[data-n]').on('click', function () { close(); });
-                $o.find('[data-y]').on('click', function () { close(); self.room = 'Quint'; self.share = ''; self.mk(); self.draw(); });
+                $o.find('[data-y]').on('click', function () { close(); self.quintYes = true; self.draw(); Espo.Ui.success('Quint room added'); /* HKQB453 */ });
             });
         },
 
@@ -446,7 +446,7 @@ var rooms = ['Sharing', 'Double', 'Triple', 'Quad', 'Quint'].filter(function (m)
             Espo.Ui.notify('Reserving...');
             Espo.Ajax.postRequest('CPackageBooking', {
                 agentId: this.agentId, agentName: agent ? agent.name : '', packageId: this.gid, packageName: this.group.name,
-                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || ''}; })), seats: this.seatN(), tba: this.tba, tbaName: this.tbaName || '', tbaLineOf: this.tba ? ((this.tbaSel && this.tbaSel.line) || '') : (this.gr ? this.gr.id : ''), tbaProofId: (this._pf && this._pf.trim()) ? this._pf : null,
+                passengers: JSON.stringify(this.pax.map(function (p) { return {type: p.type, room: p.room, sex: p.sex, sharing: p.sharing || '', childBed: p.childBed || '', quint: (self.quintYes && self.room === 'Sharing' && self.share === 'Family' && self.quintBeds() === 5 && p.type !== 'Infant') ? true : undefined}; })), seats: this.seatN(), tba: this.tba, tbaName: this.tbaName || '', tbaLineOf: this.tba ? ((this.tbaSel && this.tbaSel.line) || '') : (this.gr ? this.gr.id : ''), tbaProofId: (this._pf && this._pf.trim()) ? this._pf : null,
             }).then(function (b) {
                 Espo.Ui.notify(false);
                 window.HKPK = null; window.HKGR = null; Espo.Ui.success('On hold. UR# ' + b.name); if (!self.gr) { window.HKNEW = {id: b.id, t: Date.now()}; } /* HKGL420 */

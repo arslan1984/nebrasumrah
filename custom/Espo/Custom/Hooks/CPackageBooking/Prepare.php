@@ -102,6 +102,10 @@ class Prepare implements BeforeSave
             /* HKSHARE238: Gender Sharing / Family Sharing is chosen at the reservation for a Sharing room */
             if ($pax[$i]['room'] === 'Sharing' && in_array($p['sharing'] ?? '', ['Gender', 'Family'], true)) {
                 $pax[$i]['sharing'] = $p['sharing'];
+
+                if (!empty($p['quint']) && $p['sharing'] === 'Family' && $t !== 'Infant') {
+                    $pax[$i]['quint'] = true; /* HKQB453: a separate Quint room: priced and booked as Sharing, marked for the back office */
+                }
             }
 
             /* HKKID267: a child is reserved with a bed (adult price) or without a bed (child price) */
@@ -403,6 +407,10 @@ class Prepare implements BeforeSave
 
             if ($q['room'] === 'Sharing' && in_array($p['sharing'] ?? '', ['Gender', 'Family'], true)) {
                 $q['sharing'] = $p['sharing'];
+
+                if (!empty($p['quint']) && $p['sharing'] === 'Family' && $t !== 'Infant') {
+                    $q['quint'] = true; /* HKQB453 */
+                }
             }
 
             if ($t === 'Child' && in_array($p['childBed'] ?? '', ['With', 'Without'], true)) {
@@ -855,6 +863,10 @@ class Prepare implements BeforeSave
                 $pax[$i]['childBed'] = $old[$i]['childBed']; /* HKKID267 */
             }
 
+            if (!empty($old[$i]['quint'])) {
+                $pax[$i]['quint'] = true; /* HKQB453 */
+            }
+
             /* the type and the gender of a place are fixed by the reservation */
             if (!empty($old[$i]['type'])) {
                 $pax[$i]['type'] = $old[$i]['type'];
@@ -889,6 +901,10 @@ class Prepare implements BeforeSave
 
             if (!empty($old[$i]['childBed'])) {
                 $pax[$i]['childBed'] = $old[$i]['childBed']; /* HKKID267 fixed by the reservation: the client cannot change it */
+            }
+
+            if (!empty($old[$i]['quint'])) {
+                $pax[$i]['quint'] = true; /* HKQB453 */
             }
             $dob = (string) ($p['dob'] ?? '');
             $t = null;
@@ -1022,3 +1038,5 @@ class Prepare implements BeforeSave
 // HKNS388
 
 // HKHD409
+
+// HKQB453
