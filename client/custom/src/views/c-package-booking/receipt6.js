@@ -251,7 +251,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 if (hold) {
                     hrs = ['Makkah', 'Madinah', 'Makkah'].map(function (c) { return '<div class="hr2"><span class="ct">' + c + '</span><span class="hn">' + em(200) + '</span><span class="hd2">' + em(100) + '</span><span class="nts" style="opacity:.35">&nbsp;</span></div>'; }).join('');
                 } else {
-                    hrs = '<div data-hw>'; var cur = 0, d0 = legs.length ? (legs[0].arrDate || legs[0].depDate) : '';
+                    hrs = '<div data-hw' + ((ubDoc || vur || b.status === 'Confirmed') ? ' data-sp="1"' : '') + '>'; /* HKSP431 */ var cur = 0, d0 = legs.length ? (legs[0].arrDate || legs[0].depDate) : '';
                     [['Makkah', g.makkahHotel, g.makkahNights], ['Madinah', g.madinahHotel, g.madinahNights], ['Makkah', g.makkahHotel2, g.makkahNights2]].forEach(function (h) {
                         var n = parseInt(h[2], 10) || 0; if (!h[1]) { return; }
                         var a = dAdd(d0, cur), z = dAdd(d0, cur + n); cur += n;
@@ -279,7 +279,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var $r = this.$el.find('.hk-rcw').html(tabs + card);
             if ($r.find('[data-trw],[data-hw]').length && b.id) { /* HKTS428 */
                 Espo.Ajax.getRequest('CPackageBooking/action/transportView', {id: b.id}).then(function (tv) {
-                    if (tv.hotels && tv.hotels.length && $r.find('[data-hw]').length) { /* HKHS429 */
+                    if (tv.hotels && tv.hotels.length && $r.find('[data-hw][data-sp]').length) { /* HKHS429 */
                         var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], hdt = function (d) { var q = String(d || '').split('-'); return q.length < 3 ? '' : q[2] + ' ' + MN[+q[1] - 1]; };
                         $r.find('[data-hw]').html(tv.hotels.map(function (h) { return '<div class="hr2"><span class="ct">' + e(h.city) + '</span><span class="hn">' + e(String(h.name).toUpperCase()) + (/SIMILAR/i.test(String(h.name)) ? '' : ' / SIMILAR') + '</span><span class="hd2">' + hdt(h.from) + ' - ' + hdt(h.to) + '</span><span class="nts">' + h.nights + ' nights</span></div>'; }).join(''));
                     }
