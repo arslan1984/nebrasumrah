@@ -5,7 +5,7 @@ declare -A F=( [receipt]=$A/client/custom/src/views/c-package-booking/receipt6.j
 KEYS="receipt"
 for k in $KEYS; do
   sudo test -f ${F[$k]} || { echo "STOP: ${F[$k]} not found. Nothing changed."; exit 1; }
-  sudo grep -q "HKNP438" ${F[$k]} && { echo "STOP: already installed. Nothing changed."; exit 1; }
+  sudo grep -q "HKLG438" ${F[$k]} && { echo "STOP: already installed. Nothing changed."; exit 1; }
 done
 mkdir -p $W
 for k in $KEYS; do sudo cat ${F[$k]} > $W/$k.work; python3 $S/p438-patch.py $W/$k.work || { echo "STOP: patch failed for $k (the file differs from what was expected). Nothing changed."; exit 1; }; done
