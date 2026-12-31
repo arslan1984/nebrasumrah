@@ -64,7 +64,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc h2{margin:0 0 14px;font-size:24px;font-weight:600;color:#0b2a5b;border-bottom:3px solid #d9b25f;display:inline-block;padding-bottom:4px}' +
                 '.hk-rc .info{background:linear-gradient(135deg,#0b2a5b,#16438c);border-radius:12px;padding:14px 22px;color:#fff;border-left:6px solid #d9b25f}' +
                 '.hk-rc .info div{display:flex;padding:3px 0;font-size:13px}.hk-rc .info span{width:300px;color:#f3d98b}' +
-                '.hk-rc .fh{margin-top:18px;background:linear-gradient(135deg,#b8862d,#f3d98b 55%,#d9b25f);color:#0b2a5b;font-weight:800;font-size:17px;padding:10px 18px;border-radius:10px 10px 0 0}' +
+                '.hk-rc .fh{margin-top:18px;background:linear-gradient(135deg,#b8862d,#f3d98b 55%,#d9b25f);color:#0b2a5b;font-weight:800;font-size:17px;padding:10px 18px;border-radius:10px 10px 0 0}.hk-rc .fh .fal{display:inline-flex;align-items:center;gap:10px;margin-left:16px;vertical-align:middle;font-size:13px}.hk-rc .fh .fal img{height:24px;max-width:90px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 8px}' +
                 '.hk-rc .fl{display:grid;grid-template-columns:1.3fr .9fr 1.5fr 70px 1.4fr;gap:8px;padding:14px 8px 10px;align-items:start;font-size:13.5px}' +
                 '.hk-rc .fl .h{font-weight:800;color:#0b2a5b;font-size:12.5px;letter-spacing:.4px}' +
                 '.hk-rc .fl .pl{color:#0b2a5b;font-size:28px;text-align:center}.pl.rv i{display:inline-block;transform:scaleX(-1)}' +
@@ -243,9 +243,11 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     (hold ? '<div><span>Seats Still On Hold</span>' + (parseInt(b.seats, 10) || 0) + '</div><div><span>Booked From This Hold</span><b data-gb>-</b></div><div><span>Deadline</span>' + e(self.fmtExpiry(b.tbaDeadline || b.holdExpiry)) + '</div>' : '') +
                     '<div><span>Family Head</span>' + (fam ? up(fam) : em(150)) + '</div>' +
                     '<div><span>Agent Name</span>' + up(self.agent.name || b.agentName || '') + '</div></div>';
+                var FMN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], fd = function (t) { return t ? ('0' + t.getUTCDate()).slice(-2) + ' ' + FMN[t.getUTCMonth()] + ' ' + t.getUTCFullYear() : ''; }; /* HKLG438 */
+                var fal = []; legs.forEach(function (l) { var h = airLogo(l); if (h && fal.indexOf(h) < 0) { fal.push(h); } });
                 var fl = legs.map(function (l, i) {
                     var back = i > 0 && (String(l.destCode || '').toUpperCase() === String(legs[0].depCode || '').toUpperCase() || i === legs.length - 1); /* HKRV367 */
-                    return '<div class="fr2"><b>' + e(String(l.depCode || '').toUpperCase()) + '</b><span class="pl2' + (back ? ' rv' : '') + '"><i class="fas fa-plane"></i></span><b>' + e(String(l.destCode || '').toUpperCase()) + '</b><span class="fn">' + e(l.flightCode || '') + ' ' + e(l.flightNo || '') + '</span>' + (function () { var d1 = dAdd(l.depDate, 0), d2 = l.arrDate ? dAdd(l.arrDate, 0) : (d1 && l.arrTime && l.depTime && String(l.arrTime) < String(l.depTime) ? dAdd(l.depDate, 1) : d1); /* HKFT424 */ return '<span class="fdp"><span class="fdl">DEPARTURE</span><span class="fdv">' + e(sh(d1)) + ' &bull; ' + e(l.depTime || '') + '</span></span><span class="fdp"><span class="fdl">ARRIVAL</span><span class="fdv">' + e(sh(d2)) + ' &bull; ' + e(l.arrTime || '') + '</span></span>'; }()) + '<span class="al2">' + airLogo(l) + '</span></div>';
+                    return '<div class="fr2"><b>' + e(String(l.depCode || '').toUpperCase()) + '</b><span class="pl2' + (back ? ' rv' : '') + '"><i class="fas fa-plane"></i></span><b>' + e(String(l.destCode || '').toUpperCase()) + '</b><span class="fn">' + e(l.flightCode || '') + ' ' + e(l.flightNo || '') + '</span>' + (function () { var d1 = dAdd(l.depDate, 0), d2 = l.arrDate ? dAdd(l.arrDate, 0) : (d1 && l.arrTime && l.depTime && String(l.arrTime) < String(l.depTime) ? dAdd(l.depDate, 1) : d1); /* HKFT424 */ return '<span class="fdp"><span class="fdl">DEPARTURE</span><span class="fdv">' + e(fd(d1)) + ' &bull; ' + e(l.depTime || '') + '</span></span><span class="fdp"><span class="fdl">ARRIVAL</span><span class="fdv">' + e(fd(d2)) + ' &bull; ' + e(l.arrTime || '') + '</span></span>'; }()) + '</div>';
                 }).join('');
                 var hrs = '';
                 if (hold) {
@@ -265,7 +267,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 var inc = hold ? ['Air tickets'] : ['Air tickets', 'Umrah visa', 'Round trip bus transport', 'Accommodation', 'Ziyarat'];
                 var note = ubDoc ? 'THIS BOOKING IS WITH THE NEBRAS TEAM FOR REVIEW. IT IS NOT A FINAL VOUCHER.' : vur ? 'THIS RESERVATION IS CONFIRMED. IT IS NOW BOOKING UB ' + e(b.name) + '. IT IS NOT A FINAL VOUCHER.' : (hold ? 'SEATS ONLY: THE HOTELS AND ROOMS ARE CHOSEN WHEN THE PASSENGERS ARE BOOKED FROM THIS HOLD. SEATS NOT BOOKED BY THE DEADLINE ARE RELEASED.' : 'RESERVATION ONLY: NOT CONFIRMED AND NOT VALID FOR TRAVEL. Please pay before the time limit to avoid cancellation.');
                 card = head0 + '<div class="bd" style="position:relative">' + wm + '<h2>' + title + '</h2>' + ((/^confirmed/i.test(String(fw.status || '')) || (ubDoc && /approved/i.test(String(fw.status || '')))) ? '<div class="nt2 ok"><span class="okp">' + (ubDoc ? 'APPROVED' : 'CONFIRMED') + '</span></div>' : '<div class="nt2">' + note + '</div>') + info + /* HKCF369 */
-                    '<div class="fh">Flights</div>' + fl +
+                    '<div class="fh">Flights' + (fal.length ? '<span class="fal">' + fal.join('') + '</span>' : '') + '</div>' + fl +
                     '<div class="fh">Hotels' + (hold ? ' <small style="font-weight:400;font-size:12px">(chosen when booking from the hold)</small>' : '') + '</div>' + hrs + trs +
                     '<div class="fh">Passengers</div><table><tr><th>Sr #</th><th>Passenger Name</th><th>Passport #</th><th>Type</th><th>Room</th>' + (ubDoc && showPrice ? '<th>Price</th>' : '') + '</tr>' + prow + (ubDoc && showPrice ? '<tr class="tt"><td colspan="4"></td><td style="text-align:right;font-weight:700">Total</td><td class="am">' + pk(b.totalAmount) + '<span class="aw">RUPEES ' + words(b.totalAmount) + ' ONLY</span></td></tr>' : '') + '</table>' +
                     '<div class="fh">Package Includes</div><div class="cps">' + inc.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
@@ -389,3 +391,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKGN430 */
 
 /* HKNP437 */
+
+/* HKLG438 */
