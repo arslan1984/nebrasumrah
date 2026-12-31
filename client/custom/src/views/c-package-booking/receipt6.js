@@ -258,11 +258,18 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     });
                 }
                 var prow = pax.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + (p.name ? up(p.name) : em(150)) + '</td><td>' + (p.passport ? e(p.passport) : em(90)) + '</td><td>' + e(p.type || 'Adult') + '</td><td>' + (p.room && !hold && !p.seatHold ? e(p.room) + (p.sharing ? ' <small>(' + e(p.sharing) + ')</small>' : '') : em(60)) + '</td>' /* HKPF406 */ + (ubDoc && showPrice ? '<td>' + pk(p.price != null ? p.price : p.pkr) + '</td>' : '') + '</tr>'; }).join('');
+                var trs = '';
+                if ((b.status === 'Confirmed' || ubDoc) && !hold && legs.length && b.status !== 'Cancelled' && b.status !== 'Expired' && b.status !== 'Voided') { /* HKTR421: transport, like the travel voucher */
+                    var hcs = []; [['MAKKAH', g.makkahHotel], ['MADINAH', g.madinahHotel], ['MAKKAH', g.makkahHotel2]].forEach(function (h) { if (h[1]) { hcs.push(h[0]); } });
+                    var rT = function (k, svc, dt, rt) { return '<tr data-tl="' + k + '"><td class="tl-d">' + e(self.fmtDay(dt)) + '</td><td><b>BUS</b></td><td class="tl-s">' + svc + '</td><td class="tl-r">' + e(rt) + '</td><td class="tl-t"><b style="color:#b45309">PENDING</b></td></tr>'; };
+                    trs = '<div class="fh">Transport</div><table class="trt"><tr><th>Date</th><th>Type</th><th>Service</th><th>Route</th><th>Transporter</th></tr>' +
+                        rT('arr', 'Arrival', legs[0].arrDate || legs[0].depDate, 'JEDDAH AIRPORT \u2192 ' + (hcs[0] || 'MAKKAH')) + rT('dep', 'Departure', legs[legs.length - 1].depDate, (hcs.length ? hcs[hcs.length - 1] : 'MAKKAH') + ' \u2192 JEDDAH AIRPORT') + '</table>';
+                }
                 var inc = hold ? ['Air tickets'] : ['Air tickets', 'Umrah visa', 'Round trip bus transport', 'Accommodation', 'Ziyarat'];
                 var note = ubDoc ? 'THIS BOOKING IS WITH THE NEBRAS TEAM FOR REVIEW. IT IS NOT A TICKET.' : vur ? 'THIS RESERVATION IS CONFIRMED. IT IS NOW BOOKING UB ' + e(b.name) + '. IT IS NOT A TICKET.' : (hold ? 'SEATS ONLY: THE HOTELS AND ROOMS ARE CHOSEN WHEN THE PASSENGERS ARE BOOKED FROM THIS HOLD. SEATS NOT BOOKED BY THE DEADLINE ARE RELEASED.' : 'RESERVATION ONLY: NOT CONFIRMED AND NOT VALID FOR TRAVEL. Please pay before the time limit to avoid cancellation.');
                 card = head0 + '<div class="bd" style="position:relative">' + wm + '<h2>' + title + '</h2>' + ((/^confirmed/i.test(String(fw.status || '')) || (ubDoc && /approved/i.test(String(fw.status || '')))) ? '<div class="nt2 ok"><span class="okp">' + (ubDoc ? 'APPROVED' : 'CONFIRMED') + '</span></div>' : '<div class="nt2">' + note + '</div>') + info + /* HKCF369 */
                     '<div class="fh">Flights</div>' + fl +
-                    '<div class="fh">Hotels' + (hold ? ' <small style="font-weight:400;font-size:12px">(chosen when booking from the hold)</small>' : '') + '</div>' + hrs +
+                    '<div class="fh">Hotels' + (hold ? ' <small style="font-weight:400;font-size:12px">(chosen when booking from the hold)</small>' : '') + '</div>' + hrs + trs +
                     '<div class="fh">Passengers</div><table><tr><th>Sr #</th><th>Passenger Name</th><th>Passport #</th><th>Type</th><th>Room</th>' + (ubDoc && showPrice ? '<th>Price</th>' : '') + '</tr>' + prow + (ubDoc && showPrice ? '<tr class="tt"><td colspan="4"></td><td style="text-align:right;font-weight:700">Total</td><td class="am">' + pk(b.totalAmount) + '<span class="aw">RUPEES ' + words(b.totalAmount) + ' ONLY</span></td></tr>' : '') + '</table>' +
                     '<div class="fh">Package Includes</div><div class="cps">' + inc.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
                     '<div class="ft">This is a computer-generated document by Nebras Al Fawz.</div></div></div>';
@@ -273,6 +280,17 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var canCancel = false && isUR && !hold && !expired && b.status === 'On Hold' && usr && usr.isPortal();
             var tabs = '<div class="tb" id="hk-rc-hide"><span class="sp"></span>' + (false && hold ? '<button class="pb" data-act="hhot" style="margin-right:8px;background:#fff;color:#0b2a5b;border:1px solid #c9a646">&#127976; Hold Hotels</button>' : '') + (false && hold && !expired && !b.tbaClosed && (parseInt(b.seats, 10) || 0) > 0 ? '<button class="pb" data-act="hbook" style="margin-right:8px;background:linear-gradient(135deg,#d9b25f,#f3d98b);color:#0b2a5b">Book passengers from this hold</button>' : '') + (canCancel ? '<button class="pb" data-act="cancel" style="margin-right:8px;background:#fff;color:#8a1c1c;border:1px solid #8a1c1c"><i class="fas fa-times-circle"></i> Cancel Reservation</button>' : '') + (canConf ? '<button class="pb" data-act="confirm" style="margin-right:8px;background:#0b2a5b;color:#f3d98b"><i class="fas fa-check-circle"></i> Confirm Reservation</button>' : '') + (vur ? '<button class="pb" data-act="ub" style="margin-right:8px;background:#0b2a5b;color:#f3d98b">Open booking UB ' + e(b.name) + ' &rarr;</button>' : '') + '<button class="pb" data-act="print"><i class="fas fa-print"></i> Print / Save PDF</button></div>';
             var $r = this.$el.find('.hk-rcw').html(tabs + card);
+            if ($r.find('tr[data-tl]').length && b.id) { /* HKTR421: what the Transport team assigned on the Transport Board */
+                Espo.Ajax.getRequest('CPackageBooking/action/transportView', {id: b.id}).then(function (tv) {
+                    (tv.legs || []).forEach(function (l) {
+                        var $t = $r.find('tr[data-tl="' + l.key + '"]');
+                        if (!$t.length) { if (l.key !== 'ex') { return; } $t = $('<tr data-tl="ex"><td class="tl-d"></td><td><b>BUS</b></td><td class="tl-s">Extra</td><td class="tl-r"></td><td class="tl-t"></td></tr>').appendTo($r.find('table.trt')); }
+                        if (l.date) { $t.find('.tl-d').text(self.fmtDay(l.date)); }
+                        if (l.route) { $t.find('.tl-r').text(l.route); }
+                        $t.find('.tl-t').html(l.assigned ? e(l.transporter || 'ASSIGNED') : '<b style="color:#b45309">PENDING</b>');
+                    });
+                }, function (x) { if (x) { x.errorIsHandled = true; } });
+            }
             if (hold) { /* HKTH344: the hold buttons and the booked count */
                 $r.find('[data-act="hbook"]').on('click', function () { window.HKGR = {id: b.id, name: b.name, seats: parseInt(b.seats, 10) || 0, pkg: String(b.packageId), t: Date.now()}; window.HKROOM = null; window.location.hash = '#CPackageBooking/book/id=' + b.packageId; });
                 $r.find('[data-act="hhot"]').on('click', function () {
@@ -360,3 +378,5 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
 /* HKPF406 */
 
 /* HKHD409 */
+
+/* HKTR421 */

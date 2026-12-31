@@ -753,6 +753,46 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
     }
 
     /* HKDEPT213: department queue, per-department workspaces and gates for the UB lines */
+    /** HKTR421: GET CPackageBooking/action/transportView?id=  the transport legs the Transport team assigned, for the UR / UB document */
+    public function getActionTransportView(Request $request, Response $response): array
+    {
+        $id = (string) $request->getQueryParam('id');
+        $e = $id !== '' ? $this->entityManager->getEntityById('CPackageBooking', $id) : null;
+
+        if (!$e) {
+            throw new NotFound('Reservation not found.');
+        }
+
+        $u = $this->user;
+
+        if (!$u->isAdmin() && !($u->getId() && $e->get('createdById') === $u->getId()) && !$this->acl->checkEntityRead($e)) {
+            throw new Forbidden();
+        }
+
+        $dd = $this->deptData($e);
+        $out = [];
+
+        foreach (array_keys(self::TLEG) as $k) {
+            $rid = (string) ($dd['transport']['legs'][$k]['reqId'] ?? '');
+            $q = $rid !== '' ? $this->entityManager->getEntityById('CTransportRequest', $rid) : null;
+
+            if (!$q || $q->get('status') === 'CANCELLED') {
+                continue;
+            }
+
+            $st = (string) $q->get('status');
+            $tid = (string) $q->get('tripId');
+            $trip = $tid !== '' ? $this->entityManager->getEntityById('CTransportTrip', $tid) : null;
+            $asg = in_array($st, ['ASSIGNED', 'DONE'], true);
+            $out[] = [
+                'key' => $k, 'route' => str_replace(' - ', ' → ', (string) $q->get('route')), 'date' => (string) $q->get('travelDate'),
+                'assigned' => $asg, 'transporter' => $asg && $trip ? strtoupper(trim((string) ($trip->get('vendorName') ?: ''))) : '',
+            ];
+        }
+
+        return ['legs' => $out];
+    }
+
     private function deptData(Entity $e): array
     {
         $d = json_decode((string) $e->get('deptData'), true);
@@ -1380,3 +1420,5 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return ['missing' => $this->deptGate($e, $i), 'data' => $dd, 'depts' => $this->depts($e)];
     }
 }
+
+// HKTR421
