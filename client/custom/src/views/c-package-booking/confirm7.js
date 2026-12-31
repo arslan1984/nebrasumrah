@@ -429,7 +429,7 @@ var rows = this.pax.map(function (p, i) {
                     X.info(bad.length ? 'Passport does not match the reservation' : 'Some passports were not placed', (placed && !bad.length ? placed + ' passport(s) placed.' : '') + (bad.length ? bad.join(' ') : '') + (none.length ? ' Not placed, no free place of the same type and gender: ' + none.join(', ') + '.' : '') + (bad.length ? ' Use the right passport, or reserve again with the right passengers.' : ''));
                     return;
                 }
-                X.info(placed > 1 ? placed + ' passports read and placed' : 'Passport read', 'The details were read from the passport' + (placed > 1 ? 's' : '') + ' and checked with their security digits. Please compare the names with the passport before paying.' + (list.failed ? ' ' + list.failed + ' photo(s) could not be read.' : '') + (bm ? ' ' + bm : ''));
+                X.info(placed > 1 ? placed + ' passports read and placed' : 'Passport read', 'The details were read from the passport' + (placed > 1 ? 's' : '') + ' and checked with their security digits. Please compare the names with the passport before confirmation.' + (list.failed ? ' ' + list.failed + ' photo(s) could not be read.' : '') + (bm ? ' ' + bm : ''));
             }, function (err) {
                 Espo.Ui.notify(false);
                 X.info('Passport not read', err && err.message ? err.message : 'Could not read this image. Please try a clearer photo.');
@@ -538,3 +538,5 @@ var rows = this.pax.map(function (p, i) {
 /* HKPA402 */
 
 /* HKHD409 */
+
+/* HKCW422 */

@@ -281,7 +281,7 @@ var rows = this.pax.map(function (p, i) {
                 });
                 self.draw();
                 var read = list.length - skipped, bm = self.bedMsg(idxs);
-                X.info(read > 1 ? read + ' passports read' : 'Passport read', 'The details were read from the passport' + (read > 1 ? 's, one passenger each,' : '') + ' and checked with their security digits. Type and gender were set from the passport. Please compare the names with the passport before paying.' + (skipped ? ' ' + skipped + ' passport(s) were not added because no more seats are available.' : '') + (list.failed ? ' ' + list.failed + ' photo(s) could not be read.' : '') + (bm ? ' ' + bm : ''));
+                X.info(read > 1 ? read + ' passports read' : 'Passport read', 'The details were read from the passport' + (read > 1 ? 's, one passenger each,' : '') + ' and checked with their security digits. Type and gender were set from the passport. Please compare the names with the passport before confirmation.' + (skipped ? ' ' + skipped + ' passport(s) were not added because no more seats are available.' : '') + (list.failed ? ' ' + list.failed + ' photo(s) could not be read.' : '') + (bm ? ' ' + bm : ''));
             }, function (err) {
                 Espo.Ui.notify(false);
                 X.info('Passport not read', err && err.message ? err.message : 'Could not read this image. Please try a clearer photo.');
@@ -323,3 +323,5 @@ var rows = this.pax.map(function (p, i) {
 });
 
 /* HKSVG291 */
+
+/* HKCW422 */
