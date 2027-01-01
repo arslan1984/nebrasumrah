@@ -228,8 +228,8 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             /* HKUR366: the reservation (UR) document in the compact layout (hold of an Umrah package or of a group), the Nebras watermark, NOT FOR TRAVELLING on every UR and APPROVED on an approved booking; the watermarks print with the page */
             (function () {
                 var lgM = card.match(/<img alt="Nebras" src="([^"]+)"/), lgS = lgM ? lgM[1] : '';
-                var urDoc = (fw.stage === 'UR' || vur) && st !== 'final', ubDoc = fw.stage === 'UB' && st !== 'final'; /* HKUB370 */
-                var wmTxt = urDoc ? 'NOT FOR TRAVELLING' : (fw.stage === 'UB' && /approved/i.test(String(fw.status || b.status || '')) ? 'APPROVED' : '');
+                var urDoc = (fw.stage === 'UR' || vur) && st !== 'final', ubDoc = (fw.stage === 'UB' && st !== 'final') || fw.stage === 'TV'; /* HKUB370 */ /* HKAP465 */
+                var wmTxt = urDoc ? 'NOT FOR TRAVELLING' : ((fw.stage === 'UB' && /approved/i.test(String(fw.status || b.status || ''))) || fw.stage === 'TV' ? 'APPROVED' : '');
                 var wm = '<div class="hk-wm">' + (lgS ? '<img class="wl" alt="" src="' + lgS + '">' : '') + (wmTxt ? '<span class="wt' + (wmTxt === 'APPROVED' ? ' ap' : '') + '">' + wmTxt + '</span>' : '') + '</div>';
                 if (!urDoc && !ubDoc) { card = card.replace('<div class="bd"><h2>', '<div class="bd" style="position:relative">' + wm + '<h2>'); return; }
                 var em = function (w) { return '<span class="em" style="min-width:' + w + 'px"></span>'; }, up = function (x) { return e(String(x == null ? '' : x).toUpperCase()); };
