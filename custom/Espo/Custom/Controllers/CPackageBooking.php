@@ -193,6 +193,11 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         $k = $this->pimgKey((string) ($d->passport ?? ''));
         $m = [];
 
+        /* HKPH462: the agent can change a photo until the booking is final */
+        if ($this->user->isPortal() && ($e->get('stage') === 'TV' || $e->get('flowStatus') === 'Confirmed for Travel' || $e->get('status') === 'Cancelled')) {
+            throw new BadRequest('This booking is final. Ask Nebras to change the photo.');
+        }
+
         if (!preg_match('#^data:image/(jpeg|png);base64,(.+)$#s', (string) ($d->data ?? ''), $m)) {
             throw new BadRequest('This is not a picture.');
         }
@@ -214,6 +219,27 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         }
 
         return ['ok' => true];
+    }
+
+    /** HKPH462: GET CPackageBooking/action/passportList?id= : the passengers of the booking and whether a photo is kept for each */
+    public function getActionPassportList(Request $request, Response $response): array
+    {
+        $e = $this->mine((string) $request->getQueryParam('id'));
+        $ps = json_decode((string) $e->get('passengers'), true);
+        $out = [];
+
+        foreach (is_array($ps) ? $ps : [] as $p) {
+            $no = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', (string) ($p['passport'] ?? '')));
+
+            if ($no === '' || strlen($no) > 20) {
+                continue;
+            }
+
+            $nm = trim((string) ($p['givenName'] ?? '') . ' ' . (string) ($p['surname'] ?? ''));
+            $out[] = ['passport' => $no, 'name' => $nm !== '' ? strtoupper($nm) : strtoupper((string) ($p['name'] ?? '')), 'has' => is_file($this->pimgDir((string) $e->getId()) . '/' . $no . '.img')];
+        }
+
+        return ['list' => $out, 'final' => ($e->get('stage') === 'TV' || $e->get('flowStatus') === 'Confirmed for Travel')];
     }
 
     /** GET CPackageBooking/action/passportImage?id=&passport= : {data: data URL} or {data: ''} when none was kept */
