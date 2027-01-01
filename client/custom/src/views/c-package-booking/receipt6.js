@@ -157,7 +157,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             var expired = b.status === 'Expired' || b.status === 'Cancelled';
             var onAcc = b.paymentMethod === 'On Account', paidIn = Number(b.totalAmount || 0) > 0 && Number(b.paidAmount || 0) >= Number(b.totalAmount || 0); /* HKONACC218 */
             var stamp = st === 'final' && !expired
-                ? '<div class="stamp ok"><b>' + (paidIn ? 'PAID' : 'ON ACCOUNT') + '</b><small>' + (paidIn ? 'Visa, ticket &amp; hotels confirmed' : 'Charged to agent account') + '</small></div>'
+                ? '<div class="stamp ok"><b>' + (paidIn ? 'PAID' : (fw.stage === 'TV' ? 'APPROVED' : 'ON ACCOUNT')) + '</b>' + (paidIn ? '<small>Visa, ticket &amp; hotels confirmed</small>' : (fw.stage === 'TV' ? '' : '<small>Charged to agent account</small>')) + '</div>' /* HKAS466 */
                 : '<div class="stamp"><b>' + (expired ? e(b.status) : e(fw.status)) + '</b>' + (b.holdExpiry && !expired && !vur ? '<small>Expiry Time: ' + e(this.fmtExpiry(b.holdExpiry)) + '</small>' : '') + '</div>';
             var title = st === 'final' ? 'Umrah Package Invoice' : (fw.stage === 'UB' ? 'Umrah Package Booking' : hold ? 'Group Reservation (Seats Only)' : 'Umrah Package Reservation');
 
