@@ -442,10 +442,18 @@ var rows = this.pax.map(function (p, i) {
             return JSON.stringify(this.pax.map(function (p) { return {type: p.type, name: p.name, givenName: p.givenName, surname: p.surname, passport: p.passport, passportExpiry: p.expiry, room: p.room, sex: p.sex, sharing: p.sharing || '' /* HKSHARE238 */, childBed: p.childBed || '' /* HKKID267 */, dob: p.dob, scan: p.scan || null, slotSex: p.slotSex || '', ownTicket: !!p.ownTicket, ownVisa: !!p.ownVisa, bed: p.type === 'Infant' ? 'No' : 'Yes'}; }));
         },
 
+        compress: function (u) { /* HKPI461 */ return new Promise(function (res) { var im = new Image(); im.onload = function () { var w = im.naturalWidth, h = im.naturalHeight, sc = Math.min(1, 1400 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { res(c.toDataURL('image/jpeg', 0.8)); } catch (x) { res(''); } }; im.onerror = function () { res(''); }; im.src = u; }); },
+
+        sendImgs: function () { /* HKPI461: the passport photos go to the server so the office can verify them */
+            var self = this, todo = this.pax.filter(function (p) { return p && p.passport && p.img && /^blob:/.test(p.img) && p.imgSent !== p.img; }), bad = 0;
+            return todo.reduce(function (chain, p) { return chain.then(function () { return self.compress(p.img).then(function (d) { if (!d) { bad++; return; } return Espo.Ajax.postRequest('CPackageBooking/action/savePassportImage', {id: self.bid, passport: p.passport, data: d}).then(function () { p.imgSent = p.img; }, function (x) { if (x) { x.errorIsHandled = true; } bad++; }); }); }); }, Promise.resolve()).then(function () { if (bad) { Espo.Ui.warning(bad + ' passport photo(s) could not be saved. Add them again and save.'); } });
+        },
+
         post: function (action, ok) {
+            var self0 = this; /* HKPI461 */
             Espo.Ui.notify('Saving...');
             Espo.Ajax.postRequest('CPackageBooking/action/' + action, {id: this.bid, passengers: this.payload()}).then(function (b) {
-                Espo.Ui.notify(false); ok(b);
+                Espo.Ui.notify(false); self0.sendImgs().then(function () { ok(b); });
             }, function (xhr) {
                 Espo.Ui.notify(false);
                 var m = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-Status-Reason') : '';

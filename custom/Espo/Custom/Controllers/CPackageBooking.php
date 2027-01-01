@@ -143,6 +143,96 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return ['id' => $e->getId(), 'name' => $e->get('name'), 'seats' => $e->get('seats'), 'totalPkr' => $e->get('totalPkr'), 'totalSar' => $e->get('totalSar')];
     }
 
+    /* HKPI461: passport photos kept for the office to verify: data/hk-passports/<booking id>/<passport no>.img */
+    private function pimgDir(string $id): string
+    {
+        return dirname(__DIR__, 4) . '/data/hk-passports/' . preg_replace('/[^A-Za-z0-9]/', '', $id);
+    }
+
+    private function pimgKey(string $p): string
+    {
+        $k = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $p));
+
+        if ($k === '' || strlen($k) > 20) {
+            throw new BadRequest('Passport number missing.');
+        }
+
+        return $k;
+    }
+
+    /** the agent side (own booking) or the Nebras team of the booking's office may look at the photos */
+    private function pimgRead(string $id): Entity
+    {
+        if ($this->user->isPortal()) {
+            return $this->mine($id);
+        }
+
+        $e = null;
+
+        if ($id !== '') {
+            if ($this->user->isAdmin()) {
+                $e = $this->entityManager->getEntityById('CPackageBooking', $id);
+            } else {
+                $q = $this->scopedUbs()->where(['id' => $id])->build();
+                $e = $this->entityManager->getRDBRepository('CPackageBooking')->clone($q)->findOne();
+            }
+        }
+
+        if (!$e) {
+            throw new NotFound('Booking not found.');
+        }
+
+        return $e;
+    }
+
+    /** POST CPackageBooking/action/savePassportImage {id, passport, data}: data is a jpeg / png data URL */
+    public function postActionSavePassportImage(Request $request, Response $response): array
+    {
+        $d = $request->getParsedBody();
+        $e = $this->mine((string) ($d->id ?? ''));
+        $k = $this->pimgKey((string) ($d->passport ?? ''));
+        $m = [];
+
+        if (!preg_match('#^data:image/(jpeg|png);base64,(.+)$#s', (string) ($d->data ?? ''), $m)) {
+            throw new BadRequest('This is not a picture.');
+        }
+
+        $bin = base64_decode($m[2], true);
+
+        if ($bin === false || strlen($bin) < 200 || strlen($bin) > 3000000 || @getimagesizefromstring($bin) === false) {
+            throw new BadRequest('The picture is damaged or too large.');
+        }
+
+        $dir = $this->pimgDir((string) $e->getId());
+
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new BadRequest('The picture could not be saved.');
+        }
+
+        if (@file_put_contents($dir . '/' . $k . '.img', $bin) === false) {
+            throw new BadRequest('The picture could not be saved.');
+        }
+
+        return ['ok' => true];
+    }
+
+    /** GET CPackageBooking/action/passportImage?id=&passport= : {data: data URL} or {data: ''} when none was kept */
+    public function getActionPassportImage(Request $request, Response $response): array
+    {
+        $e = $this->pimgRead((string) $request->getQueryParam('id'));
+        $k = $this->pimgKey((string) $request->getQueryParam('passport'));
+        $f = $this->pimgDir((string) $e->getId()) . '/' . $k . '.img';
+
+        if (!is_file($f)) {
+            return ['data' => ''];
+        }
+
+        $bin = (string) file_get_contents($f);
+        $i = @getimagesizefromstring($bin);
+
+        return ['data' => 'data:' . (($i && !empty($i['mime'])) ? $i['mime'] : 'image/jpeg') . ';base64,' . base64_encode($bin)];
+    }
+
     /** HKFLOW154: POST CPackageBooking/action/saveDetails {id, passengers} : keeps the details typed so far, the reservation stays a UR */
     public function postActionSaveDetails(Request $request, Response $response): array
     {

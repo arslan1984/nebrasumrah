@@ -98,10 +98,10 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
                 h += '</tbody></table>' + (mopen ? '<div style="margin:8px 0"><span class="nt">' + mopen + ' passenger' + (mopen === 1 ? '' : 's') + ' found in the MOFA register (matched on passport number).</span> <button class="bt" data-a="mofa" data-mk="-1">Accept all</button></div>' : '') + '<p class="nt">The visa is applied outside the CRM (MOFA). Record the result for each passenger here.</p>';
             } else if (i === 2) {
                 var lim = ''; if (s.depart) { var dt = new Date(s.depart + 'T00:00:00'); dt.setMonth(dt.getMonth() + 6); lim = dt.toISOString().slice(0, 10); }
-                h += '<table><thead><tr><th>#</th><th>Passenger</th><th>Passport</th><th>Expiry</th><th>6 months at departure</th><th>Verified</th></tr></thead><tbody>';
+                h += '<table><thead><tr><th>#</th><th>Passenger</th><th>Passport</th><th>Expiry</th><th>6 months at departure</th><th>Passport image</th><th>Verified</th></tr></thead><tbody>';
                 s.pax.forEach(function (p, k) {
                     var ok = !!(d.docs && d.docs.pax && d.docs.pax[k] && d.docs.pax[k].ok), short = lim && p.expiry && p.expiry < lim;
-                    h += '<tr data-k="' + k + '"><td>' + (k + 1) + '</td><td>' + e(p.name) + '</td><td>' + e(p.passport) + '</td><td>' + me.day(p.expiry) + '</td><td class="' + (short ? 'n' : 'y') + '">' + (short ? 'No' : 'Yes') + '</td><td><button class="bt ' + (ok ? '' : 'n') + '" data-a="doc" data-ok="' + (ok ? 0 : 1) + '">' + (ok ? 'Verified ✓ (undo)' : 'Mark verified') + '</button></td></tr>';
+                    h += '<tr data-k="' + k + '"><td>' + (k + 1) + '</td><td>' + e(p.name) + '</td><td>' + e(p.passport) + '</td><td>' + me.day(p.expiry) + '</td><td class="' + (short ? 'n' : 'y') + '">' + (short ? 'No' : 'Yes') + '</td><td class="pi" data-pp="' + e(p.passport || '') + '"><span class="nt">Loading...</span></td><td><button class="bt ' + (ok ? '' : 'n') + '" data-a="doc" data-ok="' + (ok ? 0 : 1) + '">' + (ok ? 'Verified ✓ (undo)' : 'Mark verified') + '</button></td></tr>';
                 });
                 h += '</tbody></table><div style="margin-top:10px"><label class="nt">Something wrong? Tell the agent what to correct:</label><textarea id="cn" rows="2"></textarea><button class="bt n" style="margin-top:6px" data-a="corr">Send correction to agent</button></div>';
             } else if (i === 3) {
@@ -145,6 +145,22 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
             Espo.Ajax.postRequest('CPackageBooking/action/deptSave', {id: me.bid, line: me.line, act: 'tsend', key: k, route: $b.find('.tr').val(), date: me.tdate($b.find('.td').val()), time: $b.find('.tt').val(), flight: $b.find('.tf').val()}).then(function () { Espo.Ui.success('Sent to the Transport Board.'); me.load(); }).catch(function (x) { if (x) { x.errorIsHandled = true; } Espo.Ui.error((x && x.getResponseHeader && x.getResponseHeader('X-Status-Reason')) || 'Could not send.'); });
         },
 
+        pimgs: function ($r) { /* HKPI461: the passport photo of each passenger, opened big in front */
+            var me = this;
+            $r.find('td.pi').each(function () {
+                var $c = $(this), pp = String($c.attr('data-pp') || '');
+                if (!pp) { $c.html('<span class="nt">No image</span>'); return; }
+                Espo.Ajax.getRequest('CPackageBooking/action/passportImage', {id: me.bid, passport: pp}).then(function (r) {
+                    if (r && r.data) { $c.html('<img src="' + r.data + '" style="height:38px;width:56px;object-fit:cover;border:1px solid #c9a646;border-radius:4px;cursor:zoom-in;vertical-align:middle"> <a href="javascript:" style="font-size:12px;margin-left:6px">View</a>'); $c.find('img,a').on('click', function () { me.pzoom(r.data); }); } else { $c.html('<span class="nt" style="color:#b45309">No image</span>'); }
+                }).catch(function (x) { if (x) { x.errorIsHandled = true; } $c.html('<span class="nt">No image</span>'); });
+            });
+        },
+
+        pzoom: function (u) {
+            $('#hk-pz').remove(); $('body').append('<div id="hk-pz" style="position:fixed;inset:0;z-index:100500;background:rgba(11,42,91,.55);display:flex;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-top:5px solid #d9b25f;border-radius:16px;padding:14px;max-width:92vw;max-height:92vh;box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:right"><img src="' + u + '" style="display:block;max-width:86vw;max-height:78vh;object-fit:contain"><button class="bt" style="margin-top:10px">OK</button></div></div>');
+            $('#hk-pz').on('click', function (ev) { if (ev.target === this || $(ev.target).is('button')) { $(this).remove(); } });
+        },
+
         draw: function () {
             var me = this, s = this.s, e = this.esc.bind(this), i = this.line, mine = s.mine.indexOf(i) >= 0, st = s.depts[i].s;
             var h = '<div class="hk-dp"><div style="margin-bottom:8px;display:flex;justify-content:space-between"><a class="back" href="#CPackageBooking/queue"><i class="fas fa-arrow-left"></i> Department Queue</a><a class="back" href="#CPackageBooking/review/id=' + s.id + '">Full review page</a></div>';
@@ -154,7 +170,7 @@ define('custom:views/c-package-booking/dept1', ['view'], function (Dep) {
             h += '<div style="margin-bottom:12px">' + (st === 2 ? '<button class="bt" data-a="reopen"' + (mine ? '' : ' disabled') + '>Reopen this line</button>' : '<button class="bt" data-a="done"' + (mine && !miss.length ? '' : ' disabled') + '>Mark ' + SH[i] + ' Done</button>') + '</div>';
             var lg = (s.log || []).slice(-8).reverse();
             if (lg.length) { h += '<div class="bar"><span>Latest history</span><span></span></div><div class="bd"><ul class="lg">' + lg.map(function (l) { return '<li><b>' + e(l.by) + '</b> · ' + me.stamp(l.at) + '<br><small>' + e(l.note || l.act) + '</small></li>'; }).join('') + '</ul></div>'; }
-            var $r = this.$el.find('.hk-dpw').html(h + '</div>');
+            var $r = this.$el.find('.hk-dpw').html(h + '</div>'); this.pimgs($r); /* HKPI461 */
             $r.find('.td').on('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 8); this.value = v.length > 4 ? v.slice(0, 2) + '-' + v.slice(2, 4) + '-' + v.slice(4) : v.length > 2 ? v.slice(0, 2) + '-' + v.slice(2) : v; });
             $r.find('.tt').on('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 4); this.value = v.length > 2 ? v.slice(0, 2) + ':' + v.slice(2) : v; });
             $r.on('click', '[data-a]', function () {
