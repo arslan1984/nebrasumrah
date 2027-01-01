@@ -190,9 +190,24 @@
             '.hk-rc{max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;position:static!important;width:auto!important}' +
             '@page{size:A4;margin:8mm}</style></head><body>' + clone.outerHTML + '</body></html>');
         d.close();
+        var fit = function () { /* HKA4467: A4 with 8 mm margins = 733 x 1040 px; a longer document is scaled down to fit one page (not below 55%) */
+            try {
+                var dd = fr.contentWindow.document, c = dd.querySelector('.hk-rc'), W = 733, H = 1040, z = 1, h, wr;
+                if (!c) { return; }
+                fr.style.width = W + 'px';
+                c.style.setProperty('width', W + 'px', 'important'); h = c.offsetHeight;
+                if (h > H) {
+                    for (z = 0.98; z >= 0.55; z -= 0.02) { c.style.setProperty('width', (W / z) + 'px', 'important'); h = c.offsetHeight; if (h * z <= H) { break; } }
+                    if (z < 0.55) { z = 0.55; c.style.setProperty('width', (W / z) + 'px', 'important'); h = c.offsetHeight; }
+                    wr = dd.createElement('div'); wr.style.cssText = 'width:' + W + 'px;height:' + Math.ceil(h * z) + 'px;overflow:hidden';
+                    c.parentNode.insertBefore(wr, c); wr.appendChild(c); c.style.transformOrigin = '0 0'; c.style.transform = 'scale(' + z + ')';
+                }
+            } catch (e) {}
+        };
         var done = false, go = function () {
             if (done) { return; }
             done = true;
+            fit();
             try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { window.print(); }
             setTimeout(function () { if (fr.parentNode) { fr.parentNode.removeChild(fr); } }, 60000);
         };
