@@ -53,6 +53,23 @@ class HotelVoucherPrint implements EntryPoint
     public function run(Request $request, Response $response): void
     {
         $id = (string) $request->getQueryParam('id');
+        $uvNo = ''; $qrUrl = ''; /* HKUV473: ?bk=<booking id>&uv=1 prints the voucher of that booking in the same format, headed UV # and the booking number */
+        $bkc = preg_replace('/[^A-Za-z0-9]/', '', (string) $request->getQueryParam('bk'));
+
+        if ($id === '' && $bkc !== '') {
+            $vv = $this->entityManager->getRDBRepository('CHotelVoucher')->where(['description*' => '%[PKG-BK:' . $bkc . ']%'])->findOne();
+
+            if (!$vv) {
+                throw new NotFound();
+            }
+
+            $id = (string) $vv->getId();
+
+            if ($request->getQueryParam('uv') === '1' && ($bkE = $this->entityManager->getEntityById('CPackageBooking', $bkc))) {
+                $uvNo = (string) $bkE->get('name');
+                $qrUrl = 'https://' . (string) $request->getHeader('Host') . ($this->user->isPortal() ? '/portal/' : '/') . '#CPackageBooking/receipt/id=' . $bkc;
+            }
+        }
 
         if ($id === '') {
             throw new BadRequest();
@@ -82,7 +99,7 @@ class HotelVoucherPrint implements EntryPoint
             ->where(['voucherId' => $id])->order('checkIn')->find();
 
         $response->setHeader('Content-Type', 'text/html; charset=utf-8');
-        $response->writeBody($this->render($voucher, iterator_to_array($stays), $request->getQueryParam('rates') === '1' && !$this->user->isPortal()));
+        $response->writeBody($this->render($voucher, iterator_to_array($stays), $request->getQueryParam('rates') === '1' && !$this->user->isPortal(), $uvNo, $qrUrl));
     }
 
     private function e($v): string
@@ -100,7 +117,7 @@ class HotelVoucherPrint implements EntryPoint
         return $this->e(number_format((float) $v, 0) . ' ' . $currency);
     }
 
-    private function render($v, array $stays, bool $rates): string
+    private function render($v, array $stays, bool $rates, string $uvNo = '', string $qrUrl = ''): string
     {
         /* office logo: the creator's office, or (for a Skypass agent) the agent name decides */
         $hkB = Brand::of($this->entityManager, $v);
@@ -352,6 +369,7 @@ class HotelVoucherPrint implements EntryPoint
         }
         $qr = trim(preg_replace('/[^\x20-\x7E\n]/', '', str_replace(['→', '–', '—'], ['to', '-', '-'], $qr)));
         $qr = substr($qr, 0, 330);
+        if ($qrUrl !== '') { $qr = $qrUrl; } /* HKUV473: the QR of a UV opens the booking in the CRM */
         $qrLib = (string) @file_get_contents(__DIR__ . '/../Classes/HotelKurki/qrcode.js');
         $qrScript = $qrLib === '' ? '' : '<script>' . $qrLib . '</script><script>(function(){var t=' . json_encode($qr) . ',el=document.getElementById("hkqr");'
             . 'if(!el||!window.HKQR)return;var q=null,n;for(n=2;n<=20;n++){try{q=new HKQR(n,0);q.addData(t);q.make();break;}catch(e){q=null;}}'
@@ -414,12 +432,12 @@ CSS;
         $logoHtml = $hkB ? '<img src="' . $hkB['logo'] . '" alt="" onerror="this.style.display=\'none\'">' : '';
         $pkgTitle = strtoupper(preg_replace('/\s*package$/i', '', $package)) ?: 'VOUCHER';
 
-        return '<!doctype html><html><head><meta charset="utf-8"><link rel="icon" type="image/png" href="?entryPoint=hkFavicon"><title>Voucher ' . $e($v->get('name')) . '</title><style>' . $css . '</style></head><body>'
+        return '<!doctype html><html><head><meta charset="utf-8"><link rel="icon" type="image/png" href="?entryPoint=hkFavicon"><title>Voucher ' . $e($uvNo !== '' ? $uvNo : $v->get('name')) . '</title><style>' . $css . '</style></head><body>'
             . '<div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div><div style="height:44px" class="bar-gap"></div>'
             . '<div class="page">' . $wm . '<div class="pg">'
             . '<div class="top"><div class="ag">' . $logoHtml . '<div><b>' . $agentName . '</b><small>Agent</small></div></div>'
             . '<div class="nb"><img src="?entryPoint=LogoImage&size=large" alt="" onerror="this.style.display=\'none\'"><span class="logo">NEBRAS</span></div>'
-            . '<div class="vn"><div><small>TRAVEL VOUCHER</small><b>' . $e($v->get('name')) . '</b><span>' . ($v->get('voucherDate') ? date('l | d F Y', strtotime((string) $v->get('voucherDate'))) : '') . '</span></div>'
+            . '<div class="vn"><div><small>' . ($uvNo !== '' ? 'UV #' : 'TRAVEL VOUCHER') . '</small><b>' . $e($uvNo !== '' ? $uvNo : $v->get('name')) . '</b><span>' . ($v->get('voucherDate') ? date('l | d F Y', strtotime((string) $v->get('voucherDate'))) : '') . '</span></div>'
             . ($qrScript !== '' ? '<div class="qr"><div id="hkqr"></div></div>' : '') . '</div></div>'
             . '<div class="body"><div class="tl"><b>' . $e($pkgTitle) . ' PACKAGE' . ($subtitle !== '' ? ' · ' . $e($subtitle) : '') . ($nights ? ' · ' . $nights . ' nights' : '') . ($v->get('manualNo') ? ' · Ref ' . $e($v->get('manualNo')) : '') . '</b>' . ($status !== '' ? '<span class="pill ' . $e($status) . '">' . $e(ucfirst(strtolower($status))) . '</span>' : '') . '</div>'
             . (in_array($status, ['Draft', 'Pending'], true) ? '<div class="dnote"><b>' . ($status === 'Draft' ? 'DRAFT VOUCHER' : 'PENDING APPROVAL') . '</b> — this voucher is not confirmed yet and is not posted to the accounts.</div>' : '')

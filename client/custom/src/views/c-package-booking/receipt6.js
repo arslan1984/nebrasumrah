@@ -342,7 +342,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 });
             });
             $r.find('[data-act="confirm"]').on('click', function () { window.location.hash = '#CPackageBooking/confirm/id=' + b.id; });
-            $r.find('[data-act="print"]').on('click', function () { if (expired) { Espo.Ui.warning('THIS BOOKING IS ' + String(b.status).toUpperCase() + ', SO IT CANNOT BE PRINTED AS AN INVOICE.'); return; } if (window.hkPrintCard) { window.hkPrintCard($r.find('.hk-rc')[0]); } else { window.print(); } });
+            $r.find('[data-act="print"]').on('click', function () { if (expired) { Espo.Ui.warning('THIS BOOKING IS ' + String(b.status).toUpperCase() + ', SO IT CANNOT BE PRINTED AS AN INVOICE.'); return; } if (b.stage === 'TV' && b.id) { window.open('?entryPoint=hotelVoucherPrint&bk=' + encodeURIComponent(b.id) + '&uv=1', '_blank'); return; } /* HKUV473 */ if (window.hkPrintCard) { window.hkPrintCard($r.find('.hk-rc')[0]); } else { window.print(); } });
             if (window.hkHoldBox && !hold) { window.hkHoldBox($r, 'CPackageBooking', b, function () { self.stage = null; self.afterRender(); }); }
         },
     });
