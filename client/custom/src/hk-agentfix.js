@@ -192,14 +192,14 @@
         d.close();
         var fit = function () { /* HKA4467: A4 with 8 mm margins = 733 x 1040 px; a longer document is scaled down to fit one page (not below 55%) */
             try {
-                var dd = fr.contentWindow.document, c = dd.querySelector('.hk-rc'), W = 733, H = 1040, z = 1, h, wr;
+                var dd = fr.contentWindow.document, c = dd.querySelector('.hk-rc'), W = 733, H = 1000 /* HKA4472 */, z = 1, h, wr;
                 if (!c) { return; }
                 fr.style.width = W + 'px';
                 c.style.setProperty('width', W + 'px', 'important'); h = c.offsetHeight;
                 if (h > H) {
                     for (z = 0.98; z >= 0.55; z -= 0.02) { c.style.setProperty('width', (W / z) + 'px', 'important'); h = c.offsetHeight; if (h * z <= H) { break; } }
                     if (z < 0.55) { z = 0.55; c.style.setProperty('width', (W / z) + 'px', 'important'); h = c.offsetHeight; }
-                    wr = dd.createElement('div'); wr.style.cssText = 'width:' + W + 'px;height:' + Math.ceil(h * z) + 'px;overflow:hidden';
+                    wr = dd.createElement('div'); wr.style.cssText = 'width:' + W + 'px;height:' + Math.ceil(h * z) + 'px;overflow:hidden;break-inside:avoid;page-break-after:avoid'; dd.documentElement.style.cssText = 'height:' + Math.ceil(h * z) + 'px;overflow:hidden'; dd.body.style.cssText = 'height:' + Math.ceil(h * z) + 'px;overflow:hidden;margin:0';
                     c.parentNode.insertBefore(wr, c); wr.appendChild(c); c.style.transformOrigin = '0 0'; c.style.transform = 'scale(' + z + ')';
                 }
             } catch (e) {}

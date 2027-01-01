@@ -80,6 +80,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc .tc p{font-size:11.5px;font-weight:700;margin:0 0 8px;color:#1f2937}' +
                 '.hk-rc .ft{margin-top:14px;text-align:center;font-size:10.5px;color:#64748b;border-top:3px double #d9b25f;padding-top:10px}' +
                 '.hk-rc .pok{color:#1b7a3a;font-weight:700}.hk-rc .phold{color:#c2410c;font-weight:700}' +
+                '@page{size:A4;margin:8mm}' + /* HKA4472 */
                 '@media print{html.hk-pr body>*:not(#hk-pc){display:none!important}html.hk-pr,html.hk-pr body{background:#fff!important;height:auto!important;overflow:visible!important}#hk-pc{display:block!important}#hk-pc .hk-rc{max-width:none;margin:0;border-radius:0;box-shadow:none;position:static;width:auto}#hk-pc .hk-rc,#hk-pc .fl,#hk-pc tr{break-inside:avoid}#hk-rc-hide{display:none}}@page{size:A4;margin:8mm}' +
                 '/*HKUR366*/.hk-rc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
                 '.hk-rc .hk-wm{position:absolute;left:0;right:0;top:0;bottom:0;display:none;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;z-index:1}' +
@@ -315,7 +316,18 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     var c = document.querySelector('.hk-rc'); if (!c || document.getElementById('hk-pc')) { return; }
                     var w = document.createElement('div'), k = c.cloneNode(true), q = k.querySelectorAll('.hk-hb'), z;
                     for (z = 0; z < q.length; z++) { q[z].parentNode.removeChild(q[z]); }
-                    w.id = 'hk-pc'; w.appendChild(k); document.body.appendChild(w); document.documentElement.classList.add('hk-pr');
+                    w.id = 'hk-pc'; w.appendChild(k); w.style.cssText = 'display:block;position:absolute;left:-9999px;top:0;width:733px'; document.body.appendChild(w); document.documentElement.classList.add('hk-pr');
+                    try { /* HKA4472: the browser's own print (Ctrl+P) is one A4 page too: 733 x 1000 px, scaled down when longer (not below 55%) */
+                        var PW = 733, PH = 1000, zz = 1, hh, wr;
+                        k.style.setProperty('width', PW + 'px', 'important'); hh = k.offsetHeight;
+                        if (hh > PH) {
+                            for (zz = 0.98; zz >= 0.55; zz -= 0.02) { k.style.setProperty('width', (PW / zz) + 'px', 'important'); hh = k.offsetHeight; if (hh * zz <= PH) { break; } }
+                            if (zz < 0.55) { zz = 0.55; k.style.setProperty('width', (PW / zz) + 'px', 'important'); hh = k.offsetHeight; }
+                            wr = document.createElement('div'); wr.style.cssText = 'width:' + PW + 'px;height:' + Math.ceil(hh * zz) + 'px;overflow:hidden;break-inside:avoid';
+                            w.insertBefore(wr, k); wr.appendChild(k); k.style.transformOrigin = '0 0'; k.style.transform = 'scale(' + zz + ')';
+                        }
+                    } catch (x) {}
+                    w.style.cssText = 'width:733px';
                 });
                 window.addEventListener('afterprint', function () {
                     var w = document.getElementById('hk-pc'); if (w) { w.parentNode.removeChild(w); } document.documentElement.classList.remove('hk-pr');
