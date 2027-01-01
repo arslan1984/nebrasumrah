@@ -12,6 +12,8 @@ use Espo\Core\Exceptions\NotFound;
 use Espo\Entities\User;
 use Espo\ORM\EntityManager;
 use Espo\Custom\Classes\HotelKurki\Office\Brand;
+use Espo\Custom\Classes\HotelKurki\UvLink;
+use Espo\Core\Utils\Config;
 
 /**
  * Printable Travel Voucher.
@@ -20,7 +22,32 @@ use Espo\Custom\Classes\HotelKurki\Office\Brand;
  */
 class HotelVoucherPrint implements EntryPoint
 {
-    public function __construct(private EntityManager $entityManager, private Acl $acl, private User $user) {}
+    public function __construct(private EntityManager $entityManager, private Acl $acl, private User $user, private Config $config) {}
+
+    /* HKUV474: the public (no login) page of an approved booking shows passports as their last 4 digits only */
+    private bool $hkPub = false;
+
+    private function pp($v): string
+    {
+        $s = (string) $v;
+
+        if (!$this->hkPub || $s === '') {
+            return $s;
+        }
+
+        $c = preg_replace('/\s+/', '', $s);
+
+        return strlen($c) > 4 ? '•••• ' . substr($c, -4) : $c;
+    }
+
+    /** HKUV474: called by the publicUv entry point after it has checked the key; read only */
+    public function publicPage($voucher, string $uvNo, string $qrUrl): string
+    {
+        $this->hkPub = true;
+        $stays = $this->entityManager->getRDBRepository('CVoucherStay')->where(['voucherId' => $voucher->getId()])->order('checkIn')->find();
+
+        return $this->render($voucher, iterator_to_array($stays), false, $uvNo, $qrUrl);
+    }
 
     /** Portal agents: the voucher must belong to one of their company accounts (portal ACL does not cover this entity). */
     private function portalOwns($voucher): bool
@@ -67,7 +94,7 @@ class HotelVoucherPrint implements EntryPoint
 
             if ($request->getQueryParam('uv') === '1' && ($bkE = $this->entityManager->getEntityById('CPackageBooking', $bkc))) {
                 $uvNo = (string) $bkE->get('name');
-                $qrUrl = 'https://' . (string) $request->getHeader('Host') . ($this->user->isPortal() ? '/portal/' : '/') . '#CPackageBooking/receipt/id=' . $bkc;
+                $qrUrl = UvLink::url($this->config, (string) $request->getHeader('Host'), $bkc); /* HKUV474: the QR opens the no-login page */
             }
         }
 
@@ -212,7 +239,7 @@ class HotelVoucherPrint implements EntryPoint
             $guests = '<div class="sec"><div class="st">1 · Guests</div><table class="t"><colgroup><col style="width:5%"><col style="width:18%"><col style="width:33%"><col style="width:12%"><col style="width:10%"><col style="width:8%"><col style="width:14%"></colgroup><tr><th>#</th><th>Passport</th><th>Guest name</th><th>Gender</th><th>Type</th><th>Bed</th><th>Group no</th></tr>';
 
             foreach ($mutamers as $i => $m) {
-                $guests .= '<tr><td class="c">' . ($i + 1) . '</td><td>' . $e($m['passport'] ?? '') . '</td><td><b>' . $e($m['name'] ?? '') . '</b>' . (!empty($m['head']) ? ' <small>(Head)</small>' : '') . '</td><td>'
+                $guests .= '<tr><td class="c">' . ($i + 1) . '</td><td>' . $e($this->pp($m['passport'] ?? '')) . '</td><td><b>' . $e($m['name'] ?? '') . '</b>' . (!empty($m['head']) ? ' <small>(Head)</small>' : '') . '</td><td>'
                     . $e($m['gender'] ?? '') . '</td><td>' . $e($m['paxType'] ?? '') . '</td><td>' . $e($m['bed'] ?? '') . '</td><td>' . $e($m['groupNo'] ?? '') . '</td></tr>';
             }
 
@@ -416,7 +443,7 @@ CSS;
 
         $agentName = $e(preg_replace('/\bSKY\s+PASS\b/i', 'SKYPASS', (string) ($v->get('agentName') ?: 'Travel Voucher')));
         $gname = $v->get('customName') ?: $v->get('familyHead') ?: ($lead['name'] ?? '');
-        $gpass = $v->get('passportNo') ?: ($lead['passport'] ?? '');
+        $gpass = $this->pp($v->get('passportNo') ?: ($lead['passport'] ?? ''));
 
         $hotels = '<div class="sec"><div class="st">3 · Hotels</div>' . ($hrows !== '' ? '<table class="t"><colgroup><col style="width:9%"><col style="width:25%"><col style="width:17%"><col style="width:17%"><col style="width:11%"><col style="width:12%"><col style="width:9%"></colgroup><tr><th>City</th><th>Hotel</th><th>Check-in</th><th>Check-out</th><th>Room</th><th>Confirmation</th><th class="c">Nights</th></tr>' . $hrows . '</table><div class="hnote">Check-in ' . $e($cfg['checkInTime']) . ' · check-out ' . $e($cfg['checkOutTime']) . ($paxText !== '' ? ' · occupancy ' . $e($paxText) : '') . ($plan ? ' · ' . $e(implode(', ', array_map(fn($k) => ($k === 'Self' ? 'Own hotel' : $k) . ' ' . $cityNights[$k] . ' nights', array_keys($cityCount)))) : '') . '</div>' : '<div class="dnote"><b>NO HOTEL ADDED</b> — open this voucher and choose the Makkah / Madinah hotels in Accommodation Details.</div>') . '</div>';
 
@@ -432,7 +459,15 @@ CSS;
         $logoHtml = $hkB ? '<img src="' . $hkB['logo'] . '" alt="" onerror="this.style.display=\'none\'">' : '';
         $pkgTitle = strtoupper(preg_replace('/\s*package$/i', '', $package)) ?: 'VOUCHER';
 
-        return '<!doctype html><html><head><meta charset="utf-8"><link rel="icon" type="image/png" href="?entryPoint=hkFavicon"><title>Voucher ' . $e($uvNo !== '' ? $uvNo : $v->get('name')) . '</title><style>' . $css . '</style></head><body>'
+        $mob = '';
+
+        if ($this->hkPub) {
+            $mob = '<script>' . <<<'JS'
+(function(){var pg=document.querySelector('.page');if(!pg)return;function sc(){if(window.matchMedia&&window.matchMedia('print').matches)return;var w=document.documentElement.clientWidth,s=Math.min(1,(w-8)/794);pg.style.transformOrigin='0 0';pg.style.transform=s<1?'scale('+s+')':'none';pg.style.margin=s<1?'4px':'12px auto';document.body.style.height=s<1?(1123*s+64)+'px':'';document.body.style.overflowX='hidden'}window.addEventListener('resize',sc);window.addEventListener('load',sc);window.addEventListener('beforeprint',function(){pg.style.transform='none';pg.style.margin='0';document.body.style.height=''});window.addEventListener('afterprint',sc);sc()})();
+JS . '</script>';
+        }
+
+        return '<!doctype html><html><head><meta charset="utf-8">' . ($this->hkPub ? '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">' : '') . '<link rel="icon" type="image/png" href="?entryPoint=hkFavicon"><title>Voucher ' . $e($uvNo !== '' ? $uvNo : $v->get('name')) . '</title><style>' . $css . '</style></head><body>'
             . '<div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div><div style="height:44px" class="bar-gap"></div>'
             . '<div class="page">' . $wm . '<div class="pg">'
             . '<div class="top"><div class="ag">' . $logoHtml . '<div><b>' . $agentName . '</b><small>Agent</small></div></div>'
@@ -447,7 +482,7 @@ CSS;
             . '</div><div class="foot"><span>Safe travels and a blessed Umrah · LABBAIK ALLAHUMMA LABBAIK</span><span>' . $e($cfg['website']) . ' · Nebras Al Fawz (Pvt.) Ltd.</span></div>'
             . '</div></div>' . $qrScript . '<script>(function(){var H=1117;function fit(){var pg=document.querySelector(\'.pg\');if(!pg)return;var z=1,i,h;for(i=0;i<5;i++){pg.style.transform=\'none\';pg.style.width=(100/z)+\'%\';pg.style.height=\'auto\';pg.style.minHeight=\'0\';h=pg.offsetHeight;var n=Math.min(1,H/h);if(Math.abs(n-z)<0.004){z=n;break}z=n}
 pg.style.width=(100/z)+\'%\';pg.style.height=(H/z)+\'px\';pg.style.transform=z<1?\'scale(\'+z+\')\':\'none\'}
-window.addEventListener(\'load\',function(){fit();setTimeout(fit,400)});window.addEventListener(\'beforeprint\',fit);if(window.matchMedia){var m=window.matchMedia(\'print\');if(m.addListener)m.addListener(function(e){if(e.matches)fit()})}})();</script></body></html>';
+window.addEventListener(\'load\',function(){fit();setTimeout(fit,400)});window.addEventListener(\'beforeprint\',fit);if(window.matchMedia){var m=window.matchMedia(\'print\');if(m.addListener)m.addListener(function(e){if(e.matches)fit()})}})();</script>' . $mob . '</body></html>';
     }
 }
 // HKTV373

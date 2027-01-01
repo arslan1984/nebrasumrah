@@ -242,6 +242,18 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return ['list' => $out, 'final' => ($e->get('stage') === 'TV' || $e->get('flowStatus') === 'Confirmed for Travel')];
     }
 
+    /** HKUV474: GET CPackageBooking/action/uvLink?id= : the no-login read-only link of an approved booking, for the QR of its voucher */
+    public function getActionUvLink(Request $request, Response $response): array
+    {
+        $e = $this->pimgRead((string) $request->getQueryParam('id'));
+
+        if ($e->get('stage') !== 'TV') {
+            return ['url' => ''];
+        }
+
+        return ['url' => \Espo\Custom\Classes\HotelKurki\UvLink::url($this->config, (string) $request->getHeader('Host'), (string) $e->getId())];
+    }
+
     /** GET CPackageBooking/action/passportImage?id=&passport= : {data: data URL} or {data: ''} when none was kept */
     public function getActionPassportImage(Request $request, Response $response): array
     {
