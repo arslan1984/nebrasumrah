@@ -61,16 +61,14 @@ class PublicUv implements EntryPoint
             return;
         }
 
-        $v = $this->em->getRDBRepository('CHotelVoucher')->where(['description*' => '%[PKG-BK:' . $bk . ']%'])->findOne();
-
-        if (!$v) {
+        $host = UvLink::host((string) $request->getHeader('Host'));
+        try { /* HKUS495: the same UV document as the CRM, built from the booking itself */
+            $html = \Espo\Custom\Classes\HotelKurki\UvPage::html($this->em, $this->config, $b, UvLink::url($this->config, $host, $bk));
+        } catch (\Throwable $x) {
             $this->msg($response, $no);
 
             return;
         }
-
-        $host = UvLink::host((string) $request->getHeader('Host'));
-        $html = $this->factory->create(HotelVoucherPrint::class)->publicPage($v, (string) $b->get('name'), UvLink::url($this->config, $host, $bk));
 
         $response->setHeader('Content-Type', 'text/html; charset=utf-8');
         $response->setHeader('Cache-Control', 'private, no-store');
