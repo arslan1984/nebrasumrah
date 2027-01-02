@@ -29,7 +29,7 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
         },
         /* HKDL470: Download Voucher opens the voucher and starts its print / Save as PDF window once it has been drawn */
         autoPrint: function () {
-            var n = 0, t = setInterval(function () { n++; var $p = $('[data-act="print"]:visible').first(); if ($p.length) { clearInterval(t); setTimeout(function () { $p.trigger('click'); }, 1800); } else if (n > 40) { clearInterval(t); } }, 250);
+            var n = 0, t = setInterval(function () { n++; var $p = $('.hk-rc:visible').first(); if ($p.length) { clearInterval(t); setTimeout(function () { if (window.hkPrintCard) { window.hkPrintCard($p[0]); } else { window.print(); } }, 1800); } else if (n > 40) { clearInterval(t); } }, 250); /* HKNB482: prints the card itself, the approved document has no print button */
         },
         /* HKPH462: the agent adds or replaces the passport photos of a booking, saved at once, the status does not change */
         photos: function (id, b0) {
