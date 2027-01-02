@@ -2290,7 +2290,7 @@ var qrcode = function() {
 
     return {
         svg: function (text, px) {
-            var q = qrcode(0, 'M'); q.addData(String(text), 'Byte'); q.make();
+            var mk = function (l) { var z = qrcode(0, l); z.addData(String(text), 'Byte'); z.make(); return z; }, q = mk('M'), ql = mk('L'); if (ql.getModuleCount() < q.getModuleCount()) { q = ql; } /* HKQS485: the lower correction level only when it gives a smaller code with bigger dots */
             var n = q.getModuleCount(), m = 4 /* HKUD476: full quiet zone */, t = n + m * 2, d = '', r, c;
             for (r = 0; r < n; r++) { for (c = 0; c < n; c++) { if (q.isDark(r, c)) { d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z'; } } }
             return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + t + ' ' + t + '" width="' + (px || 76) + '" height="' + (px || 76) + '" shape-rendering="crispEdges" style="display:block"><rect width="' + t + '" height="' + t + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';

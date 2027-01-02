@@ -38,7 +38,16 @@ class PublicUv implements EntryPoint
         $k = preg_replace('/[^a-f0-9]/', '', (string) $request->getQueryParam('k'));
         $no = 'This voucher is not available.';
 
-        if (!UvLink::ok($this->config, $bk, $k) || UvLink::off($bk)) {
+        $cd = preg_replace('/[^a-z0-9]/', '', strtolower((string) $request->getQueryParam('c'))); /* HKQS485 */
+
+        if ($cd !== '') {
+            $bk = UvLink::resolve($this->config, $cd);
+            $good = $bk !== '';
+        } else {
+            $good = UvLink::ok($this->config, $bk, $k);
+        }
+
+        if (!$good || UvLink::off($bk)) {
             $this->msg($response, $no);
 
             return;
