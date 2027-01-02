@@ -209,8 +209,8 @@
             done = true;
             fit();
             if (pdfName) { /* HKDP483: save as an A4 PDF straight to the computer */
-                var ld = function (u) { return new Promise(function (ok, no) { var t = document.createElement('script'); t.src = u; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); };
-                Promise.resolve(window.html2canvas || ld('/client/custom/lib/html2canvas.min.js')).then(function () { return window.jspdf || ld('/client/custom/lib/jspdf.umd.min.js'); }).then(function () {
+                var ld = function (u) { /* HKDQ484 */ window.__hkLibP = window.__hkLibP || {}; return window.__hkLibP[u] || (window.__hkLibP[u] = new Promise(function (ok, no) { var d = window.define, t = document.createElement('script'); window.define = undefined; t.src = u; t.onload = function () { window.define = d; ok(); }; t.onerror = function () { window.define = d; no(); }; document.head.appendChild(t); })); };
+                Promise.resolve(window.html2canvas || ld('/client/custom/lib/html2canvas.min.js')).then(function () { return window.jspdf || ld('/client/custom/lib/jspdf.umd.min.js'); }) /* HKDQ484 */.then(function () {
                     var dd = fr.contentWindow.document, el = dd.body;
                     return window.html2canvas(el, {scale: 2.2, backgroundColor: '#ffffff', useCORS: true, logging: false, width: 733, windowWidth: 733, height: el.scrollHeight});
                 }).then(function (cv) {
