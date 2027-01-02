@@ -104,6 +104,10 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc div.fr2 .fdv{font-size:15px;font-weight:700;color:#0b2a5b}.hk-rc div.fr2:not(.hr3) .fdv{font-size:14px}' +
                 '.hk-rc div.fr2.hr3 .dd{flex:0 0 296px;flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap}.hk-rc .hr3 .hc{font-size:14px;letter-spacing:.3px;color:#7b86a0;text-transform:uppercase;font-weight:700}.hk-rc .hr3 .hc::after{content:" :"}.hk-rc div.fr2.hr3 .hn3{font-size:15px}' +
                 '.hk-rc div.fr2.hr3 .nts{position:static;transform:none;flex:0 0 62px;text-align:center;padding:2px 0;font-size:11px}.hk-rc .fhd .hs2{flex:0 0 296px}.hk-rc .fhd .hn{flex:0 0 62px;text-align:center}' +
+                '.hk-rc div.fr2,.hk-rc .fhd{gap:8px}.hk-rc div.fr2:not(.hr3):not(.fhd)::after,.hk-rc .fhf::after{content:"";flex:0 0 62px}.hk-rc div.fr2 .fdp,.hk-rc .fhd .hc2{flex:0 0 24%;min-width:0}' + /* HKSP487 */
+                '.hk-rc div.fr2 b.fc1,.hk-rc div.fr2 b.fc2{flex:0 0 52px;font-size:18px}.hk-rc div.fr2 .pl2{flex:0 0 44px}.hk-rc div.fr2 .fn{flex:1 1 0;min-width:54px;margin-left:3%;font-size:13px}' +
+                '.hk-rc div.fr2.hr3 .dd{flex:1 1 0;min-width:0;white-space:normal}.hk-rc .fhd .hs,.hk-rc .fhd .hs2{flex:1 1 0;min-width:0}.hk-rc .fhd .hn{flex:0 0 62px}' +
+                '.hk-rc div.fr2:not(.hr3) .fdv{font-size:13px}.hk-rc div.fr2.hr3 .fdv,.hk-rc div.fr2.hr3 .hn3{font-size:16px}' +
                 '@page{size:A4;margin:8mm}' + /* HKA4472 */
                 '@media print{html.hk-pr body>*:not(#hk-pc){display:none!important}html.hk-pr,html.hk-pr body{background:#fff!important;height:auto!important;overflow:visible!important}#hk-pc{display:block!important}#hk-pc .hk-rc{max-width:none;margin:0;border-radius:0;box-shadow:none;position:static;width:auto}#hk-pc .hk-rc,#hk-pc .fl,#hk-pc tr{break-inside:avoid}#hk-rc-hide{display:none}}@page{size:A4;margin:8mm}' +
                 '/*HKUR366*/.hk-rc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
@@ -284,7 +288,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     var back = i > 0 && (String(l.destCode || '').toUpperCase() === String(legs[0].depCode || '').toUpperCase() || i === legs.length - 1); /* HKRV367 */
                     return '<div class="fr2"><b class="fc1">' + e(String(l.depCode || '').toUpperCase()) + '</b><span class="pl2' + (back ? ' rv' : '') + '"><i class="fas fa-plane"></i></span><b class="fc2">' + e(String(l.destCode || '').toUpperCase()) + '</b><span class="fn">' + e(l.flightCode || '') + ' ' + e(l.flightNo || '') + '</span>' + (function () { var d1 = dAdd(l.depDate, 0), d2 = l.arrDate ? dAdd(l.arrDate, 0) : (d1 && l.arrTime && l.depTime && String(l.arrTime) < String(l.depTime) ? dAdd(l.depDate, 1) : d1); /* HKFT424 */ return '<span class="fdp"><span class="fdl">DEPARTURE</span><span class="fdv">' + e(fd(d1)) + ' &bull; ' + e(l.depTime || '') + '</span></span><span class="fdp"><span class="fdl">ARRIVAL</span><span class="fdv">' + e(fd(d2)) + ' &bull; ' + e(l.arrTime || '') + '</span></span>'; }()) + '</div>';
                 }).join('');
-                if (legs.length) { fl = '<div class="fr2 fhd"><span class="hs">Flight</span><span class="hc2">Departure</span><span class="hc2">Arrival</span></div>' + fl; } /* HKQS485 */
+                if (legs.length) { fl = '<div class="fr2 fhd fhf"><span class="hs">Flight</span><span class="hc2">Departure</span><span class="hc2">Arrival</span></div>' + fl; } /* HKQS485 */
                 var hrs = '';
                 if (hold) {
                     hrs = ['Makkah', 'Madinah', 'Makkah'].map(function (c) { return '<div class="hr2"><span class="ct">' + c + '</span><span class="hn" style="color:#8a93a8;font-weight:600">To Be Selected</span><span class="hd2">' + em(100) + '</span><span class="nts" style="opacity:.35">&nbsp;</span></div>'; }).join('');
