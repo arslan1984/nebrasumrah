@@ -25,12 +25,13 @@ class UvLink
 
     public static function url(Config $c, string $host, string $bk): string
     {
-        return 'https://' . self::host($host) . '/?entryPoint=publicUv&b=' . $bk . '&k=' . self::token($c, $bk);
+        /* HKUD476: a 12 character key keeps the QR small and its dots big; longer keys printed earlier still work */
+        return 'https://' . self::host($host) . '/?entryPoint=publicUv&b=' . $bk . '&k=' . substr(self::token($c, $bk), 0, 12);
     }
 
     public static function ok(Config $c, string $bk, string $k): bool
     {
-        return $bk !== '' && $k !== '' && hash_equals(self::token($c, $bk), $k);
+        return $bk !== '' && strlen($k) >= 12 && hash_equals(substr(self::token($c, $bk), 0, strlen($k)), $k);
     }
 
     public static function off(string $bk): bool

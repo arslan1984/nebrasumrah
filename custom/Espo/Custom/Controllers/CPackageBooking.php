@@ -242,6 +242,42 @@ class CPackageBooking extends \Espo\Core\Templates\Controllers\Base
         return ['list' => $out, 'final' => ($e->get('stage') === 'TV' || $e->get('flowStatus') === 'Confirmed for Travel')];
     }
 
+    /** HKUD476: GET CPackageBooking/action/uvHelp : the instructions and help line printed at the bottom of an approved UV (data/hotel-kurki-voucher.json, same as the Travel Voucher) */
+    public function getActionUvHelp(Request $request, Response $response): array
+    {
+        $d = ['supportPhone' => '', 'supportMakkah' => '', 'supportMadinah' => '', 'supportTransport' => '', 'email' => '', 'website' => '', 'checkInTime' => '3:00 PM', 'checkOutTime' => '12:00 PM'];
+        $f = dirname(__DIR__, 4) . '/data/hotel-kurki-voucher.json';
+        $j = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
+        $c = is_array($j) ? array_merge($d, $j) : $d;
+
+        $notes = [
+            'Please carry this voucher with you during your travel.',
+            'Check-in time is ' . $c['checkInTime'] . ' and check-out time is ' . $c['checkOutTime'] . ', Saudi Arabia time (unless otherwise advised).',
+            'Guest must present valid passport at check-in.',
+            'Any changes are subject to hotel policy and availability.',
+        ];
+
+        if (!empty($c['notes']) && is_array($c['notes'])) {
+            $notes = [];
+
+            foreach ($c['notes'] as $n) {
+                if (stripos((string) $n, 'contact our support team') === false) {
+                    $notes[] = rtrim((string) $n, '.') . '.';
+                }
+            }
+        }
+
+        $help = [];
+
+        foreach ([['Makkah', 'supportMakkah'], ['Madinah', 'supportMadinah'], ['Transport', 'supportTransport'], ['Support', 'supportPhone']] as [$l, $k]) {
+            if (trim((string) $c[$k]) !== '') {
+                $help[] = [$l, trim((string) $c[$k])];
+            }
+        }
+
+        return ['notes' => $notes, 'help' => $help, 'email' => trim((string) $c['email']), 'website' => trim((string) $c['website'])];
+    }
+
     /** HKUV474: GET CPackageBooking/action/uvLink?id= : the no-login read-only link of an approved booking, for the QR of its voucher */
     public function getActionUvLink(Request $request, Response $response): array
     {
