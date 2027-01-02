@@ -172,6 +172,7 @@
         var base = window.location.origin + (window.location.pathname || '').replace(/agent-login\/?$/, '');
         var clone = card.cloneNode(true), i, imgs = clone.querySelectorAll('img'), hbs = clone.querySelectorAll('.hk-hb');
         for (i = 0; i < hbs.length; i++) { hbs[i].parentNode.removeChild(hbs[i]); }
+        Array.prototype.forEach.call(clone.querySelectorAll('.fh:not(.pki)'), function (h) { var n = h.firstChild; if (n && n.nodeType === 3 && String(n.nodeValue).trim()) { var sp = document.createElement('span'); sp.className = 'ftb'; sp.textContent = String(n.nodeValue).trim(); h.replaceChild(sp, n); } }); /* HKTG501: only the heading word is highlighted */
         for (i = 0; i < imgs.length; i++) {
             var s = imgs[i].getAttribute('src') || '';
             if (s.charAt(0) === '?') { imgs[i].setAttribute('src', base + s); }
