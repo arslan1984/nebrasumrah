@@ -167,7 +167,7 @@
 (function () {
     'use strict';
 
-    window.hkPrintCard = function (card) {
+    window.hkPrintCard = function (card, pdfName) { /* HKDP483 */
         if (!card) { window.print(); return; }
         var base = window.location.origin + (window.location.pathname || '').replace(/agent-login\/?$/, '');
         var clone = card.cloneNode(true), i, imgs = clone.querySelectorAll('img'), hbs = clone.querySelectorAll('.hk-hb');
@@ -178,7 +178,7 @@
         }
         var links = '', ls = document.querySelectorAll('link[rel="stylesheet"]');
         for (i = 0; i < ls.length; i++) { links += '<link rel="stylesheet" href="' + ls[i].href + '">'; }
-        var st = document.getElementById('hk-rc-css'), css = st ? st.textContent : '';
+        var st = document.getElementById('hk-rc-css'), css = st ? st.textContent : ''; if (pdfName) { css = css.replace(/@media\s+print/g, '@media all'); }
         var fr = document.createElement('iframe');
         fr.setAttribute('aria-hidden', 'true');
         fr.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:1200px;border:0';
@@ -208,6 +208,20 @@
             if (done) { return; }
             done = true;
             fit();
+            if (pdfName) { /* HKDP483: save as an A4 PDF straight to the computer */
+                var ld = function (u) { return new Promise(function (ok, no) { var t = document.createElement('script'); t.src = u; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); };
+                Promise.resolve(window.html2canvas || ld('/client/custom/lib/html2canvas.min.js')).then(function () { return window.jspdf || ld('/client/custom/lib/jspdf.umd.min.js'); }).then(function () {
+                    var dd = fr.contentWindow.document, el = dd.body;
+                    return window.html2canvas(el, {scale: 2.2, backgroundColor: '#ffffff', useCORS: true, logging: false, width: 733, windowWidth: 733, height: el.scrollHeight});
+                }).then(function (cv) {
+                    var pw = 194, ph = cv.height * pw / cv.width, pdf = new window.jspdf.jsPDF({orientation: 'p', unit: 'mm', format: 'a4'});
+                    if (ph > 281) { pw = pw * 281 / ph; ph = 281; }
+                    pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 8 + (194 - pw) / 2, 8, pw, ph);
+                    pdf.save(pdfName);
+                    if (window.hkPdfDone) { window.hkPdfDone(true); }
+                }).catch(function () { if (window.hkPdfDone) { window.hkPdfDone(false); } }).then(function () { if (fr.parentNode) { fr.parentNode.removeChild(fr); } });
+                return;
+            }
             try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { window.print(); }
             setTimeout(function () { if (fr.parentNode) { fr.parentNode.removeChild(fr); } }, 60000);
         };
