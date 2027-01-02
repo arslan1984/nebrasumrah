@@ -170,8 +170,7 @@ define('custom:views/c-package-booking/hklist1', ['view', 'custom:views/c-packag
             this.$el.find('[data-viewpdf]').on('click', function (ev) { ev.stopPropagation(); window.HKVIEWPDF($(this).attr('data-viewpdf'), $(this).attr('data-title')); });
             clearInterval(this._tk); this._tk = setInterval(function () { var $t = me.$el.find('.tl'); if (!$t.length) { clearInterval(me._tk); return; } $t.each(function () { var id = $(this).data('id'), b = (me.rows || []).filter(function (x) { return x.id === id; })[0]; if (b) { $(this).text(me.left(b)); } }); }, 1000);
             this.$el.find('[data-vw]').on('click', function () { var $r = $(this).closest('tr.r'), id = $r.data('id'), b0 = (me.rows || []).filter(function (x) { return x.id === id; })[0] || {}; /* HKVU339: a seats-only hold keeps its hold page; every other row opens the invoice (Reservations: the UR view, Bookings: the UB view) */
-                if ($(this).attr('data-dl')) { window.open('?entryPoint=hotelVoucherPrint&bk=' + encodeURIComponent(id) + '&uv=1', '_blank'); return; } /* HKUV473: the voucher opens in the Travel Voucher format */
-                me.popInv(id, k === 'res' ? 'ur' : ''); /* HKTH344: a hold opens as the UR invoice too */ });
+                me.popInv(id, k === 'res' ? 'ur' : ''); /* HKTH344: a hold opens as the UR invoice too */ if ($(this).attr('data-dl')) { me.autoPrint(); } /* HKCV475: Download Voucher opens the compact UV and prints it */ });
             this.$el.find('[data-cx]').on('click', function (ev) { ev.stopPropagation(); window.location.hash = '#CPackageBooking/confirm/id=' + $(this).attr('data-cx'); }); /* HKPH462 */
             this.$el.find('[data-a]').on('click', function () { /* HKAC347 */
                 var $b = $(this), a = $b.attr('data-a'), id = $b.closest('tr.r').data('id'), b0 = (me.rows || []).filter(function (x) { return x.id === id; })[0] || {};
