@@ -88,6 +88,8 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc .fh .fal img{height:34px;max-width:230px}' +
                 '.hk-rc .hr2 .hd2{flex:0 0 96px;text-align:center}.hk-rc .hd2 .dl{display:block;font-style:normal;font-size:10px;letter-spacing:.4px;color:#7b86a0;text-transform:uppercase}' +
                 '.hk-rc .fh.pki{background:none;color:#0b2a5b;font-size:13px;letter-spacing:.4px;text-transform:uppercase;border-radius:0;border-bottom:2px solid #0b2a5b;padding:4px 0;margin-top:14px}' +
+                '.hk-rc .fr2.hr3 .dd{display:flex;flex-direction:column;gap:2px;flex:0 0 198px;min-width:0}.hk-rc .hr3 .hc{font-size:11px;letter-spacing:.4px;color:#7b86a0;text-transform:uppercase}.hk-rc .hr3 .hn3{font-size:13px;font-weight:700;color:#0b2a5b}' + /* HKUT478 */
+                '@media print{.hk-rc.tvd .fh:not(.pki){background:#e6bf5a!important;box-shadow:inset 0 0 0 1000px #e6bf5a;color:#0b2a5b!important;font-weight:800;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hk-rc.tvd .hr3 .fdp{border-left:0;padding-left:0}}' +
                 '@page{size:A4;margin:8mm}' + /* HKA4472 */
                 '@media print{html.hk-pr body>*:not(#hk-pc){display:none!important}html.hk-pr,html.hk-pr body{background:#fff!important;height:auto!important;overflow:visible!important}#hk-pc{display:block!important}#hk-pc .hk-rc{max-width:none;margin:0;border-radius:0;box-shadow:none;position:static;width:auto}#hk-pc .hk-rc,#hk-pc .fl,#hk-pc tr{break-inside:avoid}#hk-rc-hide{display:none}}@page{size:A4;margin:8mm}' +
                 '/*HKUR366*/.hk-rc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
@@ -253,6 +255,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                 var dAdd = function (d, n) { var p = String(d || '').split('-'); if (p.length < 3) { return null; } return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); };
                 var sh = function (t) { return t ? ('0' + t.getUTCDate()).slice(-2) + ' ' + MON[t.getUTCMonth()] : ''; };
+                var fdt = function (t) { return t ? ('0' + t.getUTCDate()).slice(-2) + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][t.getUTCMonth()] + ' ' + t.getUTCFullYear() : ''; }; /* HKUT478 */
                 var head0 = card.split('<div class="bd">')[0];
                 var named = pax.filter(function (p) { return p && p.name; });
                 var fam = b.familyHead || (named[0] ? named[0].name : '');
@@ -275,7 +278,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                     [['Makkah', g.makkahHotel, g.makkahNights], ['Madinah', g.madinahHotel, g.madinahNights], ['Makkah', g.makkahHotel2, g.makkahNights2]].forEach(function (h) {
                         var n = parseInt(h[2], 10) || 0; if (!h[1]) { return; }
                         var a = dAdd(d0, cur), z = dAdd(d0, cur + n); cur += n;
-                        hrs += '<div class="hr2"><span class="ct">' + h[0] + '</span><span class="hn">' + up(h[1]) + (/SIMILAR/i.test(String(h[1])) ? '' : ' / SIMILAR') + '</span><span class="hd2"><i class="dl">Check-in</i>' + (a ? sh(a) : '') + '</span><span class="hd2"><i class="dl">Check-out</i>' + (a ? sh(z) : '') + '</span><span class="nts">' + n + ' nights</span></div>';
+                        hrs += '<div class="fr2 hr3"><span class="dd"><span class="hc">' + h[0] + '</span><span class="hn3">' + up(h[1]) + (/SIMILAR/i.test(String(h[1])) ? '' : ' / SIMILAR') + '</span></span><span class="fn"><span class="nts">' + n + ' nights</span></span><span class="fdp"><span class="fdl">CHECK-IN</span><span class="fdv">' + (a ? fdt(a) : '') + '</span></span><span class="fdp"><span class="fdl">CHECK-OUT</span><span class="fdv">' + (a ? fdt(z) : '') + '</span></span></div>';
                     });
                     hrs += '</div>'; /* HKHS429 */
                 }
@@ -303,12 +306,12 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
             if ($r.find('[data-trw],[data-hw]').length && b.id) { /* HKTS428 */
                 Espo.Ajax.getRequest('CPackageBooking/action/transportView', {id: b.id}).then(function (tv) {
                     if (tv.hotels && tv.hotels.length && $r.find('[data-hw][data-sp]').length) { /* HKHS429 */
-                        var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], hdt = function (d) { var q = String(d || '').split('-'); return q.length < 3 ? '' : q[2] + ' ' + MN[+q[1] - 1]; };
-                        $r.find('[data-hw]').html(tv.hotels.map(function (h) { return '<div class="hr2"><span class="ct">' + e(h.city) + '</span><span class="hn">' + e(String(h.name).toUpperCase()) + (/SIMILAR/i.test(String(h.name)) ? '' : ' / SIMILAR') + '</span><span class="hd2"><i class="dl">Check-in</i>' + hdt(h.from) + '</span><span class="hd2"><i class="dl">Check-out</i>' + hdt(h.to) + '</span><span class="nts">' + h.nights + ' nights</span></div>'; }).join(''));
+                        var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], hdt = function (d) { var q = String(d || '').split('-'); return q.length < 3 ? '' : q[2] + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+q[1] - 1] + ' ' + q[0]; }; /* HKUT478 */
+                        $r.find('[data-hw]').html(tv.hotels.map(function (h) { return '<div class="fr2 hr3"><span class="dd"><span class="hc">' + e(h.city) + '</span><span class="hn3">' + e(String(h.name).toUpperCase()) + (/SIMILAR/i.test(String(h.name)) ? '' : ' / SIMILAR') + '</span></span><span class="fn"><span class="nts">' + h.nights + ' nights</span></span><span class="fdp"><span class="fdl">CHECK-IN</span><span class="fdv">' + hdt(h.from) + '</span></span><span class="fdp"><span class="fdl">CHECK-OUT</span><span class="fdv">' + hdt(h.to) + '</span></span></div>'; }).join(''));
                     }
                     var rows = (tv.rows && tv.rows.length) ? tv.rows : (tv.legs || []).map(function (l) { return {date: l.date, type: 'BUS', service: l.key === 'arr' ? 'Airport Transfer' : (l.key === 'dep' ? 'Jeddah Airport' : 'Other'), route: l.route, transporter: l.assigned ? l.transporter : ''}; });
                     if (!rows.length || !$r.find('[data-trw]').length) { return; }
-                    $r.find('[data-trw]').replaceWith('<div class="fh">Transport</div><table class="trt"><tr><th>Date</th><th>Type</th><th>Service</th><th>Route</th><th>Transporter</th></tr>' + rows.map(function (x) { return '<tr><td>' + e(x.date ? self.fmtDay(x.date) : '') + '</td><td><b>' + e(x.type || 'BUS') + '</b></td><td>' + e(x.service || '') + '</td><td>' + e(x.route || '') + '</td><td>' + (x.transporter ? e(x.transporter) : '<b style="color:#b45309">PENDING</b>') + '</td></tr>'; }).join('') + '</table>');
+                    $r.find('[data-trw]').replaceWith('<div class="fh">Transport</div><table class="trt"><tr><th>Date</th><th>Type</th><th>Service</th><th>Route</th><th>Transporter</th></tr>' + rows.map(function (x) { return '<tr><td>' + e(x.date ? self.fmtDay(x.date) : '') + '</td><td><b>' + e(x.type || 'BUS') + '</b></td><td>' + e(x.service || '') + '</td><td>' + e(x.route || '') + '</td><td>' + (x.transporter ? e(x.transporter) : (b.stage === 'TV' ? '<b style="color:#0b2a5b">NEBRAS AL FAWZ</b>' : '<b style="color:#b45309">PENDING</b>')) /* HKUT478: an approved UV shows Nebras Al Fawz */ + '</td></tr>'; }).join('') + '</table>');
                 }, function (x) { if (x) { x.errorIsHandled = true; } });
             }
             if (hold) { /* HKTH344: the hold buttons and the booked count */

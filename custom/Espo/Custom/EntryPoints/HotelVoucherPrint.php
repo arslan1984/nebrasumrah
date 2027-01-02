@@ -258,7 +258,7 @@ class HotelVoucherPrint implements EntryPoint
             $hasTransport = true;
             $transport .= '<tr><td>' . ($t->get('travelDate') ? date('l | d F Y', strtotime((string) $t->get('travelDate'))) : '') . '</td><td><b>' . $e($t->get('vehicleType')) . '</b></td><td>'
                 . $e($t->get('serviceType')) . '</td><td>' . $e($t->get('route') ?: trim($t->get('pickupLocation') . ($t->get('dropoffLocation') ? ' → ' . $t->get('dropoffLocation') : ''))) . '</td><td>'
-                . $e($t->get('supplierName')) . '</td></tr>';
+                . $e($t->get('supplierName') ?: ($uvNo !== '' ? 'NEBRAS AL FAWZ' : '')) . '</td></tr>'; /* HKUT478 */
         }
 
         if ($transport !== '') {
