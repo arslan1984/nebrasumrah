@@ -111,6 +111,7 @@ define('custom:views/c-package-booking/receipt6', ['view'], function (Dep) {
                 '.hk-rc div.fr2:not(.hr3) .fdv{font-size:16px;line-height:1.3}.hk-rc div.fr2 b.fc1,.hk-rc div.fr2 b.fc2{font-size:20px}.hk-rc div.fr2 .fn{font-size:16px;min-width:64px;margin-left:1.5%}' +
                 '.hk-rc div.fr2:not(.hr3) .fdv{display:flex;flex-wrap:wrap;column-gap:14px}' +
                 '@media print{.hk-rc.tvd div.fr2 .fdv,.hk-rc.tvd div.fr2.hr3 .hn3{font-size:19px!important}.hk-rc.tvd div.fr2 b.fc1,.hk-rc.tvd div.fr2 b.fc2{font-size:23px}.hk-rc.tvd div.fr2 .fn{font-size:18px}.hk-rc.tvd .fhd{font-size:14px}.hk-rc.tvd .fh:not(.pki){margin-top:12px;padding:6px 16px}}' +
+                '.hk-rc div.fr2 .fn{margin-left:max(12px,calc((100% - 700px)*.14))}' + /* HKSG491 */
                 '@page{size:A4;margin:8mm}' + /* HKA4472 */
                 '@media print{html.hk-pr body>*:not(#hk-pc){display:none!important}html.hk-pr,html.hk-pr body{background:#fff!important;height:auto!important;overflow:visible!important}#hk-pc{display:block!important}#hk-pc .hk-rc{max-width:none;margin:0;border-radius:0;box-shadow:none;position:static;width:auto}#hk-pc .hk-rc,#hk-pc .fl,#hk-pc tr{break-inside:avoid}#hk-rc-hide{display:none}}@page{size:A4;margin:8mm}' +
                 '/*HKUR366*/.hk-rc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
